@@ -1,0 +1,166 @@
+// Small DOM helpers. No framework: the panels build plain elements.
+
+/**
+ * h('button', { class: 'btn', onclick: fn, 'aria-label': 'Close' }, 'Close')
+ * Attributes: class, text, dataset, style (object or string), on<event>, anything else via setAttribute.
+ * A false / null / undefined attribute is skipped. Children: nodes, strings, arrays, nulls.
+ */
+export function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'dataset') Object.assign(el.dataset, v);
+      else if (k === 'style') {
+        if (typeof v === 'string') el.style.cssText = v;
+        else Object.assign(el.style, v);
+      } else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else if (k === 'disabled') el.disabled = !!v;
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, String(v));
+    }
+  }
+  add(el, kids);
+  return el;
+}
+
+export function add(el, kids) {
+  for (const kid of kids) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    if (Array.isArray(kid)) add(el, kid);
+    else el.appendChild(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+export function clear(el) {
+  while (el.firstChild) el.removeChild(el.firstChild);
+  return el;
+}
+
+export function setKids(el, ...kids) {
+  clear(el);
+  return add(el, kids);
+}
+
+/** Inline SVG icon from a path string (24 x 24 grid, stroked). */
+export function icon(d, size = 22) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.8');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('icon');
+  for (const part of String(d).split('|')) {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', part);
+    svg.appendChild(p);
+  }
+  return svg;
+}
+
+export const ICONS = {
+  steps: 'M4 18h4v-4h4v-4h4V6h4',
+  layers: 'M12 3l9 5-9 5-9-5 9-5z|M3 13l9 5 9-5|M3 17.5l9 5 9-5',
+  sections: 'M4 4h16v16H4z|M4 20L20 4|M9 20l11-11|M14 20l6-6',
+  site: 'M4 20l5-9 4 5 3-4 4 8z|M17 5.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z',
+  checks: 'M4 6l2 2 3-3|M4 13l2 2 3-3|M12 7h8|M12 14h8|M4 19.5h.01|M12 20h8',
+  about: 'M12 3a9 9 0 100 18 9 9 0 000-18z|M12 11v6|M12 7.5h.01',
+  close: 'M6 6l12 12|M18 6L6 18',
+  back: 'M14 6l-6 6 6 6',
+  next: 'M10 6l6 6-6 6',
+  list: 'M8 6h12|M8 12h12|M8 18h12|M4 6h.01|M4 12h.01|M4 18h.01',
+  pass: 'M5 12.5l4.5 4.5L19 7.5',
+  fail: 'M6 6l12 12|M18 6L6 18',
+  note: 'M12 4l9 16H3z|M12 10v4|M12 17h.01',
+  edit: 'M4 20h4l10-10-4-4L4 16z|M13 7l4 4',
+  target: 'M12 5a7 7 0 100 14 7 7 0 000-14z|M12 2v4|M12 18v4|M2 12h4|M18 12h4',
+  minus: 'M6 12h12',
+  plus: 'M6 12h12|M12 6v12',
+  more: 'M6 9l6 6 6-6',
+  print: 'M7 8V4h10v4|M6 17H4v-7h16v7h-2|M7 14h10v6H7z',
+};
+
+let idCounter = 0;
+export function uid(prefix = 'id') {
+  idCounter += 1;
+  return `${prefix}-${idCounter}`;
+}
+
+/** A labelled on/off switch (a real checkbox, drawn as a switch). */
+export function toggle({ label, checked, onchange, sub, id, cls }) {
+  const input = h('input', { type: 'checkbox', class: 'sw-input', id: id || uid('sw'), role: 'switch' });
+  input.checked = !!checked;
+  input.addEventListener('change', () => onchange && onchange(input.checked));
+  const el = h('label', { class: `sw ${cls || ''}`, for: input.id }, h('span', { class: 'sw-text' }, h('span', { class: 'sw-label' }, label), sub ? h('span', { class: 'sw-sub' }, sub) : null), input, h('span', { class: 'sw-track', 'aria-hidden': 'true' }, h('span', { class: 'sw-knob' })));
+  el.input = input;
+  return el;
+}
+
+/** A status chip. Told apart by border style and words, not by colour alone. */
+export function statusChip(key, label, title) {
+  return h('span', { class: `chip st-${key}`, title: title || null }, label);
+}
+
+/** Run fn at most once per `ms`, with a trailing call. */
+export function throttle(fn, ms) {
+  let last = 0;
+  let timer = 0;
+  let pending = null;
+  const run = () => {
+    timer = 0;
+    last = Date.now();
+    const a = pending;
+    pending = null;
+    fn(...a);
+  };
+  const wrapped = (...args) => {
+    pending = args;
+    const wait = ms - (Date.now() - last);
+    if (wait <= 0 && !timer) run();
+    else if (!timer) timer = setTimeout(run, Math.max(0, wait));
+  };
+  wrapped.flush = () => {
+    if (timer) {
+      clearTimeout(timer);
+      run();
+    }
+  };
+  wrapped.cancel = () => {
+    if (timer) clearTimeout(timer);
+    timer = 0;
+    pending = null;
+  };
+  return wrapped;
+}
+
+export function debounce(fn, ms) {
+  let timer = 0;
+  let pending = null;
+  const wrapped = (...args) => {
+    pending = args;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = 0;
+      fn(...pending);
+    }, ms);
+  };
+  wrapped.flush = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = 0;
+      fn(...(pending || []));
+    }
+  };
+  return wrapped;
+}

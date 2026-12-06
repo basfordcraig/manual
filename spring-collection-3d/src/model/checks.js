@@ -1,7 +1,11 @@
 // The 15 geometry rules, measured on the layout, and the advisories. Pure.
 //
-// Each result is { id, pass, reasons, values, parts }.
+// Each result is { id, pass, reasons, messages, values, parts }.
 //   reasons : ids of the spec's failReasons that apply (empty when it passes)
+//   messages: one { id, text, fallback } per reason; text is the sentence of that
+//             reason in spec/model-spec.json. fallback is true only if the data
+//             file has no sentence for the reason (then text is the check's
+//             catch-all "fail" sentence); the tests keep that from happening.
 //   values  : every {name} used by the spec's text templates, as a ready-to-show
 //             string ("4 ft 6 in", "8%"), plus the measured numbers under names
 //             ending in Ft (feet), Ratio (slope) or as plain booleans / counts.
@@ -14,69 +18,14 @@ const EPS = 1e-6;
 const POND_TOL = 0.02; // a low spot shallower than this (about 1/4 in) does not count as ponding
 
 /**
- * Sentences for failure reasons and advisories that spec/model-spec.json does
- * not carry yet. Same rule as DRAWN_FALLBACKS in spec-access.js: when the spec
- * gains an entry with the same id, the spec wins and the entry here is unused.
- * They use the manual's wording and the spec's own phrases; nothing here is a
- * new rule or a new number.
+ * Sentences the data file does not carry. EMPTY, and it stays empty: every
+ * failure reason and every advisory the kernel can return has its sentence in
+ * spec/model-spec.json (checks[].failReasons, advisories[]). The export is kept
+ * so nothing that imports it breaks. tests/checks.test.js sweeps the site
+ * sliders and the build states and fails if a reason or a note comes back
+ * without a sentence from the data file.
  */
-export const TEXT_FALLBACKS = {
-  failReasons: {
-    9: [
-      {
-        id: 'outletAboveWater',
-        when: 'The overflow, which sets the water level, is not above the top of the supply outlet.',
-        text: 'The water would stand below the supply outlet: the overflow, which sets the water level, is {waterShort} too low. The supply outlet must leave from below the water level. In the model, use less fall to the box or a taller box.',
-      },
-    ],
-    14: [
-      {
-        id: 'armEndPonds',
-        when: 'An arm stops while its floor is still below the ground around it, so its end is a closed pocket.',
-        text: 'An arm of the ditch ends in a pocket where water would stand {endPocket} deep: its floor does not run out to the ground surface. Leave no low spots where water ponds.',
-      },
-    ],
-    15: [
-      {
-        id: 'outletAboveWater',
-        when: 'The overflow, which sets the water level, is not above the top of the supply outlet (too much fall for this box).',
-        text: 'The pipe from the wall arrives too low for this box: the water would stand below the supply outlet (the overflow is {waterShort} too low). This is not a lack of fall. In the model, use less fall to the box or a taller box.',
-      },
-    ],
-  },
-  advisories: [
-    {
-      id: 'pipeAboveGround',
-      level: 'warning',
-      check: 9,
-      showWhen: 'height is above zero',
-      text: 'With these numbers the pipe from the wall comes out of the ground before it reaches the spring box: its top is up to {height} above finished ground. In the model, give the pipe more fall, or move the box closer to the wall. These are placeholders: measure on site.',
-      parts: ['solidPipe', 'inlet', 'springBox'],
-      manualRef: 'Stage 5, step 3',
-      manual: { ref: 'Stage 5, step 3', quote: 'Solid pipe from the wall on a steady downhill grade.', source: null },
-      values: { height: 'How far the top of the solid pipe is above finished ground, at its highest, between the wall and the box.' },
-      question: 'Should the pipe from the wall be allowed to run above finished ground on its way to the box? The manual has no rule for it.',
-    },
-    {
-      id: 'bedAboveGround',
-      level: 'note',
-      text: 'With these numbers the top of the wall and of the gravel is up to {height} above the original ground: at that spot the bed is not down in the cut, and only the mounded cover is over it. The slopes and the depth of the tight layer are placeholders: measure on site.',
-      parts: ['gravelBed', 'cutoffWall', 'cut'],
-      manualRef: 'Stage 4, step 6',
-      manual: { ref: 'Stage 4, step 6', quote: 'Fill the bed to the top of the wall.', source: 'shasta' },
-      values: { height: 'How far the top of the gravel and the wall is above the original ground, at its highest, over the gravel and the wall.' },
-    },
-    {
-      id: 'tightAboveOutlet',
-      level: 'note',
-      text: 'The placeholder numbers put the tight layer {height} above the flat spot at the old outlet: it would come out of the ground uphill of the outlet. These are placeholders: measure on site.',
-      parts: ['tightLayer', 'cut'],
-      manualRef: 'Stage 3, step 4',
-      manual: { ref: 'Stage 3, step 4', quote: 'To the tight layer the water is running on.', source: 'epaManual' },
-      values: { height: 'How far the top of the tight layer is above original ground at the old outlet.' },
-    },
-  ],
-};
+export const TEXT_FALLBACKS = { failReasons: {}, advisories: [] };
 
 /** Feet-and-inches text; a negative size reads "minus 6 in". */
 function ff(v) {
@@ -109,9 +58,9 @@ export function evaluateChecks(spec, site, layout) {
   const push = (id, why, values, parts) => {
     const reasons = Object.keys(why).filter((k) => why[k]);
     const sc = specChecks.get(id);
-    // the sentence for each reason that applies: the spec's, or the fallback above until the spec has one
+    // the sentence for each reason that applies comes from the data file
     const messages = reasons.map((r) => {
-      const fromSpec = sc && Array.isArray(sc.failReasons) ? sc.failReasons.find((x) => x && x.id === r) : null;
+      const fromSpec = sc && Array.isArray(sc.failReasons) ? sc.failReasons.find((x) => x && x.id === r && typeof x.text === 'string' && x.text) : null;
       const fb = fromSpec ? null : (TEXT_FALLBACKS.failReasons[id] || []).find((x) => x.id === r);
       const text = fromSpec ? fromSpec.text : fb ? fb.text : sc && sc.fail ? sc.fail : '';
       return { id: r, text, fallback: !fromSpec };
@@ -486,6 +435,11 @@ export function evaluateChecks(spec, site, layout) {
 /**
  * Advisories shown under the checks (not rules). ids match spec.advisories;
  * `active` says whether to show it. Values: template strings + numbers (..Ft).
+ * Each note is { id, active, values, level, text, more, check, showWhen,
+ * question, parts, fallback }: the words all come from spec.advisories (more,
+ * check, showWhen and question are null where the data file has none).
+ * fallback is true only for a note the data file has no sentence for (its text
+ * is then empty); the tests keep that from happening.
  */
 export function buildNotes(layout) {
   const L = layout;
@@ -553,19 +507,34 @@ export function buildNotes(layout) {
     active: b.waterDepth > 0,
     values: { gallonsText: `${Math.round(b.gallons)} gal`, waterDepth: ff(b.waterDepth), gallons: b.gallons, waterDepthFt: b.waterDepth },
   });
-  // The spec's advisories in its order, then the ones the kernel still carries
-  // the sentence for (TEXT_FALLBACKS). Each note brings its text and level.
+  // The data file's advisories, in its order. Each note brings its words from there.
   const specAdv = Array.isArray(L.spec && L.spec.advisories) ? L.spec.advisories : [];
-  const have = new Set(specAdv.map((a) => a.id));
+  const have = new Set();
   const out = [];
+  const str = (v) => (typeof v === 'string' && v ? v : null);
+  const from = (n, a, fallback) => ({
+    ...n,
+    level: a.level || 'note',
+    text: a.text || '',
+    more: str(a.more),
+    check: typeof a.check === 'number' ? a.check : null,
+    showWhen: str(a.showWhen),
+    question: str(a.question),
+    parts: Array.isArray(a.parts) ? a.parts.slice() : [],
+    fallback,
+  });
   for (const a of specAdv) {
-    const n = notes.find((x) => x.id === a.id);
-    if (n) out.push({ ...n, level: a.level || 'note', text: a.text || '', parts: Array.isArray(a.parts) ? a.parts.slice() : [], fallback: false });
+    const n = a && notes.find((x) => x.id === a.id);
+    if (!n || have.has(a.id)) continue;
+    have.add(a.id);
+    out.push(from(n, a, !(typeof a.text === 'string' && a.text)));
   }
-  for (const a of TEXT_FALLBACKS.advisories) {
-    if (have.has(a.id)) continue;
-    const n = notes.find((x) => x.id === a.id);
-    if (n) out.push({ ...n, level: a.level, text: a.text, parts: a.parts.slice(), check: a.check, fallback: true });
+  // A note the data file has no sentence for: kept (so it cannot go missing
+  // unseen) and marked. TEXT_FALLBACKS is empty, so its text is empty too.
+  for (const n of notes) {
+    if (have.has(n.id)) continue;
+    const a = TEXT_FALLBACKS.advisories.find((x) => x.id === n.id) || {};
+    out.push(from(n, a, true));
   }
   return out;
 }

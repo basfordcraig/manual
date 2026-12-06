@@ -6,6 +6,7 @@
 
 import { readSpec, resolveSite, siteInternal, designDims } from './spec-access.js';
 import { normalizeState } from './state.js';
+import { fillText, formatFeetInches, formatPercent } from './format.js';
 import { makeTerrain } from './terrain.js';
 import {
   Polyline,
@@ -133,12 +134,15 @@ const EPS = 1e-9;
  * @param {object} spec  spec/model-spec.json
  * @param {object} siteIn site values in the spec's units (see resolveSite)
  * @param {object} stateIn build state (see state.js); none = everything built
+ * @param {object} [opts] { builtWrong } tests only: sizes of spec.dims drawn wrong
+ *                 on purpose, not clamped (see designDims). The app never passes it.
  */
-export function buildLayout(spec, siteIn, stateIn) {
+export function buildLayout(spec, siteIn, stateIn, opts) {
   const A = readSpec(spec);
   const site = resolveSite(spec, siteIn || {});
   const S = siteInternal(spec, site);
-  const D = designDims(spec, site); // sizes the model is drawn with
+  const builtWrong = opts && opts.builtWrong && typeof opts.builtWrong === 'object' ? opts.builtWrong : null;
+  const D = designDims(spec, site, builtWrong); // sizes the model is drawn with
   const W = A.drawn; // illustration-only sizes
   const state = normalizeState(stateIn);
 
@@ -1124,13 +1128,34 @@ export function buildLayout(spec, siteIn, stateIn) {
     max: [Math.max(spineBox.x1, bx1) + 4, Math.max(Ecrest + crown, rim) + 1.5, zBox1 + 8],
   };
 
+  // Sizes the model draws at something other than the number in the data file.
+  // Each says which case applies, in the data file's own words (dims[].asDrawn).
+  const asDrawn = {};
+  {
+    const def = A.dimDefs.get('collectorFall') || {};
+    const basis = ts > D.collectorFall + EPS ? 'tightLayer' : 'least';
+    const words = (def.asDrawn && def.asDrawn[basis]) || {};
+    const values = { fall: formatPercent(sC), least: formatPercent(D.collectorFall), tight: formatPercent(ts), gravel: formatFeetInches(gap) };
+    asDrawn.collectorFall = {
+      specId: 'collectorFall',
+      basis, // 'tightLayer': the pipe follows the tight layer; 'least': the least fall drawn
+      value: sC,
+      least: D.collectorFall,
+      text: fillText(words.text || '', values),
+      note: fillText(words.note || '', values),
+      values,
+    };
+  }
+
   const layout = {
     spec,
     site,
     state,
+    asDrawn,
     S,
     D,
     W,
+    builtWrong,
     rules: A.dims,
     zOut,
     zBenchEnd,

@@ -1,0 +1,151 @@
+// The info card for one part: its name, what it does, its size, its material
+// note, its status with the status note, and the manual stage and step it
+// comes from; plus the sizes the model has for it right now. All words come
+// from spec.parts; all numbers from the model.
+
+import { h, icon, ICONS, setKids, statusChip, toggle } from '../dom.js';
+import { fmtValue } from '../units.js';
+import { derivedRows } from '../derived.js';
+
+export function createInfoPanel(app) {
+  const spec = app.spec;
+  const el = h('div', { class: 'panel panel-info' });
+  const siteDefs = new Map((spec.site || []).map((d) => [d.id, d]));
+  const dimDefs = new Map((spec.dims || []).map((d) => [d.id, d]));
+  const sources = spec.sources || {};
+  let partId = null;
+
+  // Which worked-out sizes (derived.js) matter for which part.
+  const LIVE = {
+    tightLayer: ['entryDepth'],
+    eye: ['entryDepth'],
+    cut: ['entryDepth'],
+    keyTrench: ['wallHeight'],
+    cutoffWall: ['wallHeight'],
+    solidPipe: ['solidFall'],
+    collectorPipe: ['collectorFall'],
+    gravelBed: ['gravelTop', 'cover'],
+    soilCover: ['cover', 'moundHeight'],
+    diversionDitch: ['ditchDistance', 'ditchEndBelow'],
+    springBox: ['waterDepth', 'gallons', 'boxTop', 'boxFloor', 'inletBelow'],
+    boxFrostHeight: ['boxFloor', 'outletDepth'],
+    lid: ['boxTop'],
+    inlet: ['inletBelow', 'solidFall'],
+    overflow: ['waterDepth', 'overflowRun'],
+    supplyOutlet: ['outletDepth'],
+    drain: ['drainRun'],
+    supplyLine: ['outletDepth', 'lineDepth'],
+  };
+  let rowsFor = null; // { plan, rows }
+  /** Live numbers that matter for a part, read from the plan (the finished system). */
+  function liveRows(id) {
+    const plan = app.plan;
+    if (!plan || !LIVE[id]) return [];
+    if (!rowsFor || rowsFor.plan !== plan) rowsFor = { plan, rows: derivedRows(spec, app.sites.active, plan) };
+    return LIVE[id].map((rid) => rowsFor.rows.find((r) => r.id === rid)).filter(Boolean);
+  }
+
+  function render() {
+    const part = app.partById.get(partId);
+    if (!part) return;
+    const statuses = spec.statuses || {};
+    const st = statuses[part.status] || { label: part.status };
+    const anchor = app.model && app.model.anchors && app.model.anchors[partId];
+    const absent = !!(anchor && anchor.absent);
+    const visible = app.ui.visible[partId] !== false;
+    const kids = [];
+    kids.push(h('p', { class: 'kicker' }, part.num ? `Part ${part.num} of 25` : 'Helper layer', part.group === 'works' ? ' · collection works' : ' · rest of the system'));
+    kids.push(h('p', { class: 'info-does' }, part.does));
+    if (absent) kids.push(h('p', { class: 'model-note' }, 'Not built yet at this build step.'));
+    kids.push(
+      h(
+        'div',
+        { class: 'info-actions' },
+        h('button', { class: 'btn btn-primary', type: 'button', onclick: () => app.focusParts([partId]) }, icon(ICONS.target, 18), 'Centre on it'),
+        (() => {
+          const t = toggle({ label: 'Shown', checked: visible, onchange: (on) => app.setVisible(partId, on), cls: 'sw-inline' });
+          return t;
+        })(),
+      ),
+    );
+    kids.push(h('h3', { class: 'group-head' }, 'Size'));
+    kids.push(h('p', null, part.size));
+    // sizes the model has for this part right now
+    const dims = ((app.model && app.model.dims) || []).filter((d) => d.partId === partId);
+    const seen = new Set();
+    const sizeRows = [];
+    for (const d of dims) {
+      const def = siteDefs.get(d.specId) || dimDefs.get(d.specId);
+      const key = `${d.specId}|${d.text}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const s = def ? app.statusOf(def) : { key: d.status, short: (statuses[d.status] || {}).label || d.status, label: (statuses[d.status] || {}).label || d.status };
+      sizeRows.push(
+        h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, (def && (def.shortLabel || def.label)) || d.id), h('span', { class: 'kv-v' }, d.text), statusChip(s.key, s.short || s.label, s.label), d.caution || (def && def.caution) ? h('span', { class: 'fine kv-note' }, d.caution || def.caution) : null, d.note ? h('span', { class: 'fine kv-note' }, d.note) : null),
+      );
+    }
+    for (const id of part.siteValues || []) {
+      const def = siteDefs.get(id);
+      if (!def || dims.some((d) => d.specId === id)) continue;
+      const s = app.statusOf(def);
+      sizeRows.push(h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, def.shortLabel || def.label), h('span', { class: 'kv-v' }, fmtValue(def, app.drawnValue(def))), statusChip(s.key, s.short || s.label, s.label)));
+    }
+    const live = liveRows(partId);
+    if (sizeRows.length || live.length) {
+      kids.push(h('h3', { class: 'group-head' }, 'In the model now'));
+      kids.push(h('div', { class: 'kv-list' }, sizeRows, live.map((r) => h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, r.label), h('span', { class: 'kv-v' }, r.value), statusChip(r.status.key, 'Worked out', r.status.label), h('span', { class: 'fine kv-note' }, r.status.label, r.detail ? `. ${r.detail}` : '')))));
+      if ((part.siteValues || []).length) kids.push(h('button', { class: 'btn btn-small', type: 'button', onclick: () => app.openPanel('site') }, 'Change these in My site'));
+    }
+    kids.push(h('h3', { class: 'group-head' }, 'Status'));
+    kids.push(h('p', null, statusChip(part.status, st.label, st.description), ' ', h('span', { class: 'fine' }, st.description || '')));
+    if (part.statusNote) kids.push(h('p', null, part.statusNote));
+    if (part.statusMore) kids.push(h('p', { class: 'fine' }, part.statusMore));
+    if (part.materialNote || (part.materialRows && part.materialRows.length)) {
+      kids.push(h('h3', { class: 'group-head' }, 'Material'));
+      const rows = part.materialRows && part.materialRows.length ? part.materialRows : null;
+      if (rows) {
+        for (const r of rows) {
+          kids.push(
+            h('div', { class: 'usebox' }, rows.length > 1 || r.judgment ? h('p', { class: 'usebox-row' }, h('b', null, r.row), r.judgment ? [' ', statusChip('judgment', statuses.judgment.label)] : null) : null, h('p', { class: 'use' }, h('b', null, 'Use: '), r.use), h('p', { class: 'avoid' }, h('b', null, 'Avoid: '), r.avoid)),
+          );
+        }
+      } else kids.push(h('p', null, part.materialNote));
+      if (part.materialMore && part.materialMore.length) {
+        kids.push(h('details', { class: 'more' }, h('summary', null, 'More on the material'), h('ul', { class: 'plain-list' }, part.materialMore.map((m) => h('li', null, h('b', null, `${m.label}: `), m.text, m.judgment ? [' ', statusChip('judgment', statuses.judgment.label)] : null)))));
+      }
+    }
+    kids.push(h('h3', { class: 'group-head' }, 'In the manual'));
+    kids.push(h('ul', { class: 'ref-list' }, (part.manualRefs || []).map((r) => h('li', null, r))));
+    const names = [...new Set((part.sources || []).map((id) => sources[id] && sources[id].name).filter(Boolean))];
+    if (names.length) kids.push(h('p', { class: 'fine' }, `Sources named: ${names.join(', ')}.`));
+    setKids(el, kids);
+  }
+
+  const refresh = () => {
+    if (partId && app.shell && app.shell.current === 'info') render();
+  };
+  app.on('model', refresh);
+  app.on('plan', refresh);
+  app.on('site', (e) => {
+    if (e && e.measured) refresh();
+  });
+  return {
+    el,
+    title: () => {
+      const p = app.partById.get(partId);
+      return p ? p.name : 'Part';
+    },
+    show(id) {
+      partId = id;
+      render();
+    },
+    onShow: render,
+    // leaving the card (the X, another tab, a swipe down) takes the part's highlight off again;
+    // a build step's own highlight comes back
+    onHide() {
+      const step = app.step();
+      const demo = app.demo !== 'none';
+      if (app.viewer && !demo) app.viewer.highlight(step && step.focus && step.focus.length ? step.focus : null);
+    },
+  };
+}

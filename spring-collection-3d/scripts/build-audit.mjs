@@ -256,6 +256,15 @@ export function buildAudit(spec, manualText, drawingsText = '') {
     else if (!quoteIsAtRef(manualText, q.ref, q.quote, drawingsText)) problems.push(`Quote is in the manual, but not at the place its ref names ("${q.ref}"): ${q.path}: "${q.quote}"`);
   }
   for (const d of spec.dims) if (!d.manual || !d.manual.quote) problems.push(`dims.${d.id} has no manual quote`);
+  // every number has a status this file knows
+  for (const [section, list] of [['site', spec.site], ['dims', spec.dims], ['drawn', spec.drawn]]) {
+    for (const e of list) if (!spec.statuses[e.status]) problems.push(`${section}.${e.id} has no known status ("${e.status}")`);
+  }
+  for (const d of spec.drawn) {
+    if (d.status !== 'drawn') problems.push(`drawn.${d.id} must have the status "drawn" (it has "${d.status}")`);
+    if (typeof d.label !== 'string' || !d.label) problems.push(`drawn.${d.id} has no label`);
+    if (d.manual) problems.push(`drawn.${d.id} carries a manual quote: a size from the manual belongs in dims, not in drawn`);
+  }
 
   // every number in the file is either a row below or one of the known kinds that are not sizes
   const others = new Map();
@@ -314,6 +323,7 @@ export function buildAudit(spec, manualText, drawingsText = '') {
       else problems.push(`site.${s.id}.manualMinDim points to a dims id that does not exist: ${s.manualMinDim}`);
     }
     if (s.note) extra.push(`Model note: ${s.note}`);
+    if (s.dimText) extra.push(`Words on its dimension line when the size drawn differs: "${s.dimText}"`);
     let status = statusLabel(s.status);
     if (s.manualValue !== undefined) {
       if (s.manualValue !== s.value) problems.push(`site.${s.id}: the default (${s.value}) is not the manual's value (${s.manualValue}), so its status is wrong`);
@@ -338,6 +348,13 @@ export function buildAudit(spec, manualText, drawingsText = '') {
     const extra = [];
     if (d.caution) extra.push(`Caution shown with this size: ${d.caution}`);
     if (d.note) extra.push(`Model note: ${d.note}`);
+    if (d.dimText) extra.push(`Words on its dimension line: "${d.dimText}"`);
+    if (d.asDrawn) {
+      for (const [key, w] of Object.entries(d.asDrawn)) {
+        if (key === 'values' || !w || typeof w !== 'object') continue;
+        extra.push(`As drawn. ${w.when} The model then shows: "${w.text}". ${w.note}`);
+      }
+    }
     if (d.auditNote) extra.push(`Audit note: ${d.auditNote}`);
     if (d.status === 'noNumber' && !d.slider) problems.push(`dims.${d.id} is a model default with no slider range, so the app cannot make it adjustable`);
     L.push(`| ${i + 1} | ${cell(d.label)}<br>\`${d.id}\` | ${cell(dimValueText(d))} | ${cell(statusLabel(d.status))} | ${cell(m.where)} | ${cell([m.sentence, ...extra].join('<br>'))} | ${cell(m.source)} |`);
@@ -352,7 +369,7 @@ export function buildAudit(spec, manualText, drawingsText = '') {
   L.push('| # | Drawn size | Value | Why it is there | Status |');
   L.push('| --- | --- | --- | --- | --- |');
   spec.drawn.forEach((d, i) => {
-    L.push(`| ${i + 1} | \`${d.id}\` | ${cell(formatValue(d.value, d.unit))} | ${cell(d.note ?? '')} | Drawn for illustration: not a build size |`);
+    L.push(`| ${i + 1} | ${cell(d.label ?? '')}<br>\`${d.id}\` | ${cell(formatValue(d.value, d.unit))} | ${cell(d.note ?? '')} | ${cell(statusLabel(d.status))}: not a build size |`);
   });
   L.push('');
 

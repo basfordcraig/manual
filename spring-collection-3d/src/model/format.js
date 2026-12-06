@@ -66,3 +66,12 @@ export function dimText(measured, def, ruleFt = null) {
       return m;
   }
 }
+
+/**
+ * Fill a text template of the data file: every {name} becomes values[name].
+ * A name with no value is left as it is, so a missing value can be seen.
+ */
+export function fillText(template, values) {
+  if (typeof template !== 'string') return '';
+  return template.replace(/\{(\w+)\}/g, (all, k) => (values && typeof values[k] === 'string' ? values[k] : all));
+}

@@ -1,0 +1,132 @@
+// Layers: every part with its own switch and its colour-and-pattern chip, the
+// Peel and Pull apart sliders, see-through soil and the scale helpers.
+
+import { h, setKids, toggle } from '../dom.js';
+
+export function createLayersPanel(app) {
+  const spec = app.spec;
+  const parts = spec.parts || [];
+  const rows = new Map();
+  const swatches = new Map();
+
+  // ------------------------------------------------------------- sliders
+  const peelOut = h('output', { class: 'slider-out' });
+  const peel = h('input', { type: 'range', class: 'range', min: 0, max: 8, step: 1, value: 0, 'aria-label': 'Peel layers' });
+  peel.addEventListener('input', () => app.setPeel(Number(peel.value)));
+  const explodeOut = h('output', { class: 'slider-out' });
+  const explode = h('input', { type: 'range', class: 'range', min: 0, max: 100, step: 1, value: 0, 'aria-label': 'Pull the layers apart' });
+  explode.addEventListener('input', () => app.setExplode(Number(explode.value) / 100));
+
+  const seeThrough = toggle({ label: 'See-through soil', sub: 'Buried parts show through', onchange: (on) => app.setSeeThrough(on) });
+  // The runoff lines as they would run with no ditch, to compare. Turning it on also turns Runoff on.
+  const noDitch = toggle({
+    label: 'Runoff with no ditch',
+    sub: 'Where the rain would run if there were no ditch',
+    onchange: (on) => {
+      if (on && !app.overlaysNow().runoff) app.setOverlay('runoff', true);
+      app.setRunoffDitch(!on);
+    },
+  });
+  const helpers = {
+    person: toggle({ label: '6 ft person', onchange: (on) => app.setHelper('person', on) }),
+    shovel: toggle({ label: 'Shovel', onchange: (on) => app.setHelper('shovel', on) }),
+    grid: toggle({ label: '1 ft grid', onchange: (on) => app.setHelper('grid', on) }),
+  };
+
+  const list = h('div', { class: 'layer-list' });
+  const group = (title, items) => [
+    h('h3', { class: 'group-head' }, title),
+    items.map((p) => {
+      const sw = h('span', { class: 'swatch', 'aria-hidden': 'true' });
+      swatches.set(p.id, { el: sw, material: p.material });
+      const t = toggle({ label: '', onchange: (on) => app.setVisible(p.id, on), cls: 'sw-bare' });
+      t.input.setAttribute('aria-label', `Show ${p.name}`);
+      const info = h(
+        'button',
+        { class: 'layer-name', type: 'button', title: 'Open its card', onclick: () => app.showInfo(p.id) },
+        h('span', { class: 'layer-num' }, p.num ? String(p.num) : '·'),
+        sw,
+        h('span', { class: 'layer-text' }, p.name, p.helper ? h('span', { class: 'fine' }, ' (helper layer)') : null),
+      );
+      rows.set(p.id, t);
+      return h('div', { class: 'layer-row' }, info, t);
+    }),
+  ];
+  setKids(
+    list,
+    group(
+      'Collection works at the source',
+      parts.filter((p) => p.group === 'works' && !p.helper),
+    ),
+    group(
+      'Rest of the system',
+      parts.filter((p) => p.group !== 'works' && !p.helper),
+    ),
+    group(
+      'Helper layers',
+      parts.filter((p) => p.helper),
+    ),
+  );
+
+  const el = h(
+    'div',
+    { class: 'panel panel-layers' },
+    h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Peel'), peelOut), peel, h('p', { class: 'fine' }, 'Removes layers one at a time, from the grass down to the tight layer.')),
+    h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Pull apart'), explodeOut), explode),
+    seeThrough,
+    noDitch,
+    h('h3', { class: 'group-head' }, 'Scale helpers'),
+    h('div', { class: 'helper-row' }, helpers.person, helpers.shovel, helpers.grid),
+    h('div', { class: 'row-between' }, h('h3', { class: 'group-head' }, 'Parts'), h('button', { class: 'btn btn-small', type: 'button', onclick: () => app.showAll() }, 'Show all')),
+    list,
+  );
+
+  function peelLabel(n) {
+    const stepsList = (app.viewer && app.viewer.peelSteps) || [];
+    if (!n) return 'Nothing removed';
+    const s = stepsList[n - 1];
+    return s ? `Removed down to: ${s.label}` : `${n} layers removed`;
+  }
+  function sync() {
+    const ui = app.ui;
+    const stepsList = (app.viewer && app.viewer.peelSteps) || [];
+    peel.max = String(stepsList.length || 8);
+    peel.value = String(ui.peel || 0);
+    peelOut.textContent = peelLabel(ui.peel || 0);
+    explode.value = String(Math.round((ui.explode || 0) * 100));
+    explodeOut.textContent = ui.explode > 0.005 ? `${Math.round(ui.explode * 100)}%` : 'Together';
+    seeThrough.input.checked = !!ui.seeThrough;
+    noDitch.input.checked = ui.runoffDitch === false && !!app.overlaysNow().runoff;
+    for (const [k, t] of Object.entries(helpers)) t.input.checked = !!ui.helpers[k];
+    for (const [id, t] of rows) t.input.checked = ui.visible[id] !== false;
+  }
+  function paintSwatches() {
+    if (!app.viewer || !app.viewer.hatchSwatch) return;
+    for (const { el: sw, material } of swatches.values()) {
+      let url = '';
+      try {
+        url = app.viewer.hatchSwatch(material) || '';
+      } catch (e) {
+        url = '';
+      }
+      sw.style.backgroundImage = url ? `url("${url}")` : '';
+    }
+  }
+  app.on('ui', sync);
+  app.on('themeApplied', () => setTimeout(paintSwatches, 0));
+  let painted = false;
+  app.on('model', () => {
+    if (!painted) {
+      painted = true;
+      paintSwatches();
+    }
+  });
+  return {
+    el,
+    title: 'Layers',
+    onShow: () => {
+      sync();
+      paintSwatches();
+    },
+  };
+}

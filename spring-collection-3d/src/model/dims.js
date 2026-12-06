@@ -3,8 +3,8 @@
 // ready-to-show text in feet and inches.
 
 import { readSpec, statusOf, entryOf } from './spec-access.js';
-import { dimText, formatFeetInches } from './format.js';
-import { bisect, clamp } from './geom2d.js';
+import { dimText, fillText, formatFeetInches } from './format.js';
+import { bisect, clamp, signedDistPolygon } from './geom2d.js';
 
 export function buildDims(L) {
   const { spec, state, S, D } = L;
@@ -25,7 +25,13 @@ export function buildDims(L) {
    * @param {object} [extra]  { from, to }: the two points the size is measured between, when the
    *                          line a-b is drawn away from them (a level line over sloping ground):
    *                          draw a witness line from `from` to a and from `to` to b. { note }.
-   * The length of a-b is always the size shown (`measured`).
+   * The length of a-b is always the size shown (`measured`), except for a slope
+   * ({ kind: 'slope' }): there the line a-b lies along the sloping thing and
+   * `measured` is the slope itself, in the data file's own sense (slopeAs:
+   * 'fallPerRun' = drop for each foot along, 'runPerRise' = feet out for each foot
+   * up or down).
+   * Every dimension carries `caution`: the data file's caution text for that
+   * size, or null.
    */
   const add = (id, partId, specId, a, bb, offset, measured, needs = [], textOverride = null, extra = null) => {
     for (const k of needs) {
@@ -45,7 +51,8 @@ export function buildDims(L) {
         text = dimText(measured, entry, entry.bound === 'min' || entry.bound === 'about' || entry.bound === 'max' ? rule : null);
       } else text = formatFeetInches(measured);
     }
-    dims.push({ id, partId, specId, status: statusOf(spec, specId), a, b: bb, offset, text, measured, bound: entry ? entry.bound || null : null, ...(extra || {}) });
+    const caution = entry && typeof entry.caution === 'string' && entry.caution ? entry.caution : null;
+    dims.push({ id, partId, specId, status: statusOf(spec, specId), a, b: bb, offset, text, measured, bound: entry ? entry.bound || null : null, caution, ...(extra || {}) });
   };
 
   const zCap = L.zCap;
@@ -79,6 +86,29 @@ export function buildDims(L) {
   add('gravelBelowPipe', 'gravelBed', 'gravelAroundPipe', [0, Tp(zCap), zCap], [0, inv(zCap), zCap], [0.6, 0, 0], inv(zCap) - Tp(zCap), ['gravel']);
   add('gravelAbovePipe', 'gravelBed', 'gravelAroundPipe', [0, inv(zCap) + dia, zCap], [0, gT, zCap], [0.6, 0, 0], gT - inv(zCap) - dia, ['gravel']);
   add('pipeSize', 'collectorPipe', 'pipeDiameter', [0, inv(zm), zm], [0, inv(zm) + dia, zm], [0.6, 0, 0], dia, ['collector']);
+  // the fall the collector is drawn with (it follows the tight layer when that is steeper
+  // than the least fall): a line along the pipe, with the data file's words for which it is
+  {
+    const ad = L.asDrawn.collectorFall;
+    add('collectorFall', 'collectorPipe', 'collectorFall', [0, inv(zCap), zCap], [0, inv(zW), zW], [-0.6, 0, 0], L.collector.slope, ['collector'], ad.text, { kind: 'slope', slopeAs: 'fallPerRun', basis: ad.basis, note: ad.note });
+  }
+  // side slope of the cut: up the left bank, square to the foot of the bank, from the floor to the original ground
+  {
+    const pl = L.cut.planesFinal.find((p) => p.name === 'left');
+    const m = L.cut.bankSlope;
+    if (pl && m > 0) {
+      const z0 = clamp(zm, 0.2, Math.max(0.3, L.zOut - 0.5));
+      const x0 = -L.cut.halfWidthAt(z0);
+      const at = (t) => [x0 + pl.a * t, z0 + pl.b * t];
+      const over = (t) => { const p = at(t); return O(p[0], p[1]) - L.cut.surfFinal(p[0], p[1]); };
+      const far = 60;
+      const t1 = over(0) > 0 && over(far) < 0 ? bisect(over, 0, far, 50) : Math.min(far, Math.max(0.5, (L.O00 - L.T0) * m));
+      const p1 = at(t1);
+      const entry = entryOf(spec, 'cutSideSlope') || {};
+      const text = fillText(entry.dimText || '', { run: formatFeetInches(m) });
+      add('cutSideSlope', 'cut', 'cutSideSlope', [x0, Tp(z0), z0], [p1[0], L.cut.surfFinal(p1[0], p1[1]), p1[1]], [0, 0.4, 0], m, ['cut'], text, { kind: 'slope', slopeAs: 'runPerRise' });
+    }
+  }
   // membrane tuck: from the edge of the gravel top out into the bank
   {
     const zt = clamp(zCap + 0.8, 0.2, Math.max(0.3, zW - 1.5));
@@ -97,6 +127,33 @@ export function buildDims(L) {
     const zv = Math.min(zW - 0.2, zm + 2);
     const Fv = L.ground.FmFinal(0, zv);
     add('coverDepth', 'soilCover', 'coverDepth', [0, gT, zv], [0, Fv, zv], [0.9, 0, 0], Fv - gT, ['fillTop']);
+  }
+  // side slope of the mounded cover: down its right side, square to its edge, from the edge of the top to the ground
+  {
+    const sp = L.mound.spine;
+    const m = L.mound.sideSlope;
+    const sd = (x, z) => signedDistPolygon(x, z, sp);
+    if (sp.length >= 3 && m > 0 && sd(0, zm) < 0 && sd(200, zm) > 0) {
+      const x0 = bisect((x) => sd(x, zm), 0, 200, 50);
+      // outward direction, square to the edge of the mound top
+      const h = 0.05;
+      let nx = sd(x0 + h, zm) - sd(x0 - h, zm);
+      let nz = sd(x0, zm + h) - sd(x0, zm - h);
+      const nl = Math.hypot(nx, nz) || 1;
+      nx /= nl;
+      nz /= nl;
+      const at = (t) => [x0 + nx * t, zm + nz * t];
+      const top = L.Ecrest;
+      const over = (t) => { const p = at(t); return top - t / m - O(p[0], p[1]); };
+      const far = 80;
+      const t1 = over(0) > 0 && over(far) < 0 ? bisect(over, 0, far, 50) : far;
+      if (t1 > 0.25) {
+        const p1 = at(t1);
+        const entry = entryOf(spec, 'moundSideSlope') || {};
+        const text = fillText(entry.dimText || '', { run: formatFeetInches(m) });
+        add('moundSideSlope', 'soilCover', 'moundSideSlope', [x0, top, zm], [p1[0], top - t1 / m, p1[1]], [0, 0.5, 0], m, ['fillTop'], text, { kind: 'slope', slopeAs: 'runPerRise' });
+      }
+    }
   }
   // ditch
   {
@@ -140,7 +197,8 @@ export function buildDims(L) {
     const g = b.supplyInvert + cover;
     const frost = S.frostDepth;
     const same = Math.abs(cover - frost) < 1 / 48;
-    const text = same ? formatFeetInches(frost) : `${formatFeetInches(cover)} (frost depth ${formatFeetInches(frost)})`;
+    const words = (entryOf(spec, 'frostDepth') || {}).dimText || '';
+    const text = same ? formatFeetInches(frost) : fillText(words, { cover: formatFeetInches(cover), frost: formatFeetInches(frost) });
     add('frostDepthAtOutlet', 'supplyLine', 'frostDepth', [0, g, z], [0, b.supplyInvert, z], [0.9, 0, 0.4], cover, ['box', 'supply'], text, { measuredTo: 'pipeInvert' });
   }
   add('boxDistance', 'solidPipe', 'boxDistance', [0, L.invW, zW], [0, L.invW, L.zBox0], [0, 0.6, 0], L.zBox0 - zW, ['solidPipe']);
@@ -316,35 +374,38 @@ export function buildMarkers(L) {
   const O = L.ground.O;
   const b = L.box;
   const out = [];
+  // the words on the markers come from the data file (spec.markers)
+  const words = (L.spec && L.spec.markers) || {};
+  const say = (key) => (typeof words[key] === 'string' ? words[key] : '');
   const mk = (id, partId, kind, point, text) => out.push({ id, partId, kind, point, text });
-  mk('eye', 'eye', 'eye', [L.eye[0], L.eye[1] + 0.1, L.eye[2]], state.cutProgress > 0 ? 'The eye: water enters here' : 'Spring');
-  if (state.cutProgress > 0 && state.cutProgress < 1) mk('eyeAhead', 'eye', 'eyeAhead', [0, O(0, 0), 0], 'Dig back along the water');
-  mk('outlet', 'cut', 'outlet', L.outlet.slice(), 'Original outlet');
+  mk('eye', 'eye', 'eye', [L.eye[0], L.eye[1] + 0.1, L.eye[2]], say(state.cutProgress > 0 ? 'eye' : 'eyeBeforeDigging'));
+  if (state.cutProgress > 0 && state.cutProgress < 1) mk('eyeAhead', 'eye', 'eyeAhead', [0, O(0, 0), 0], say('eyeAhead'));
+  mk('outlet', 'cut', 'outlet', L.outlet.slice(), say('outlet'));
   if (state.ditch || state.ditchMarked) {
     const arms = L.ditch.arms;
     if (!L.ditch.wrong) {
       const hp = arms[0].points[0];
-      mk('ditchHighPoint', 'diversionDitch', 'highPoint', [hp[0], O(hp[0], hp[2]), hp[2]], 'High point');
+      mk('ditchHighPoint', 'diversionDitch', 'highPoint', [hp[0], O(hp[0], hp[2]), hp[2]], say('ditchHighPoint'));
     }
     arms.forEach((a, i) => {
       const e = a.end;
-      mk(`ditchArmEnd${i}`, 'diversionDitch', 'armEnd', [e[0], O(e[0], e[2]), e[2]], L.ditch.wrong ? 'Arm leads toward the spring' : 'Arm ends below the spring box level');
+      mk(`ditchArmEnd${i}`, 'diversionDitch', 'armEnd', [e[0], O(e[0], e[2]), e[2]], say(L.ditch.wrong ? 'ditchArmEndWrong' : 'ditchArmEnd'));
     });
   }
   if (L.channel) {
     const p = L.channel.points[Math.min(1, L.channel.points.length - 1)];
-    mk('tempChannel', 'tempChannel', 'channel', p.slice(), 'Temporary channel');
+    mk('tempChannel', 'tempChannel', 'channel', p.slice(), say('tempChannel'));
   }
-  if (state.wall) mk('wallPoint', 'cutoffWall', 'point', [0, L.gT, L.zWd], 'Point downhill');
+  if (state.wall) mk('wallPoint', 'cutoffWall', 'point', [0, L.gT, L.zWd], say('wallPoint'));
   if (state.collector) {
     const c = L.collector.points[0];
-    mk('cappedEnd', 'collectorPipe', 'cap', c.slice(), 'Capped end');
+    mk('cappedEnd', 'collectorPipe', 'cap', c.slice(), say('cappedEnd'));
   }
   const zMid = (b.z0 + b.z1) / 2;
-  if (!state.box) mk('boxSite', 'springBox', 'boxSite', [0, O(0, zMid), zMid], 'Spring box goes here');
-  if (state.box && state.inlet && state.solidPipe) mk('waterLevel', 'springBox', 'waterLevel', [b.inside.x0 + 0.3, b.waterLevel, zMid], 'Water level');
+  if (!state.box) mk('boxSite', 'springBox', 'boxSite', [0, O(0, zMid), zMid], say('boxSite'));
+  if (state.box && state.inlet && state.solidPipe) mk('waterLevel', 'springBox', 'waterLevel', [b.inside.x0 + 0.3, b.waterLevel, zMid], say('waterLevel'));
   if (state.box && state.overflow) {
-    mk('overflowEnd', 'overflow', 'daylight', L.overflow.end.slice(), L.overflow.daylight ? 'Screened end, rock apron' : 'Does not reach daylight');
+    mk('overflowEnd', 'overflow', 'daylight', L.overflow.end.slice(), say(L.overflow.daylight ? 'overflowEnd' : 'noDaylight'));
   }
   if (state.box && state.drain) {
     // The valve is buried beside the box (the manual says only "valve outside the box"). The
@@ -352,14 +413,14 @@ export function buildMarkers(L) {
     {
       const v = L.drain.valveAt;
       const stM = {};
-      out.push({ id: 'drainValve', partId: 'drain', kind: 'valve', point: [v[0], L.stackAt(v[0], v[2], stM).top + 0.1, v[2]], text: 'Drain valve, outside the box', leaderTo: v.slice() });
+      out.push({ id: 'drainValve', partId: 'drain', kind: 'valve', point: [v[0], L.stackAt(v[0], v[2], stM).top + 0.1, v[2]], text: say('drainValve'), leaderTo: v.slice() });
     }
-    mk('drainOutfall', 'drain', 'daylight', L.drain.end.slice(), L.drain.daylight ? 'Screened outfall, to daylight' : 'Does not reach daylight');
+    mk('drainOutfall', 'drain', 'daylight', L.drain.end.slice(), say(L.drain.daylight ? 'drainOutfall' : 'noDaylight'));
   }
-  if (state.supplyLine) mk('toHouse', 'supplyLine', 'toHouse', L.supplyLine.end.slice(), 'To the house');
+  if (state.supplyLine) mk('toHouse', 'supplyLine', 'toHouse', L.supplyLine.end.slice(), say('toHouse'));
   if (state.solidPipe && !(state.box && state.inlet)) {
     const e = L.solidPipe.points[1];
-    mk('pipeOpenEnd', 'solidPipe', 'openEnd', e.slice(), 'Open end: the pipe is never blocked');
+    mk('pipeOpenEnd', 'solidPipe', 'openEnd', e.slice(), say('pipeOpenEnd'));
   }
   return out;
 }

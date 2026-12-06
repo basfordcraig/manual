@@ -1,8 +1,9 @@
 // Kernel: numbers, annotations, flows, robustness. Run with: npx vitest run
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { buildLayout, buildModel, resolveSite, formatFeetInches, FINAL_STATE, EMPTY_STATE, DRAWN_FALLBACKS, TEXT_FALLBACKS } from '../src/model/index.js';
+import { buildLayout, buildModel, resolveSite, readSpec, formatFeetInches, fillText, FINAL_STATE, EMPTY_STATE, DRAWN_FALLBACKS, TEXT_FALLBACKS } from '../src/model/index.js';
 import { fillHollows } from '../src/model/layout.js';
+import { distToRect } from '../src/model/geom2d.js';
 
 const spec = JSON.parse(fs.readFileSync(new URL('../spec/model-spec.json', import.meta.url), 'utf8'));
 const site = resolveSite(spec, {});
@@ -93,6 +94,46 @@ describe('resolveSite', () => {
     expect(s.cutLength).toBe(12);
     expect(Number.isFinite(s.boxFall)).toBe(true);
   });
+  it('clamps overrides.design to each slider in the data file, the same way', () => {
+    const withSlider = spec.dims.filter((d) => d.slider);
+    expect(withSlider.map((d) => d.id)).toEqual(['wallThickness', 'wingAngle', 'wingEmbed', 'collectorFall', 'pipeFallMin', 'membraneTuck', 'clayCapThickness', 'secondMembraneDepth', 'cutSideSlope', 'moundSideSlope', 'overflowBelowInlet']);
+    const tooHigh = resolveSite(spec, { design: Object.fromEntries(withSlider.map((d) => [d.id, 1e6])) }).design;
+    const tooLow = resolveSite(spec, { design: Object.fromEntries(withSlider.map((d) => [d.id, -1e6])) }).design;
+    for (const d of withSlider) {
+      expect(tooHigh[d.id], d.id).toBe(d.slider.max);
+      expect(tooLow[d.id], d.id).toBe(d.slider.min);
+      const mid = (d.slider.min + d.slider.max) / 2;
+      expect(resolveSite(spec, { design: { [d.id]: mid } }).design[d.id], d.id).toBe(mid);
+    }
+    // a value that is not a number is left out, so the data file's number is drawn
+    expect(resolveSite(spec, { design: { collectorFall: NaN, wingAngle: '45', wingEmbed: Infinity } }).design).toBeUndefined();
+    // resolving twice changes nothing (buildLayout resolves again)
+    const once = resolveSite(spec, { design: { collectorFall: 9, wingAngle: 10 } });
+    expect(resolveSite(spec, once)).toEqual(once);
+  });
+  it('ignores overrides.design for every size that has no slider in the data file, and for unknown ids', () => {
+    const noSlider = spec.dims.filter((d) => !d.slider);
+    expect(noSlider.length).toBe(spec.dims.length - 11);
+    const o = { design: { bogus: 3, ...Object.fromEntries(noSlider.map((d) => [d.id, 0])) } };
+    const s = resolveSite(spec, o);
+    expect(s.design).toBeUndefined();
+    // and the model is drawn exactly as at the defaults
+    const plain = buildModel(spec, {}, FINAL_STATE, { flows: false });
+    const same = buildModel(spec, o, FINAL_STATE, { flows: false });
+    expect(JSON.stringify(same.dims)).toBe(JSON.stringify(plain.dims));
+    for (const id of noSlider.map((d) => d.id)) expect(same.layout.D[id], id).toBe(plain.layout.D[id]);
+    // drawn (illustration) sizes and site ids are not design values either
+    expect(resolveSite(spec, { design: { pipeWallDrawn: 5, hillSlope: 50 } }).design).toBeUndefined();
+    // odd shapes do no harm
+    for (const bad of [null, 5, 'x', [], [1, 2]]) expect(resolveSite(spec, { design: bad }).design).toBeUndefined();
+  });
+  it('a clamped design value is what the model draws', () => {
+    const m = buildModel(spec, { design: { wallThickness: 1, cutSideSlope: 99, overflowBelowInlet: -4 } }, FINAL_STATE, { flows: false });
+    expect(m.errors).toEqual([]);
+    expect(m.layout.wall.thickness).toBeCloseTo(4 * IN, 9);
+    expect(m.layout.cut.bankSlope).toBeCloseTo(2, 9);
+    expect(m.layout.box.inletInvert - m.layout.box.overflowInvert).toBeCloseTo(2 * IN, 9);
+  });
 });
 
 describe('formatFeetInches', () => {
@@ -175,8 +216,9 @@ describe('model contents at the defaults', () => {
     const open = buildModel(spec, site, spec.steps.find((x) => x.id === '2-6').state);
     expect(open.anchors.tempChannel.absent).toBeUndefined();
   });
-  it('has the 27 dimension lines, each tied to a spec number, with its status and ready text', () => {
-    const want = ['waterEntryDepth', 'cutWidthEye', 'cutWidthDownhill', 'cutLength', 'eyeToWall', 'keyDepth', 'wallThickness', 'gravelBelowPipe', 'gravelAbovePipe', 'pipeSize', 'membraneTuck', 'clayCapThickness', 'secondMembraneDepth', 'coverDepth', 'ditchDistance', 'ditchDepth', 'boxInsideLength', 'boxInsideWidth', 'boxHeight', 'boxTopAboveGround', 'lidOverlap', 'supplyOutletAboveFloor', 'drainOutfallAboveGround', 'frostDepthAtOutlet', 'boxDistance', 'boxFall', 'keepClear'];
+  it('has the 30 dimension lines, each tied to a spec number, with its status and ready text', () => {
+    expect(model.dims.length).toBe(30);
+    const want = ['waterEntryDepth', 'cutWidthEye', 'cutWidthDownhill', 'cutLength', 'eyeToWall', 'keyDepth', 'wallThickness', 'gravelBelowPipe', 'gravelAbovePipe', 'pipeSize', 'collectorFall', 'cutSideSlope', 'moundSideSlope', 'membraneTuck', 'clayCapThickness', 'secondMembraneDepth', 'coverDepth', 'ditchDistance', 'ditchDepth', 'boxInsideLength', 'boxInsideWidth', 'boxHeight', 'boxTopAboveGround', 'lidOverlap', 'supplyOutletAboveFloor', 'drainOutfallAboveGround', 'frostDepthAtOutlet', 'boxDistance', 'boxFall', 'keepClear'];
     const byId = new Map(model.dims.map((d) => [d.id, d]));
     for (const id of want) {
       const d = byId.get(id);
@@ -216,10 +258,16 @@ describe('model contents at the defaults', () => {
       for (const x of m.dims) {
         seen.add(x.id);
         if (x.cutShort) continue; // drawn only as far as the site goes; says so
+        if (x.kind === 'slope') {
+          // a slope is not a length: the line lies along the sloping thing, and the size shown is its slope
+          expect(['collectorFall', 'cutSideSlope', 'moundSideSlope'], x.id).toContain(x.id);
+          expect(['fallPerRun', 'runPerRise'], x.id).toContain(x.slopeAs);
+          continue; // each is measured on the model in its own test below
+        }
         expect(Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1], x.b[2] - x.a[2]), x.id).toBeCloseTo(x.measured, 6);
       }
     }
-    expect(seen.size).toBe(27);
+    expect(seen.size).toBe(30);
     // distances along the hill are level lines; the points they measure between come with them
     for (const id of ['cutLength', 'eyeToWall', 'ditchDistance', 'keepClear']) {
       const x = model.dims.find((q) => q.id === id);
@@ -267,11 +315,11 @@ describe('model contents at the defaults', () => {
     for (const t of [...runoff, ...runoffNoDitch]) expect(t.points.every(Number.isFinite)).toBe(true);
   });
   it('gives the advisories of the spec, in its order, with the values their text needs', () => {
-    // then the ones the kernel carries the sentence for, until the spec has them (TEXT_FALLBACKS)
-    const own = TEXT_FALLBACKS.advisories.filter((a) => !spec.advisories.some((x) => x.id === a.id));
-    expect(model.notes.map((n) => n.id)).toEqual([...spec.advisories.map((a) => a.id), ...own.map((a) => a.id)]);
-    expect(model.notes.slice(0, spec.advisories.length).every((n) => n.fallback === false)).toBe(true);
-    for (const a of [...spec.advisories, ...own]) {
+    // every one of them has its sentence in the data file: the kernel carries none (TEXT_FALLBACKS is empty)
+    expect(TEXT_FALLBACKS.advisories).toEqual([]);
+    expect(model.notes.map((n) => n.id)).toEqual(spec.advisories.map((a) => a.id));
+    expect(model.notes.every((n) => n.fallback === false)).toBe(true);
+    for (const a of spec.advisories) {
       expect(model.notes.find((x) => x.id === a.id).text).toBe(a.text);
       const n = model.notes.find((x) => x.id === a.id);
       for (const key of a.text.match(/\{(\w+)\}/g).map((k) => k.slice(1, -1))) expect(typeof n.values[key], `${a.id}.${key}`).toBe('string');
@@ -280,6 +328,220 @@ describe('model contents at the defaults', () => {
   });
   it('labels the wall by its part id cutoffWall', () => {
     expect(model.bodies.find((b) => b.id === 'wall').partId).toBe('cutoffWall');
+  });
+  it('takes the words on every marker from the data file, in every build state', () => {
+    const { use, ...words } = spec.markers;
+    const allowed = new Set(Object.values(words));
+    const used = new Set();
+    const states = [FINAL_STATE, EMPTY_STATE, ...spec.steps.map((x) => x.state), { ...FINAL_STATE, demo: 'ditchWrong' }];
+    const sites = [site, resolveSite(spec, { slopeBelowBench: 0 })]; // the second one: nothing reaches daylight
+    for (const s of sites) for (const st of states) {
+      for (const k of buildModel(spec, s, st, { flows: false }).markers) {
+        expect(k.text.length, k.id).toBeGreaterThan(0);
+        expect(allowed.has(k.text), `${k.id}: "${k.text}"`).toBe(true);
+        used.add(k.text);
+      }
+    }
+    // every marker text of the data file is used somewhere, so none is dead
+    expect([...allowed].filter((w) => !used.has(w))).toEqual([]);
+    // a data file with no marker words gives markers with no words (the kernel has none of its own)
+    const bare = JSON.parse(JSON.stringify(spec));
+    delete bare.markers;
+    expect(buildModel(bare, {}, FINAL_STATE, { flows: false }).markers.every((k) => k.text === '')).toBe(true);
+  }, 60000);
+});
+
+describe('sizes the model draws its own way: the collector fall and the side slopes', () => {
+  const dimOf = (m, id) => m.dims.find((d) => d.id === id);
+  const fallDef = spec.dims.find((d) => d.id === 'collectorFall');
+  it('the collector dimension line and the card show the fall actually drawn, and say it follows the tight layer', () => {
+    // defaults: the tight layer falls 8%, the least fall drawn is 2%: the pipe is drawn at 8%
+    expect(site.tightSlope).toBe(8);
+    expect(fallDef.value).toBe(2);
+    const ad = model.asDrawn.collectorFall;
+    expect(ad).toBe(L.asDrawn ? model.layout.asDrawn.collectorFall : ad);
+    expect(ad.specId).toBe('collectorFall');
+    expect(ad.basis).toBe('tightLayer');
+    expect(ad.value).toBeCloseTo(0.08, 9);
+    expect(ad.text).toBe('8%, following the tight layer');
+    expect(ad.text).toBe(fillText(fallDef.asDrawn.tightLayer.text, ad.values));
+    expect(ad.note).toBe(fillText(fallDef.asDrawn.tightLayer.note, ad.values));
+    expect(ad.note).toContain('least fall drawn (2%)');
+    expect(`${ad.text} ${ad.note}`).not.toMatch(/[{}]/);
+    const d = dimOf(model, 'collectorFall');
+    expect([d.partId, d.specId, d.status, d.kind, d.slopeAs, d.basis]).toEqual(['collectorPipe', 'collectorFall', 'noNumber', 'slope', 'fallPerRun', 'tightLayer']);
+    expect(d.text).toBe(ad.text);
+    expect(d.text).not.toBe('2%');
+    expect(d.note).toBe(ad.note);
+    // the line lies on the pipe as drawn, from the capped end to the wall, and its own fall is the size it shows
+    expect(d.a[2]).toBeCloseTo(L.zCap, 9);
+    expect(d.b[2]).toBeCloseTo(L.zW, 9);
+    expect(d.a[1]).toBeCloseTo(L.collector.invertAt(L.zCap), 9);
+    expect(d.b[1]).toBeCloseTo(L.invW, 9);
+    expect((d.a[1] - d.b[1]) / (d.b[2] - d.a[2])).toBeCloseTo(d.measured, 9);
+    expect(d.measured).toBeCloseTo(0.08, 9);
+    // the same fall the built pipe has, and the one check 5 reports
+    const c = L.collector.points;
+    expect((c[0][1] - c[1][1]) / (c[1][2] - c[0][2])).toBeCloseTo(d.measured, 9);
+  });
+  it('says so when the pipe is drawn at the least fall instead', () => {
+    const flat = buildModel(spec, { tightSlope: 0 }, FINAL_STATE, { flows: false });
+    const ad = flat.asDrawn.collectorFall;
+    expect([ad.basis, ad.text]).toEqual(['least', '2%, the least fall drawn']);
+    expect(ad.note).toBe(fillText(fallDef.asDrawn.least.note, ad.values));
+    expect(ad.note).toContain('(0%)');
+    const d = dimOf(flat, 'collectorFall');
+    expect([d.text, d.basis, d.measured]).toEqual(['2%, the least fall drawn', 'least', 0.02]);
+    expect((d.a[1] - d.b[1]) / (d.b[2] - d.a[2])).toBeCloseTo(0.02, 9);
+    // the least-fall slider moved up past the tight layer: drawn at the slider's fall, and it says which
+    const moved = buildModel(spec, { tightSlope: 3, design: { collectorFall: 5 } }, FINAL_STATE, { flows: false });
+    expect([moved.asDrawn.collectorFall.basis, moved.asDrawn.collectorFall.text]).toEqual(['least', '5%, the least fall drawn']);
+    // and below it: the tight layer wins again
+    const under = buildModel(spec, { tightSlope: 3, design: { collectorFall: 1 } }, FINAL_STATE, { flows: false });
+    expect([under.asDrawn.collectorFall.basis, under.asDrawn.collectorFall.text]).toEqual(['tightLayer', '3%, following the tight layer']);
+    expect(under.asDrawn.collectorFall.note).toContain('least fall drawn (1%)');
+  });
+  it('the card can show the fall drawn in every build state, before the pipe is laid too', () => {
+    for (const st of [EMPTY_STATE, spec.steps.find((x) => x.id === '4-4').state, spec.steps.find((x) => x.id === '4-5').state]) {
+      const m = buildModel(spec, site, st, { flows: false });
+      expect(m.asDrawn.collectorFall.text).toBe('8%, following the tight layer');
+      expect(!!dimOf(m, 'collectorFall')).toBe(!!st.collector); // the line itself shows once the collector is laid
+    }
+    expect(buildModel({}, {}, null).asDrawn).toEqual({});
+  });
+  it('side-slope dimension lines carry the caution of the data file, and lie on the slopes as drawn', () => {
+    const cutDef = spec.dims.find((d) => d.id === 'cutSideSlope');
+    const moundDef = spec.dims.find((d) => d.id === 'moundSideSlope');
+    for (const o of [{}, { design: { cutSideSlope: 0.5, moundSideSlope: 4 } }, { hillSlope: 40, swaleDepth: 3, design: { cutSideSlope: 2, moundSideSlope: 1.5 } }]) {
+      const m = buildModel(spec, o, FINAL_STATE, { flows: false });
+      const LL = m.layout;
+      const Tp = LL.ground.Tplane;
+      const c = dimOf(m, 'cutSideSlope');
+      expect([c.partId, c.specId, c.status, c.kind, c.slopeAs]).toEqual(['cut', 'cutSideSlope', 'noNumber', 'slope', 'runPerRise']);
+      expect(c.caution).toBe(cutDef.caution);
+      expect(c.caution).toBe('Drawn shape only. The manual gives no safe slope.');
+      expect(c.measured).toBeCloseTo(LL.cut.bankSlope, 9);
+      expect(c.text).toBe(fillText(cutDef.dimText, { run: formatFeetInches(c.measured) }));
+      // on the bank: from the foot on the floor of the cut up to the original ground
+      expect(c.a[1]).toBeCloseTo(Tp(c.a[2]), 9);
+      expect(c.b[1]).toBeCloseTo(LL.ground.O(c.b[0], c.b[2]), 4);
+      for (let k = 0; k <= 10; k++) {
+        const p = c.a.map((v, j) => v + ((c.b[j] - v) * k) / 10);
+        expect(p[1], `cut bank point ${k}`).toBeCloseTo(LL.cut.surfFinal(p[0], p[2]), 6);
+      }
+      // feet out for each foot up, measured from the floor of the cut (which lies on the tight layer)
+      const out = Math.hypot(c.b[0] - c.a[0], c.b[2] - c.a[2]);
+      expect(out / (c.b[1] - Tp(c.b[2]))).toBeCloseTo(c.measured, 6);
+      const d = dimOf(m, 'moundSideSlope');
+      expect([d.partId, d.specId, d.status, d.kind, d.slopeAs]).toEqual(['soilCover', 'moundSideSlope', 'noNumber', 'slope', 'runPerRise']);
+      expect(d.caution).toBe(moundDef.caution);
+      expect(d.measured).toBeCloseTo(LL.mound.sideSlope, 9);
+      expect(d.text).toBe(fillText(moundDef.dimText, { run: formatFeetInches(d.measured) }));
+      // on the side of the mound: from the edge of its top down to the original ground
+      expect(d.a[1]).toBeCloseTo(LL.Ecrest, 9);
+      expect(d.b[1]).toBeCloseTo(LL.ground.O(d.b[0], d.b[2]), 4);
+      for (let k = 1; k <= 9; k++) {
+        const p = d.a.map((v, j) => v + ((d.b[j] - v) * k) / 10);
+        expect(p[1], `mound side point ${k}`).toBeCloseTo(LL.mound.at(p[0], p[2], LL.ground.O(p[0], p[2])), 6);
+      }
+      expect(Math.hypot(d.b[0] - d.a[0], d.b[2] - d.a[2]) / (d.a[1] - d.b[1])).toBeCloseTo(d.measured, 6);
+    }
+    expect(dimOf(model, 'cutSideSlope').text).toBe('1 ft out for each 1 ft up');
+    expect(dimOf(model, 'moundSideSlope').text).toBe('2 ft out for each 1 ft down');
+    // at the defaults the side of the mound is the finished surface all along the line
+    const d = dimOf(model, 'moundSideSlope');
+    const st = {};
+    for (let k = 1; k <= 9; k++) {
+      const p = d.a.map((v, j) => v + ((d.b[j] - v) * k) / 10);
+      expect(L.stackAt(p[0], p[2], st).top).toBeCloseTo(p[1], 4);
+    }
+  });
+  it('every dimension line carries the caution of its spec entry, or null', () => {
+    const entries = new Map([...spec.site, ...spec.dims, ...spec.drawn].map((e) => [e.id, e]));
+    const withCaution = [...entries.values()].filter((e) => e.caution).map((e) => e.id);
+    expect(withCaution).toEqual(['cutSideSlope', 'moundSideSlope']);
+    for (const d of model.dims) expect(d.caution, d.id).toBe(entries.get(d.specId).caution ?? null);
+  });
+  it('the frost dimension takes its words from the data file', () => {
+    const deep = buildModel(spec, { frostDepth: 3 }, FINAL_STATE, { flows: false });
+    const d = dimOf(deep, 'frostDepthAtOutlet');
+    const words = spec.site.find((e) => e.id === 'frostDepth').dimText;
+    expect(d.text).toBe(fillText(words, { cover: formatFeetInches(d.measured), frost: '3 ft' }));
+    expect(d.text).toMatch(/^\d.* \(frost depth 3 ft\)$/);
+  });
+});
+
+describe('the ground around the spring box, and the pipe below the wall', () => {
+  it('the soil banked around the box is drawn falling away from the box wall on every side, at boxPadFall', () => {
+    const fall = spec.drawn.find((d) => d.id === 'boxPadFall').value / 100;
+    const width = spec.drawn.find((d) => d.id === 'boxPadWidth').value;
+    for (const o of [{}, { hillSlope: 40, slopeBelowBench: 5 }, { boxDistance: 30, boxFall: 6, swaleDepth: 3 }]) {
+      const LL = buildLayout(spec, resolveSite(spec, o), FINAL_STATE);
+      const b = LL.box;
+      expect(b.padFall).toBeCloseTo(fall, 12);
+      expect(b.padWidth).toBeCloseTo(width, 12);
+      // the profile the model banks the soil to: level with the pad at the wall, falling 5% across the pad
+      expect(b.padProfile(0)).toBeCloseTo(b.Gpad, 12);
+      expect(b.padProfile(width)).toBeCloseTo(b.Gpad - fall * width, 12);
+      expect(b.rim - b.Gpad).toBeCloseTo(1, 9); // the box top is measured from the banked soil
+      // on the finished surface as drawn: walk straight out from the middle of each wall and from each corner
+      const st = {};
+      const top = (x, z) => LL.stackAt(x, z, st).top;
+      const xm = 0;
+      const zm = (b.z0 + b.z1) / 2;
+      const rays = [[xm, b.z0, 0, -1], [xm, b.z1, 0, 1], [b.x0, zm, -1, 0], [b.x1, zm, 1, 0], [b.x0, b.z0, -0.7071, -0.7071], [b.x1, b.z0, 0.7071, -0.7071], [b.x0, b.z1, -0.7071, 0.7071], [b.x1, b.z1, 0.7071, 0.7071]];
+      for (const [x, z, dx, dz] of rays) {
+        let prev = top(x + dx * 0.02, z + dz * 0.02);
+        expect(prev, 'at the wall the ground is no higher than the pad').toBeLessThanOrEqual(b.Gpad + 1e-6);
+        expect(b.rim - prev, 'box top at least 1 ft above the ground at the wall').toBeGreaterThanOrEqual(1 - 1e-6);
+        for (let d = 0.25; d <= width + 1e-9; d += 0.25) {
+          const y = top(x + dx * d, z + dz * d);
+          // never rising away from the box, and never above the 5% profile's start
+          expect(y, `${JSON.stringify(o)} ray ${dx},${dz} at ${d} ft`).toBeLessThanOrEqual(prev + 1e-6);
+          // where the banked soil is the surface it falls exactly boxPadFall
+          const dist = distToRect(x + dx * d, z + dz * d, b.x0, b.x1, b.z0, b.z1);
+          if (Math.abs(y - b.padProfile(dist)) < 1e-6) expect(y).toBeCloseTo(b.Gpad - fall * dist, 6);
+          else expect(y, 'higher ground than the banked soil, still falling away').toBeGreaterThan(b.padProfile(dist));
+          prev = y;
+        }
+      }
+    }
+    // at the defaults the banked soil is the surface on the downhill side, and it falls 5% there
+    const b = L.box;
+    const st = {};
+    const zm = (b.z0 + b.z1) / 2;
+    expect(L.stackAt(b.x1 + 1, zm, st).top).toBeCloseTo(b.Gpad - 0.05 * 1, 6);
+    expect(L.stackAt(b.x1 + 2, zm, st).top).toBeCloseTo(b.Gpad - 0.05 * 2, 6);
+  });
+  it('steps 4-3 to 4-9: below the wall the pipe is drawn as laid, over open ground; nothing is put under it', () => {
+    // how far the underside of the solid pipe is above the ground under it, between the wall and the old outlet
+    const gapUnder = (LL) => {
+      const st = {};
+      let gap = 0;
+      for (let z = LL.zWd + 0.05; z <= LL.zOut; z += 0.05) gap = Math.max(gap, LL.solidPipe.invertAt(z) - LL.W.pipeWallDrawn - LL.stackAt(0, z, st).top);
+      return gap;
+    };
+    const open = [];
+    for (const s of spec.steps) {
+      if (!s.state.solidPipe) continue;
+      const LL = buildLayout(spec, site, s.state);
+      const gap = gapUnder(LL);
+      if (gap > 2 * IN) open.push(s.id);
+      // the pipe itself is the same in every step: where the manual puts it (10 in above the tight layer at the wall), on a steady grade
+      expect(LL.solidPipe.invertAt(LL.zW), s.id).toBeCloseTo(L.invW, 9);
+      expect(LL.solidPipe.points, s.id).toEqual(L.solidPipe.points);
+    }
+    expect(open).toEqual(['4-3', '4-4', '4-5', '4-6', '4-7', '4-8', '4-9']);
+    // those are the steps whose model note says so. The gap comes from where the manual puts the pipe: at the wall
+    // it rests on the 10 in of gravel, so just below the wall it is a little under 10 in above the floor of the cut
+    for (const id of open) expect(spec.steps.find((s) => s.id === id).modelNote, id).toContain('drawn as laid');
+    const at45 = buildModel(spec, site, spec.steps.find((s) => s.id === '4-5').state, { flows: false });
+    expect(gapUnder(at45.layout)).toBeGreaterThan(8 * IN);
+    expect(gapUnder(at45.layout)).toBeLessThan(10 * IN);
+    // no body is invented to carry it: only ground, the wall, the pipes and the open water are drawn
+    expect(at45.bodies.map((b) => b.partId).filter((p, i, a) => a.indexOf(p) === i).sort()).toEqual(['collectorPipe', 'cutoffWall', 'diversionDitch', 'groundwater', 'nativeSoil', 'solidPipe', 'tightLayer']);
+    // once the cover goes on (step 4-10) the pipe is buried
+    expect(gapUnder(buildLayout(spec, site, spec.steps.find((s) => s.id === '4-10').state))).toBe(0);
   });
 });
 
@@ -475,12 +737,94 @@ describe('shape details', () => {
       expect(st.cHi - st.cLo).toBeGreaterThan(0.49);
     }
   });
-  it('illustration-only fallback sizes are marked as such', () => {
-    for (const [id, d] of Object.entries(DRAWN_FALLBACKS)) {
-      expect(typeof d.value, id).toBe('number');
-      expect(d.note.length, id).toBeGreaterThan(10);
-    }
+});
+
+describe('one data file: the kernel reads no size that is missing from it', () => {
+  const srcDir = new URL('../src/model/', import.meta.url);
+  const files = fs.readdirSync(srcDir).filter((f) => f.endsWith('.js'));
+  const siteIds = new Set(spec.site.map((e) => e.id));
+  const dimIdSet = new Set(spec.dims.map((e) => e.id));
+  const drawnIds = new Set(spec.drawn.map((e) => e.id));
+  it('the kernel carries no size of its own: DRAWN_FALLBACKS is empty', () => {
+    expect(DRAWN_FALLBACKS).toEqual({});
+    const a = readSpec(spec);
+    expect(Object.keys(a.drawn).sort()).toEqual([...drawnIds].sort());
+    expect([...a.drawnDefs.values()].some((d) => d.fallback)).toBe(false);
+    for (const d of spec.drawn) expect(Number.isFinite(a.drawn[d.id]), d.id).toBe(true);
   });
+  it('every size named in the kernel source is an id of the data file (W = drawn, D and rules = dims, S = site)', () => {
+    // In src/model, W.<id> / L.W.<id> is an illustration size, D.<id> a build size as drawn,
+    // rules.<id> the manual's number and S.<id> a site value. (R is the manual's numbers in
+    // checks.js only; elsewhere R is the rectangle of ground shown.)
+    const used = { W: new Set(), D: new Set(), S: new Set(), rules: new Set(), R: new Set() };
+    for (const f of files) {
+      const text = fs.readFileSync(new URL(f, srcDir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+      for (const m of text.matchAll(/(?<![\w$])(W|D|S|rules)\.([A-Za-z_]\w*)/g)) used[m[1]].add(m[2]);
+      if (f === 'checks.js') for (const m of text.matchAll(/(?<![\w$.])R\.([A-Za-z_]\w*)/g)) used.R.add(m[1]);
+      // no size is looked up by a name built at run time, which this scan could not see
+      expect(text, f).not.toMatch(/(?<![\w$])(W|D)\[/);
+    }
+    expect(used.W.size).toBeGreaterThan(55);
+    expect(used.D.size).toBeGreaterThan(20);
+    expect(used.S.size).toBeGreaterThan(14);
+    expect([...used.W].filter((id) => !drawnIds.has(id)), 'drawn sizes missing from spec.drawn').toEqual([]);
+    expect([...used.D].filter((id) => !dimIdSet.has(id)), 'build sizes missing from spec.dims').toEqual([]);
+    expect([...used.rules, ...used.R].filter((id) => !dimIdSet.has(id)), 'rule numbers missing from spec.dims').toEqual([]);
+    expect([...used.S].filter((id) => !siteIds.has(id)), 'site values missing from spec.site').toEqual([]);
+    // and the other way round: every drawn size of the data file is used by the kernel, except the four
+    // that are for the viewer (scale figure, shovel, grid) and for the build steps (the dig share)
+    expect([...drawnIds].filter((id) => !used.W.has(id)).sort()).toEqual(['cutProgressFirstStep', 'gridSpacing', 'personHeight', 'shovelLength']);
+  });
+  it('building the model in every state, at many site settings, reads only sizes the data file has', () => {
+    // Watch the kernel at work: every read of a drawn size, a build size or a site value goes
+    // through these three tables. A read of a name that is not there is recorded.
+    const watched = JSON.parse(JSON.stringify(spec));
+    const a = readSpec(watched);
+    const missing = new Set();
+    const read = { drawn: new Set(), dims: new Set() };
+    const watch = (table, name) => new Proxy(table, {
+      get(target, key) {
+        if (typeof key === 'string') {
+          if (key in target) read[name].add(key);
+          else if (key !== 'then' && key !== 'toJSON') missing.add(`${name}.${key}`);
+        }
+        return target[key];
+      },
+    });
+    a.drawn = watch(a.drawn, 'drawn');
+    a.dims = watch(a.dims, 'dims');
+    let seed = 31337;
+    const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const sites = [{}];
+    for (let i = 0; i < 6; i++) {
+      const o = {};
+      for (const d of spec.site) if (typeof d.min === 'number') o[d.id] = rnd() < 0.2 ? d.min : rnd() < 0.25 ? d.max : d.min + (d.max - d.min) * rnd();
+      sites.push(o);
+    }
+    const states = [FINAL_STATE, EMPTY_STATE, ...spec.steps.map((x) => x.state), { ...FINAL_STATE, demo: 'pipeBlocked' }, { ...FINAL_STATE, demo: 'ditchWrong' }];
+    let built = 0;
+    for (const [i, o] of sites.entries()) {
+      for (const st of i === 0 ? states : [FINAL_STATE, states[2 + ((i * 7) % spec.steps.length)]]) {
+        const m = buildModel(watched, o, st, { flows: i < 2 });
+        expect(m.errors).toEqual([]);
+        for (const b of m.bodies) for (let k = 0; k < b.positions.length; k += 97) expect(Number.isFinite(b.positions[k]), b.id).toBe(true);
+        built++;
+      }
+    }
+    expect(built).toBe(states.length + 12);
+    expect([...missing]).toEqual([]);
+    // the watch really sees the reads: all but the four viewer-only drawn sizes were read from the data file's values
+    expect([...drawnIds].filter((id) => !read.drawn.has(id)).sort()).toEqual(['cutProgressFirstStep', 'gridSpacing', 'personHeight', 'shovelLength']);
+    expect(read.dims.size).toBeGreaterThan(20);
+    // and it does catch a size that is missing: take one out of the data file and the model says so
+    const broken = JSON.parse(JSON.stringify(spec));
+    broken.drawn = broken.drawn.filter((d) => d.id !== 'pipeCapDrawn');
+    const ab = readSpec(broken);
+    const lost = new Set();
+    ab.drawn = new Proxy(ab.drawn, { get: (target, key) => { if (typeof key === 'string' && !(key in target)) lost.add(key); return target[key]; } });
+    buildModel(broken, {}, FINAL_STATE, { flows: false });
+    expect([...lost]).toEqual(['pipeCapDrawn']);
+  }, 120000);
 });
 
 describe('robustness and budget', () => {

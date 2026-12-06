@@ -34,6 +34,7 @@ function finish(body) {
  * @param {object} site  site values (spec units); see resolveSite
  * @param {object} state build state; none = everything built
  * @param {object} [opts] { quality: 1, flows: true, runoff: true }
+ *                 (and, in tests only, builtWrong: see buildLayout)
  */
 export function buildModel(spec, site, state, opts = {}) {
   const t0 = now();
@@ -48,13 +49,14 @@ export function buildModel(spec, site, state, opts = {}) {
   };
   let layout;
   try {
-    layout = buildLayout(spec, site, state);
+    layout = buildLayout(spec, site, state, opts);
   } catch (e) {
     // only a broken spec file gets here: hand back an empty model, not an exception
     return {
       layout: null,
       bodies: [],
       dims: [],
+      asDrawn: {},
       anchors: {},
       flows: { groundwater: [], runoff: [], runoffDitch: [], runoffNoDitch: [] },
       markers: [],
@@ -193,6 +195,7 @@ export function buildModel(spec, site, state, opts = {}) {
     layout,
     bodies,
     dims,
+    asDrawn: layout.asDrawn, // sizes drawn at something other than the data file's number (the collector fall)
     anchors,
     flows,
     markers,
