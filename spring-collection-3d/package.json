@@ -1,0 +1,23 @@
+{
+  "name": "spring-collection-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive, offline-capable 3D model of a hillside spring collection system (learning aid).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/build-sw.mjs && node scripts/build-single.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "audit": "node scripts/build-audit.mjs",
+    "qa": "node scripts/qa-screenshots.mjs"
+  },
+  "dependencies": {
+    "delaunator": "5.1.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
