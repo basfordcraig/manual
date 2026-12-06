@@ -63,10 +63,31 @@ export function createAboutPanel(app) {
   };
   app.on('theme', syncTheme);
 
+  // -------------------------------------------------------------- text size
+  // The bars and panels do not pinch-zoom (a pinch there used to zoom the whole page and leave
+  // it stuck), so larger words are a setting instead. The 3D picture still zooms with two fingers.
+  const sizeBtns = {};
+  const sizeSeg = h(
+    'div',
+    { class: 'seg seg-block', role: 'group', 'aria-label': 'Text size' },
+    [
+      ['normal', 'Normal'],
+      ['large', 'Large'],
+      ['larger', 'Larger'],
+    ].map(([id, label]) => (sizeBtns[id] = h('button', { class: 'seg-btn', type: 'button', 'aria-pressed': 'false', onclick: () => app.setTextSize(id) }, label))),
+  );
+  const syncSize = () => {
+    for (const [id, b] of Object.entries(sizeBtns)) b.setAttribute('aria-pressed', String((app.ui.textSize || 'normal') === id));
+  };
+  app.on('ui', (e) => {
+    if (e && (e.textSize || e.all)) syncSize();
+  });
+
   const contacts = about.contacts || {};
   const sources = spec.sources || {};
   const offline = h('p', { class: 'fine' });
-  const storageNote = h('p', { class: 'fine' });
+  const storageNote = h('p', { class: 'fine caution' });
+  const storedLine = h('p', { class: 'fine' });
   const el = h(
     'div',
     { class: 'panel panel-about' },
@@ -84,6 +105,10 @@ export function createAboutPanel(app) {
       Object.entries(statuses).map(([key, s]) => [h('dt', null, h('span', { class: `chip st-${key}` }, s.label)), h('dd', null, s.description)]),
       h('dt', null, h('span', { class: 'chip st-measured' }, 'Measured on site')),
       h('dd', null, 'A site value you have measured and ticked in My site.'),
+      h('dt', null, h('span', { class: 'chip st-changed' }, 'Your setting')),
+      h('dd', null, 'A size the manual gives a number for, moved away from that number in My site.'),
+      h('dt', null, h('span', { class: 'chip st-drawn' }, 'Worked out')),
+      h('dd', null, 'A size the model works out from the other values. It is only as sure as the least sure value that went into it, and says which that is.'),
     ),
     spec.glossary && spec.glossary.length ? [h('h3', { class: 'group-head' }, 'Words used'), h('dl', { class: 'glossary' }, spec.glossary.map((g) => [h('dt', null, g.term), h('dd', null, g.text)]))] : null,
     h('h3', { class: 'group-head' }, 'Use it with no connection'),
@@ -92,11 +117,14 @@ export function createAboutPanel(app) {
     offline,
     h('h3', { class: 'group-head' }, 'Light or dark'),
     themeSeg,
+    h('h3', { class: 'group-head' }, 'Text size'),
+    sizeSeg,
+    h('p', { class: 'fine' }, 'For the words in the panels, cards and pages. The 3D picture zooms with two fingers.'),
     h('h3', { class: 'group-head' }, 'Version'),
     h('p', { class: 'fine' }, `Spring Collection 3D ${app.version || ''}. Data file version ${meta.specVersion || ''}, from the manual of ${meta.manualDate || ''}.`),
     meta.units ? h('p', { class: 'fine' }, meta.units) : null,
     storageNote,
-    h('p', { class: 'fine' }, 'This app makes no network requests while it runs. Your sites are stored only on this device.'),
+    storedLine,
     h(
       'details',
       { class: 'more' },
@@ -114,7 +142,10 @@ export function createAboutPanel(app) {
   function sync() {
     syncInstall();
     syncTheme();
-    storageNote.textContent = app.storageOk ? '' : 'This browser is not letting the app save on this device. Settings and sites are kept only until it is closed. Use "Save site file" in My site to keep a site.';
+    syncSize();
+    storageNote.textContent = app.storageOk ? '' : 'This browser is not letting the app save on this device. Settings and sites are kept only until it is closed. Use "Save file" in My site to keep a site.';
+    storageNote.hidden = !!app.storageOk;
+    storedLine.textContent = `This app makes no network requests while it runs. ${app.storageOk ? 'Your sites are stored only on this device.' : 'Your sites are not sent anywhere.'}`;
     let text = '';
     if (!window.__SINGLE_FILE__ && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       text = swReady || navigator.serviceWorker.controller ? 'Ready to use with no connection: every file is saved on this device.' : 'Saving the files on this device for use with no connection\u2026';

@@ -224,6 +224,11 @@ export function createOverlays(env) {
     dims: [],
     leaders: [],
     frost: null,
+    frostCut: null,
+    frostKey: '',
+    partLines: null,
+    partCut: null,
+    partCutKey: '',
     person: null,
     shovel: null,
     grid: null,
@@ -246,10 +251,14 @@ export function createOverlays(env) {
     O.dims = [];
     for (const l of O.leaders) disposeObject(l.line);
     O.leaders = [];
-    for (const k of ['frost', 'person', 'shovel', 'grid', 'ring', 'marked', 'guides', 'outlines']) {
+    for (const k of ['frost', 'frostCut', 'partCut', 'person', 'shovel', 'grid', 'ring', 'marked', 'guides', 'outlines']) {
       if (O[k]) disposeObject(O[k]);
       O[k] = null;
     }
+    if (O.partLines) for (const k of Object.keys(O.partLines)) disposeObject(O.partLines[k]);
+    O.partLines = null;
+    O.frostKey = '';
+    O.partCutKey = '';
   }
 
   // ---------------------------------------------------------- dimensions
@@ -286,6 +295,9 @@ export function createOverlays(env) {
         d,
         line: obj,
         mid: A.clone().add(B).multiplyScalar(0.5),
+        A,
+        B,
+        ends: [a, b],
         probes: [A.clone(), B.clone(), a.clone().add(b).multiplyScalar(0.5)],
         caption: (entry && (entry.shortLabel || entry.label)) || '',
       });
@@ -319,16 +331,29 @@ export function createOverlays(env) {
   }
 
   // --------------------------------------------------------------- frost
+  // The frost surface lies under the ground, a frost depth below the finished surface. It is only
+  // drawn where it can really be seen: as a sheet under see-through soil, and on a cut face as a
+  // band of frozen ground from the surface down to a dashed line at the frost depth.
+  const FROST_BLUE = 0x1f8fe0;
+  let frostTex = null;
+  function frostTexture() {
+    if (frostTex) return frostTex;
+    frostTex = new THREE.CanvasTexture(paintTile(document.createElement('canvas'), 'frost', '#cfeaff', 'hatch'));
+    frostTex.wrapS = frostTex.wrapT = THREE.RepeatWrapping;
+    frostTex.colorSpace = THREE.SRGBColorSpace;
+    frostTex.anisotropy = 4;
+    return frostTex;
+  }
+  function frostExtent(L) {
+    const ext = L.extents.works;
+    const end = L.supplyLine.end;
+    return { x0: Math.floor(ext.min[0]) - 1, x1: Math.ceil(ext.max[0]) + 1, z0: Math.floor(ext.min[2]), z1: Math.ceil(Math.max(ext.max[2], end[2])) };
+  }
   function buildFrost(model) {
     const L = model.layout;
     const frost = L.S.frostDepth;
     const F = L.ground.Ffinal;
-    const ext = L.extents.works;
-    const end = L.supplyLine.end;
-    const x0 = Math.floor(ext.min[0]) - 1;
-    const x1 = Math.ceil(ext.max[0]) + 1;
-    const z0 = Math.floor(ext.min[2]);
-    const z1 = Math.ceil(Math.max(ext.max[2], end[2]));
+    const { x0, x1, z0, z1 } = frostExtent(L);
     const step = 1;
     const nx = Math.round((x1 - x0) / step);
     const nz = Math.round((z1 - z0) / step);
@@ -358,35 +383,157 @@ export function createOverlays(env) {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geo.setIndex(idx);
-    const tex = new THREE.CanvasTexture(paintTile(document.createElement('canvas'), 'frost', '#bfe3fb', 'hatch'));
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
     const g = new THREE.Group();
-    const mk = (opacity, hidden) => {
-      const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false });
-      m.userData.ownMap = !hidden;
-      if (hidden) m.depthFunc = THREE.GreaterDepth;
-      const mesh = new THREE.Mesh(geo, m);
-      mesh.renderOrder = hidden ? 500 : 501;
-      g.add(mesh);
-      return mesh;
-    };
-    mk(0.5, false);
-    mk(0.2, true);
-    // the frost line on the centre line (where the pipes run), and the edge of the sheet
+    const m = new THREE.MeshBasicMaterial({ map: frostTexture(), transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.renderOrder = 501;
+    g.add(mesh);
+    // the frost line on the centre line (where the pipes run)
     const centre = [];
     const cl = [];
     for (let z = z0; z <= z1 + 1e-6; z += 0.5) cl.push([0, F(0, z) - frost, z]);
     pushPolyline(centre, cl);
-    const line = fatLines(centre, { color: 0x4aa3e0, width: 2.2, dashed: true, dashSize: 0.7, gapSize: 0.45, depthTest: false, renderOrder: 790 });
-    g.add(line);
-    g.userData.label = [0, F(0, L.zBox1 + 7) - frost, L.zBox1 + 7];
-    // other points of the same line, for when that one is out of the picture (close in on the box)
+    g.add(fatLines(centre, { color: FROST_BLUE, width: 2.4, dashed: true, dashSize: 0.7, gapSize: 0.45, renderOrder: 790 }));
     const zB0 = L.box && Number.isFinite(L.box.z0) ? L.box.z0 : NaN;
-    g.userData.labelAlts = [L.zBox1 + 3.5, L.zBox1 + 1.5, L.zBox1 + 12, (L.zBox1 + end[2]) / 2, zB0 - 2, (L.zW + zB0) / 2].filter((z) => Number.isFinite(z) && z >= z0 && z <= z1).map((z) => [0, F(0, z) - frost, z]);
+    g.userData.labels = [L.zBox1 + 7, L.zBox1 + 3.5, L.zBox1 + 1.5, L.zBox1 + 12, (L.zBox1 + L.supplyLine.end[2]) / 2, zB0 - 2, (L.zW + zB0) / 2].filter((z) => Number.isFinite(z) && z >= z0 && z <= z1).map((z) => [0, F(0, z) - frost, z]);
     O.frost = g;
     root.add(g);
+  }
+  /** Frost on the cut faces: rebuilt when the cut moves. */
+  function buildFrostCut(model, sec) {
+    const L = model.layout;
+    const frost = L.S.frostDepth;
+    const F = L.ground.Ffinal;
+    const { x0, x1, z0, z1 } = frostExtent(L);
+    const corner = sec.mode === 'corner';
+    const off = 0.045; // drawn a hair on the removed side of the cut, in front of the cut face
+    const g = new THREE.Group();
+    const pos = [];
+    const uv = [];
+    const idx = [];
+    const line = [];
+    const labels = [];
+    const inBox = (x, z) => L.state.box && L.box.inOuter && L.box.inOuter(x, z);
+    // one face: samples along it; the band is left out over the box (a box is not frozen ground)
+    const face = (n, at) => {
+      let prev = null;
+      for (let i = 0; i <= n; i++) {
+        const q = at(i / n); // [x, z, drawn x, drawn z, u]
+        const top = F(q[0], q[1]);
+        const cur = { p: [q[2], top, q[3]], b: [q[2], top - frost, q[3]], u: q[4], box: inBox(q[0], q[1]) };
+        if (prev) {
+          line.push(prev.b[0], prev.b[1], prev.b[2], cur.b[0], cur.b[1], cur.b[2]);
+          if (!prev.box && !cur.box) {
+            const k = pos.length / 3;
+            pos.push(...prev.p, ...prev.b, ...cur.b, ...cur.p);
+            uv.push(prev.u / 2.5, prev.p[1] / 2.5, prev.u / 2.5, prev.b[1] / 2.5, cur.u / 2.5, cur.b[1] / 2.5, cur.u / 2.5, cur.p[1] / 2.5);
+            idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+          }
+        }
+        prev = cur;
+      }
+    };
+    if (sec.mode === 'length' || corner) {
+      const a = corner ? Math.max(z0, sec.zc) : z0;
+      face(Math.max(2, Math.ceil((z1 - a) / 0.5)), (t) => [sec.lengthX, a + (z1 - a) * t, sec.lengthX - off, a + (z1 - a) * t, a + (z1 - a) * t]);
+      for (const z of [L.zBox1 + 3.5, L.zBox1 + 7, L.zBox1 + 1.5, L.zBox0 - 2.5, (L.zWd + L.zBox0) / 2, L.zBox1 + 12, L.zWd + 3]) {
+        if (Number.isFinite(z) && z >= a && z <= z1) labels.push([sec.lengthX - off, F(0, z) - frost, z]);
+      }
+    }
+    if (sec.mode === 'cross' || corner) {
+      const b = corner ? Math.min(x1, sec.lengthX) : x1;
+      face(Math.max(2, Math.ceil((b - x0) / 0.5)), (t) => [x0 + (b - x0) * t, sec.zc, x0 + (b - x0) * t, sec.zc + off, x0 + (b - x0) * t]);
+      // beside whatever stands on the centre line (the mound, the box), not behind it
+      for (const x of [-4.5, -6.5, -3, -8, 4.5, 6.5]) {
+        if (x >= x0 && x <= b) labels.push([x, F(x, sec.zc) - frost, sec.zc + off]);
+      }
+    }
+    if (pos.length) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+      geo.setIndex(idx);
+      const m = new THREE.MeshBasicMaterial({ map: frostTexture(), transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.renderOrder = 480;
+      g.add(mesh);
+    }
+    g.add(fatLines(line, { color: FROST_BLUE, width: 2.6, dashed: true, dashSize: 0.55, gapSize: 0.32, renderOrder: 790 }));
+    g.userData.labels = labels;
+    O.frostCut = g;
+    root.add(g);
+  }
+
+  // ------------------------------------------------ parts that are only a shape in the ground
+  // The key trench and the temporary channel are not bodies: they are dug into the ground, and the
+  // ground is one body. So that each can still be told apart, and switched off in the layers list,
+  // it gets an outline of its own.
+  function dashed(seg, o = {}) {
+    return fatLines(seg, { color: env.theme().ink, width: 2, dashed: true, dashSize: 0.34, gapSize: 0.2, renderOrder: 585, ...o });
+  }
+  function buildPartLines(model) {
+    const L = model.layout;
+    const out = {};
+    if (L.state.keyTrench && L.wall && L.wall.footprint && L.wall.footprint.length > 2) {
+      const fp = L.wall.footprint;
+      const Tp = L.ground.Tplane;
+      const seg = [];
+      const rim = fp.map((p) => [p[0], Tp(p[1]) + 0.025, p[1]]);
+      const bed = fp.map((p) => [p[0], L.wall.bottomAt(p[1]) + 0.025, p[1]]);
+      pushPolyline(seg, rim.concat([rim[0]]));
+      pushPolyline(seg, bed.concat([bed[0]]));
+      for (let i = 0; i < fp.length; i++) seg.push(...rim[i], ...bed[i]);
+      out.keyTrench = dashed(seg);
+    }
+    if (L.channel && L.channel.points && L.channel.points.length > 1) {
+      const seg = [];
+      pushPolyline(seg, L.channel.points.map((p) => [p[0], p[1] + 0.07, p[2]]));
+      out.tempChannel = dashed(seg, { color: env.look('water'), width: 2.6, dashSize: 0.8, gapSize: 0.45 });
+    }
+    for (const k of Object.keys(out)) root.add(out[k]);
+    O.partLines = out;
+  }
+  /** The key trench where a cut crosses it: the notch below the top of the tight layer. */
+  function buildPartCut(model, sec) {
+    const L = model.layout;
+    if (!L.state.keyTrench || !L.wall || !L.wall.footprint) return;
+    const fp = L.wall.footprint;
+    const Tp = L.ground.Tplane;
+    const corner = sec.mode === 'corner';
+    const off = 0.04;
+    const seg = [];
+    // where the outline of the trench crosses a plane: pairs of crossings bound a stretch of trench
+    const crossings = (axis, at) => {
+      const hits = [];
+      for (let i = 0; i < fp.length; i++) {
+        const a = fp[i];
+        const b = fp[(i + 1) % fp.length];
+        const da = a[axis] - at;
+        const db = b[axis] - at;
+        if (da === db || da * db > 0) continue;
+        const t = da / (da - db);
+        hits.push(a[1 - axis] + (b[1 - axis] - a[1 - axis]) * t);
+      }
+      return hits.sort((p, q) => p - q);
+    };
+    const notch = (p0, p1) => {
+      const y0 = Tp(p0[2]);
+      const y1 = Tp(p1[2]);
+      const b0 = L.wall.bottomAt(p0[2]);
+      const b1 = L.wall.bottomAt(p1[2]);
+      seg.push(p0[0], y0, p0[2], p0[0], b0, p0[2], p0[0], b0, p0[2], p1[0], b1, p1[2], p1[0], b1, p1[2], p1[0], y1, p1[2]);
+    };
+    if (sec.mode === 'length' || corner) {
+      const h = crossings(0, sec.lengthX);
+      for (let i = 0; i + 1 < h.length; i += 2) if (!corner || h[i] > sec.zc) notch([sec.lengthX - off, 0, h[i]], [sec.lengthX - off, 0, h[i + 1]]);
+    }
+    if (sec.mode === 'cross' || corner) {
+      const h = crossings(1, sec.zc);
+      for (let i = 0; i + 1 < h.length; i += 2) if (!corner || h[i + 1] < sec.lengthX) notch([h[i], 0, sec.zc + off], [h[i + 1], 0, sec.zc + off]);
+    }
+    if (!seg.length) return;
+    O.partCut = dashed(seg, { width: 2.2 });
+    root.add(O.partCut);
   }
 
   // ------------------------------------------------------- scale helpers
@@ -553,27 +700,56 @@ export function createOverlays(env) {
     buildFlows(model);
     buildRing(model);
     buildMarked(model);
+    buildPartLines(model);
     sync();
   }
 
-  /** Bring the overlays in line with the switches, the layers and the pull-apart. */
+  /** Bring the overlays in line with the switches, the layers, the cut and the pull-apart. */
   function sync() {
     const model = env.model();
     if (!model || !model.layout) return;
     const st = env.state();
     const ov = st.overlays;
+    const sec = env.section();
+    const cutFace = sec.mode === 'length' || sec.mode === 'cross' || sec.mode === 'corner';
     const apart = st.explode > 0.02;
     const waterOn = !!ov.water && env.partVisible('groundwater') && !apart;
     const runoffOn = !!ov.runoff && env.partVisible('runoff') && !apart;
-    if (O.water) O.water.group.visible = waterOn;
-    if (O.runoff) O.runoff.group.visible = runoffOn && ov.runoffDitch !== false;
-    if (O.runoffNo) O.runoffNo.group.visible = runoffOn && ov.runoffDitch === false;
+    if (O.water) {
+      O.water.group.visible = waterOn;
+      // groundwater runs under the ground: it shows where the ground is open (a cut face, a dug hole)
+      // and, fainter, through soil that has been made see-through. Never as streaks over solid grass.
+      O.water.showHidden(!!st.seeThrough);
+    }
+    if (O.runoff) {
+      O.runoff.group.visible = runoffOn && ov.runoffDitch !== false;
+      O.runoff.showHidden(false);
+    }
+    if (O.runoffNo) {
+      O.runoffNo.group.visible = runoffOn && ov.runoffDitch === false;
+      O.runoffNo.showHidden(false);
+    }
     // the frost surface and the helpers are built the first time they are wanted
     const want = (key, on, build) => {
       if (on && !O[key]) build(model);
       if (O[key]) O[key].visible = !!on;
     };
-    want('frost', ov.frost, buildFrost);
+    want('frost', ov.frost && st.seeThrough && !apart, buildFrost);
+    const frostKey = ov.frost && cutFace && !apart ? `${sec.mode}|${sec.zc}` : '';
+    if (frostKey !== O.frostKey) {
+      if (O.frostCut) disposeObject(O.frostCut);
+      O.frostCut = null;
+      O.frostKey = frostKey;
+      if (frostKey) buildFrostCut(model, sec);
+    }
+    const partKey = cutFace && !apart && env.partVisible('keyTrench') ? `${sec.mode}|${sec.zc}` : '';
+    if (partKey !== O.partCutKey) {
+      if (O.partCut) disposeObject(O.partCut);
+      O.partCut = null;
+      O.partCutKey = partKey;
+      if (partKey) buildPartCut(model, sec);
+    }
+    if (O.partLines) for (const k of Object.keys(O.partLines)) O.partLines[k].visible = env.partVisible(k) && !apart;
     want('person', ov.person, buildPersonAt);
     want('shovel', ov.shovel, buildShovelAt);
     want('grid', ov.grid && !apart, buildGrid);
@@ -588,7 +764,10 @@ export function createOverlays(env) {
     for (const d of O.dims) {
       d.offset = env.offsetOfPart(d.d.partId);
       d.line.position.y = d.offset;
-      d.enabled = !!ov.dimensions && env.partVisible(d.d.partId) && d.probes.some((p) => env.exposed([p.x, p.y, p.z]));
+      // a size is shown when the thing it measures can be seen: not buried, and not wholly in the
+      // part of the model a cut has taken away
+      const gone = sec.mode !== 'none' && d.ends.every((p) => env.removed([p.x, p.y, p.z])) && [d.A, d.B].every((p) => env.removed([p.x, p.y, p.z]));
+      d.enabled = !!ov.dimensions && env.partVisible(d.d.partId) && !gone && d.probes.some((p) => env.exposed([p.x, p.y, p.z]));
       if (!d.enabled) d.line.visible = false;
     }
     for (const l of O.leaders) {
@@ -596,6 +775,15 @@ export function createOverlays(env) {
       if (!l.enabled) l.line.visible = false;
     }
     applyClip();
+  }
+
+  /** Is anything of this part drawn by the overlays (so that a layer switch has something to hide)? */
+  function hasPart(partId) {
+    if (O.partLines && O.partLines[partId]) return true;
+    if (partId === 'keepClear') return !!O.ring;
+    if (partId === 'groundwater') return !!O.water;
+    if (partId === 'runoff') return !!(O.runoff || O.runoffNo);
+    return false;
   }
 
   /** Labels for the label layer (dimension labels, markers, name tags, frost). */
@@ -615,6 +803,7 @@ export function createOverlays(env) {
         // the sizes of a part that is being pointed out are placed before its name tag: the tag has a
         // leader line and can move aside, a size has to sit on its own dimension line
         priority: (hl.has(d.d.partId) ? 110 : 40) + (d.d.partId === 'keepClear' ? -6 : 0),
+        span: [[d.A.x, d.A.y + d.offset, d.A.z], [d.B.x, d.B.y + d.offset, d.B.z]],
         partId: d.d.partId,
         caption: d.caption,
         text: d.d.text,
@@ -624,10 +813,15 @@ export function createOverlays(env) {
     }
     const apart = st.explode > 0.02;
     if (ov.labels !== false) {
+      // pulled apart: each lifted layer carries its name
+      for (const t of env.layerTags ? env.layerTags() : []) {
+        items.push({ id: `layer:${t.id}`, kind: 'layer', world: t.world, priority: hl.has(t.partId) ? 60 : 90, partId: t.partId, text: t.text });
+      }
       for (const mk of model.markers) {
         if (!env.partVisible(mk.partId)) continue;
         const dy = env.offsetOfPart(mk.partId);
-        const hidden = apart ? false : !env.exposed(mk.point);
+        // a marker goes with the thing it points at: gone when that is buried, or cut away
+        const hidden = apart ? env.removed(mk.point) : !env.exposed(mk.point);
         if (hidden) continue;
         items.push({
           id: `mk:${mk.id}`,
@@ -653,13 +847,15 @@ export function createOverlays(env) {
       const alts = a.absent || !env.partPoints ? null : env.partPoints(partId).map((q) => [q[0], q[1] + dy, q[2]]);
       items.push({ id: `name:${partId}`, kind: 'name', world: [a.point[0], a.point[1] + dy, a.point[2]], alts, priority: 100, partId, text: p.name, absent: !!a.absent });
     }
-    if (ov.frost && O.frost) {
+    const frostObj = O.frostCut || (O.frost && O.frost.visible ? O.frost : null);
+    const frostAt = frostObj ? frostObj.userData.labels || [] : [];
+    if (ov.frost && frostAt.length) {
       const e = env.entry('frostDepth');
       items.push({
         id: 'frost',
         kind: 'frost',
-        world: O.frost.userData.label,
-        alts: O.frost.userData.labelAlts,
+        world: frostAt[0],
+        alts: frostAt.slice(1),
         priority: 80,
         partId: 'supplyLine',
         caption: (e && (e.shortLabel || e.label)) || 'Frost depth',
@@ -667,6 +863,16 @@ export function createOverlays(env) {
         tag: env.statusLabel(e ? e.status : 'published'),
         tagStatus: e ? e.status : 'published',
       });
+    }
+    // Water and frost are under the ground. With the ground closed there is nothing of them to see:
+    // say so, and say what opens it, where the reader is looking.
+    const sec = env.section();
+    const buriedWater = !!ov.water && O.water && O.water.group.visible && sec.mode === 'none' && !st.seeThrough && !!model.layout.state.fillTop;
+    const buriedFrost = !!ov.frost && !frostAt.length && !apart;
+    if ((buriedWater || buriedFrost) && model.anchors.soilCover) {
+      const a = model.anchors.soilCover.point;
+      const what = buriedWater && buriedFrost ? 'The water and the frost line are' : buriedFrost ? 'The frost line is' : 'The water is';
+      items.push({ id: 'hint:buried', kind: 'marker', world: [a[0], env.surfaceTop(a[0], a[2]), a[2]], priority: 120, partId: null, text: `${what} under the ground: turn on See-through or a cut` });
     }
     return items;
   }
@@ -687,7 +893,7 @@ export function createOverlays(env) {
         m.needsUpdate = true;
       }
     }
-    const withMats = [O.frost, O.grid, O.ring, O.marked];
+    const withMats = [O.frost, O.grid, O.ring, O.marked, O.partCut, ...(O.partLines ? Object.values(O.partLines) : [])];
     for (const g of withMats) {
       if (!g) continue;
       g.traverse((o) => {
@@ -729,12 +935,22 @@ export function createOverlays(env) {
   }
 
   /** Helpers that sit on the ground are rebuilt when the ground or the theme changes. */
-  function dropBuilt(keys = ['frost', 'person', 'shovel', 'grid']) {
+  function dropBuilt(keys = ['frost', 'frostCut', 'person', 'shovel', 'grid']) {
     for (const k of keys) {
       if (O[k]) disposeObject(O[k]);
       O[k] = null;
     }
+    O.frostKey = '';
+    if (frostTex) {
+      frostTex.dispose();
+      frostTex = null;
+    }
+  }
+  function dispose() {
+    clearAll();
+    if (frostTex) frostTex.dispose();
+    frostTex = null;
   }
 
-  return { rebuild, sync, labelItems, showLines, setClip, animate, animating, dropBuilt, dispose: clearAll, objects: O };
+  return { rebuild, sync, labelItems, showLines, setClip, animate, animating, dropBuilt, hasPart, dispose, objects: O };
 }

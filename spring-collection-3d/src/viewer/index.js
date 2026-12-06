@@ -984,6 +984,46 @@ export function createViewer(container, opts = {}) {
     return pts;
   }
 
+  /** Pulled apart: a name and a point on its edge for each lifted layer. */
+  function layerTags() {
+    const model = S.model;
+    if (!(S.explode > 0.02) || !model || !model.layout) return [];
+    const L = model.layout;
+    const zm = (L.zCap + L.zW) / 2;
+    const out = [];
+    const nameOf = (partId) => (partById.get(partId) || { name: partId }).name;
+    const matName = (id) => (look.get(id) || { name: id }).name;
+    // a slab: its edge on the right (looking uphill), level with the middle of the bed
+    const slab = (id, text) => {
+      const e = entryById.get(id);
+      const k = STACK_KEYS[id];
+      if (!e || !k || !e.group.visible) return;
+      let at = null;
+      for (let x = 0; x <= 16; x += 0.25) {
+        const st = L.stackAt(x, zm, tmpStack);
+        if (st[k[1]] - st[k[0]] > 0.02) at = [x, (st[k[0]] + st[k[1]]) / 2 + e.offset, zm];
+      }
+      if (at) out.push({ id, partId: e.partId, text, world: at });
+    };
+    const solid = (id, partId) => {
+      const e = entryById.get(id);
+      if (!e || !e.group.visible) return;
+      const bb = e.body.bbox;
+      out.push({ id, partId, text: nameOf(partId), world: [bb.max[0], (bb.min[1] + bb.max[1]) / 2 + e.offset, (bb.min[2] + bb.max[2]) / 2] });
+    };
+    slab('fillTop', matName('topsoil'));
+    slab('membrane2', nameOf('secondMembrane'));
+    slab('fillLower', matName('fill'));
+    slab('clayCap', nameOf('clayCap'));
+    slab('membrane1', nameOf('membrane'));
+    slab('gravel', nameOf('gravelBed'));
+    solid('wall', 'cutoffWall');
+    solid('collector', 'collectorPipe');
+    const cut = model.anchors && model.anchors.cut;
+    if (cut && !cut.absent && L.state.cutProgress > 0) out.push({ id: 'cut', partId: 'cut', text: nameOf('cut'), world: [L.cut.halfWidthAt(zm), L.ground.Tplane(zm) + 0.3, zm] });
+    return out;
+  }
+
   const overlays = createOverlays({
     root: overlayRoot,
     spec,
@@ -1003,6 +1043,9 @@ export function createViewer(container, opts = {}) {
     offsetOfPart,
     maxOffset: () => offsetOfRank(MAX_RANK),
     exposed,
+    removed: (p) => S.section.mode !== 'none' && removed(p[0], p[1], p[2], 0.06),
+    section: () => ({ ...sectionNow(), lengthX: LENGTH_X }),
+    layerTags,
     surfaceTop: stackTop,
     partPoints,
   });
@@ -1562,6 +1605,10 @@ export function createViewer(container, opts = {}) {
       bodiesRoot.add(e.group);
     }
     buildSkin(model);
+    {
+      const se = L.extents.site;
+      sealHost.body.bbox = { min: se.min.slice(), max: [se.max[0], se.max[1] + EXPLODE_GAP * MAX_RANK, se.max[2]] };
+    }
     updateBounds();
     applyVisibility();
     applyExplode();

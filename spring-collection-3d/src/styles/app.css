@@ -1998,3 +1998,77 @@ p {
     break-inside: avoid;
   }
 }
+
+/* ------------------------------------------------ added in the review round */
+/* a list inside a message that stays up until it is read (values moved on loading a site) */
+.dlg-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+/* Checks: one tap to each failing check */
+.jump-row {
+  flex-basis: 100%;
+}
+.linkchip.is-fail {
+  border-color: var(--fail);
+  background: var(--fail-bg);
+  color: var(--fail);
+}
+.check-more .btn-small {
+  vertical-align: baseline;
+}
+/* Steps: the way out sits with Back and Next */
+.step-nav {
+  grid-template-columns: 1fr auto auto 1fr;
+}
+.step-nav .btn {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.step-nav .step-exit {
+  max-width: 92px;
+  white-space: normal;
+  line-height: 1.1;
+  font-size: 13px;
+  text-align: center;
+}
+/* My site: the site values in groups that start closed */
+.vgroup > .vrows {
+  padding-left: 2px;
+}
+.vgroup[open] {
+  padding-bottom: 6px;
+}
+.vrow.is-marked {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  padding-left: 10px;
+  border-radius: 6px;
+}
+.site-tools {
+  flex-wrap: wrap;
+}
+/* Text size (About): the words of the panels, cards, pages and messages, not the bars.
+   The scrolling boxes themselves are not scaled, so their scroll positions stay in screen units. */
+:root[data-text='large'] .sheet-body > *,
+:root[data-text='large'] .sheet-fixed > *,
+:root[data-text='large'] .page-body > *,
+:root[data-text='large'] .dlg-body,
+:root[data-text='large'] .toast > *,
+:root[data-text='large'] .hint-text {
+  zoom: 1.15;
+}
+:root[data-text='larger'] .sheet-body > *,
+:root[data-text='larger'] .sheet-fixed > *,
+:root[data-text='larger'] .page-body > *,
+:root[data-text='larger'] .dlg-body,
+:root[data-text='larger'] .toast > *,
+:root[data-text='larger'] .hint-text {
+  zoom: 1.3;
+}

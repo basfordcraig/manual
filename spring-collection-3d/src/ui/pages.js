@@ -6,6 +6,7 @@ import { h, icon, ICONS, setKids, statusChip } from './dom.js';
 import { fmtValue, fmtDate } from './units.js';
 import { measuredCount, statusOfValue, valueOf, designDefs } from './sites.js';
 import { planFor, keyNumbers, derivedRows, checkLines, noteText } from './derived.js';
+import { layerOpened, layerClosed } from './back.js';
 
 let pageEl = null;
 function openPage({ title, cls, build, actions }) {
@@ -21,14 +22,17 @@ function openPage({ title, cls, build, actions }) {
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closePage();
   };
   window.addEventListener('keydown', pageEl._onKey);
+  pageEl._layer = layerOpened(closePage); // the phone's Back button closes the page
   return pageEl;
 }
 export function closePage() {
   if (!pageEl) return;
   window.removeEventListener('keydown', pageEl._onKey);
+  const layer = pageEl._layer;
   pageEl.remove();
   pageEl = null;
   document.documentElement.classList.remove('has-page');
+  layerClosed(layer);
 }
 
 const LEARNING = 'Learning aid, not an engineered design. Placeholders are not measurements.';
