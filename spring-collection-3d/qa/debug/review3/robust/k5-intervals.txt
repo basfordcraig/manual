@@ -1,0 +1,93 @@
+cutWidthEye (default 4.5 ft, slider 4..5, 0/5 positions fail):
+     from 4: pass
+cutWidthDownhill (default 7.5 ft, slider 7..8, 0/5 positions fail):
+     from 7: pass
+hillSlope (default 25 pct, slider 8..50, 22/43 positions fail):
+     from 8: 9:inletBelowFloor 15:inletBelowFloor
+     from 19: 9:outletAboveWater 15:outletAboveWater
+     from 24: pass
+     from 43: pass [tightAboveOutlet]
+     from 45: 14:groundwater [tightAboveOutlet]
+slopeBelowBench (default 25 pct, slider 0..50, 12/51 positions fail):
+     from 0: 9:outletAboveWater 13:overflowNoDaylight+drainNoDaylight 14:armEndPonds+armEndsTooHigh 15:overflowNoDaylight+outletAboveWater
+     from 4: 9:outletAboveWater 13:overflowNoDaylight+drainNoDaylight 14:armEndPonds 15:overflowNoDaylight+outletAboveWater
+     from 5: 9:outletAboveWater 13:overflowNoDaylight+drainNoDaylight 15:overflowNoDaylight+outletAboveWater
+     from 7: 9:outletAboveWater 15:outletAboveWater
+     from 12: pass
+benchLength (default 10 ft, slider 4..30, 0/53 positions fail):
+     from 4: pass
+benchWidth (default 8 ft, slider 4..20, 1/33 positions fail):
+     from 4: 9:outletAboveWater 15:outletAboveWater
+     from 4.5: pass
+swaleDepth (default 1.5 ft, slider 0..4, 6/17 positions fail):
+     from 0: pass
+     from 2.75: 9:outletAboveWater 15:outletAboveWater
+swaleWidth (default 20 ft, slider 10..40, 4/31 positions fail):
+     from 10: 9:outletAboveWater 15:outletAboveWater
+     from 14: pass
+depthToTightAtEye (default 4 ft, slider 2..10, 28/33 positions fail):
+     from 2: 1:tooShallow
+     from 3: pass
+     from 4.25: 9:outletAboveWater 15:outletAboveWater
+     from 5: 9:inletBelowFloor 15:inletBelowFloor
+tightSlope (default 8 pct, slider 0..20, 20/41 positions fail):
+     from 0: pass
+     from 10.5: 9:outletAboveWater 15:outletAboveWater
+     from 18: 9:inletBelowFloor 15:inletBelowFloor
+cutLength (default 12 ft, slider 6..25, 11/39 positions fail):
+     from 6: 9:inletBelowFloor 15:inletBelowFloor
+     from 7.5: 9:outletAboveWater 15:outletAboveWater
+     from 11.5: pass
+     from 24.5: pass [tightAboveOutlet]
+eyeToWall (default 8 ft, slider 4..20, 0/33 positions fail):
+     from 4: pass
+boxDistance (default 15 ft, slider 8..40, 47/65 positions fail):
+     from 8: 9:inletBelowFloor 15:inletBelowFloor
+     from 13.5: 9:outletAboveWater 15:outletAboveWater
+     from 14.5: pass
+     from 23.5: 14:groundwater
+     from 29.5: 14:groundwater [pipeAboveGround]
+     from 34.5: 9:inletAboveRim 14:groundwater 15:inletAboveRim [pipeAboveGround]
+boxFall (default 3 ft, slider 0.5..8, 20/31 positions fail):
+     from 0.5: pass
+     from 3.25: 9:outletAboveWater 15:outletAboveWater
+     from 4: 9:inletBelowFloor 15:inletBelowFloor
+coverDepth (default 5 ft, slider 3..8, 19/21 positions fail):
+     from 3: 8:coverTooThin
+     from 5: pass
+     from 5.5: 9:outletAboveWater 15:outletAboveWater
+     from 6: 9:inletBelowFloor 15:inletBelowFloor
+boxHeight (default 6 ft, slider 4..8, 8/17 positions fail):
+     from 4: 9:inletBelowFloor 12:outletAboveFrost+lineAboveFrost 15:inletBelowFloor
+     from 5.25: 9:outletAboveWater 12:outletAboveFrost+lineAboveFrost 15:outletAboveWater
+     from 6: pass
+frostDepth (default 4.5 ft, slider 2..7, 10/21 positions fail):
+     from 2: pass
+     from 4.75: 12:outletAboveFrost+lineAboveFrost
+wallThickness (default 6 in, slider 4..6, 0/5 positions fail):
+     from 4: pass
+wingAngle (default 45 deg, slider 30..60, 0/7 positions fail):
+     from 30: pass
+wingEmbed (default 12 in, slider 6..24, 12/19 positions fail):
+     from 6: pass
+     from 13: 7:notCovered
+collectorFall (default 2 pct, slider 1..5, 0/9 positions fail):
+     from 1: pass
+pipeFallMin (default 2 pct, slider 1..5, 0/9 positions fail):
+     from 1: pass
+membraneTuck (default 12 in, slider 6..24, 6/19 positions fail):
+     from 6: 7:notCovered
+     from 12: pass
+clayCapThickness (default 12 in, slider 6..24, 0/19 positions fail):
+     from 6: pass
+secondMembraneDepth (default 15 in, slider 12..18, 0/7 positions fail):
+     from 12: pass
+cutSideSlope (default 1 ratio, slider 0.5..2, 0/7 positions fail):
+     from 0.5: pass
+moundSideSlope (default 2 ratio, slider 1.5..4, 8/11 positions fail):
+     from 1.5: pass
+     from 2.25: 9:outletAboveWater 15:outletAboveWater
+     from 2.5: 9:inletBelowFloor 15:inletBelowFloor
+overflowBelowInlet (default 4 in, slider 2..12, 7/11 positions fail):
+     from 2: pass
+     from 6: 9:outletAboveWater 15:outletAboveWater

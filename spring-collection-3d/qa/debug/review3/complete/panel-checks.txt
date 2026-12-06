@@ -1,0 +1,100 @@
+Checks
+All 15 checks pass
+With the placeholder defaults. Placeholders are not measurements.
+PASS
+1. Water enters the cut deep enough
+Water enters the cut 4 ft below original ground (minimum 3 ft), or the cut ends on rock.
+PASS
+2. The collection works sit on the tight layer
+From the eye to the wall, the floor of the cut and the base of the gravel sit on the tight layer. Only the key trench cuts into it (1 ft).
+PASS
+3. The wall is a V, keyed in, level with the gravel
+The cutoff wall (dam) is a V with its point downhill. It is keyed 1 ft into the tight layer, and its top is level with the top of the gravel.
+PASS
+4. Enough gravel around the pipe
+There is at least 10 in of gravel around the collector pipe on every side. The least is 10 in. Not counted: the spot where the wall's wings close in on the pipe at the wall.
+PASS
+5. Pipes fall steadily: no dips, no humps
+The collector pipe falls steadily toward the wall (8%). The solid pipe falls steadily from the wall to the box (20%). No dips, no humps.
+PASS
+6. Never dam the spring: the pipe stays open
+The pipe through the cutoff wall (dam) is open at every build step, so water never backs up behind the wall.
+PASS
+7. The membrane covers the gravel and the wall top
+The membrane covers all of the gravel and the top of the wall. Its edges are tucked 1 ft into undisturbed soil at the sides and the uphill end.
+PASS
+8. Enough soil cover; second membrane at the right depth
+There is 5 ft 1 in of cover over the gravel (minimum 5 ft). The second membrane is 1 ft 3 in below the finished surface (the manual says 1 ft to 1 ft 6 in).
+PASS
+9. Box inlet and overflow sit below the collector pipe
+The box inlet is 3 ft below the collector pipe. The overflow is 4 in below the inlet and 3 ft 4 in below the collector pipe.
+PASS
+10. Supply outlet above the floor; drain at the floor
+The supply outlet is 6 in above the box floor (minimum 6 in), so sediment stays behind. The drain is at the floor.
+PASS
+11. Box top above ground; lid overlaps
+The box top is 1 ft above finished ground (minimum 1 ft). The lid overlaps the box edge by 2 in (minimum 2 in).
+PASS
+12. Supply outlet and supply line below frost depth
+The supply outlet leaves the box 4 ft 6 in below ground, and the supply line is never less than 4 ft 6 in deep. Frost depth is 4 ft 6 in.
+PASS
+13. Overflow and drain reach daylight
+The overflow and the drain both reach daylight (come out at the ground surface) downhill. The drain outfall (its open end) is 6 in above ground.
+PASS
+14. The ditch carries runoff away from the spring
+The high point of the ditch is at the top center, 50 ft above the spring (minimum 50 ft). Both arms run downhill, away from the spring, and end 1 1/2 in below the spring box. The berm is on the downhill edge. Runoff is never led toward the spring.
+PASS
+15. Enough fall for the box and the overflow
+There is enough fall. The box sits with its inlet 3 ft below the collector pipe, and the overflow reaches daylight.
+HEADS-UP
+
+Not rules. Things these numbers lead to that are worth knowing.
+
+Heads-up
+goes with check 2
+
+Downhill of the wall, with these numbers the box pit goes 2 ft 4 in into the tight layer and the pipe trench 1 ft. The manual says of the tight layer: "Do not break through. The water can drop away below and be lost."
+
+More
+
+Open question: Is it acceptable for the box pit and the pipe trench to cut into the tight layer downhill of the wall? The manual does not say.
+
+Show on the model
+Note
+
+With these numbers, the mounded cover stands 5 ft 1 in above the old ground at its highest. The manual asks for 5 ft or more of cover over the gravel, mounded so rain runs off.
+
+Show on the model
+Note
+
+The placeholder numbers put the tight layer 1 ft 11 1/2 in under the flat spot at the old outlet. These are placeholders: measure on site.
+
+Show on the model
+Heads-up
+goes with check 14
+
+Below the spring box, with these numbers the ditch arms cut 1 ft into the tight layer. The manual says: "Do not dig deep enough to uncover flowing groundwater."
+
+More
+
+Open question: Where the tight layer comes to the surface below the spring box, how should the ditch arms end? The manual says only to keep the ditch floor above flowing groundwater.
+
+Show on the model
+Note
+
+With these numbers the spring box holds about 52 gal: the water stands 9 in deep, up to the overflow. For scale, the manual lists 135 gal in a 3 by 3 ft box at 2 ft deep.
+
+Show on the model
+Note
+
+With these numbers the top of the wall and of the gravel is up to 1 1/2 in above the original ground. At that spot the bed is not down in the cut, and only the mounded cover is over it. The slopes and the depth of the tight layer are placeholders: measure on site.
+
+Show on the model
+RIGHT AND WRONG
+
+Two classic mistakes, shown on purpose. Switch one on to see it, and to see its check fail.
+
+A ditch aimed at the spring
+Wrong: runoff is led toward the spring
+A blocked pipe that dams the spring
+Wrong: water backs up behind the wall

@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const root = '/home/user/manual/spring-collection-3d';
+const spec = JSON.parse(fs.readFileSync(root + '/spec/model-spec.json', 'utf8'));
+const k = await import(root + '/src/model/index.js');
+const site = k.resolveSite(spec, {});
+const model = k.buildModel(spec, site, k.FINAL_STATE);
+const by = {};
+for (const b of model.bodies) (by[b.partId] ||= []).push(b.id);
+console.log('bodies per part:');
+for (const p of spec.parts) console.log(' ', p.num, p.id, (by[p.id] || []).length, (by[p.id]||[]).slice(0,6).join(','), '| anchor', !!model.anchors[p.id], model.anchors[p.id]?.absent ? 'ABSENT' : '', '| dims', model.dims.filter(d => d.partId === p.id).length, '| markers', model.markers.filter(m=>m.partId===p.id).length);
+console.log('other partIds', Object.keys(by).filter(id => !spec.parts.find(p => p.id === id)));
+console.log('dims', model.dims.length, model.dims.map(d => d.id + ':' + d.status + ':' + d.text).join('\n  '));
+console.log('flows', Object.keys(model.flows).map(k2 => k2 + ' ' + model.flows[k2].length));
+console.log('notes', JSON.stringify(model.notes));
+const checks = k.evaluateChecks(spec, site, model.layout);
+console.log(checks.map(c => c.id + ':' + c.pass).join(' '));

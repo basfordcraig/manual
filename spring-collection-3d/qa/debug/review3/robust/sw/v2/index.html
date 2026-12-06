@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Spring Collection 3D</title>
+    <meta name="description" content="Interactive 3D model of a hillside spring collection system. A learning aid, not an engineered design." />
+    <meta name="theme-color" content="#e8ebee" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Spring 3D" />
+    <!-- Nothing is fetched from anywhere else: this page may only load its own files. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <script>
+      // Light or dark before the first paint: the saved choice, else the phone's setting.
+      (function () {
+        var t = 'system';
+        try {
+          var raw = localStorage.getItem('spring-collection-3d:v1');
+          if (raw) t = JSON.parse(raw).theme || 'system';
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <style>html,body{color:#1d2228;background:#e8ebee;height:100%;margin:0;font:15px/1.42 system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,Arial,sans-serif}html[data-theme=dark],html[data-theme=dark] body{color:#eef1f4;background:#15181c}.boot{text-align:center;opacity:.75;justify-content:center;align-items:center;padding:24px;font-weight:600;display:flex;position:absolute;top:0;bottom:0;left:0;right:0}.topbar{padding:4px 6px;position:absolute;top:0;left:0;right:0}.title{margin:0;padding:0 10px;font-size:14.5px;font-weight:750;line-height:44px;display:inline-block}</style>
+    <script type="module" crossorigin src="./assets/index-V2V2V2V2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/style-Crfe-9W7.css">
+  </head>
+  <body>
+    <div id="app" class="app is-booting">
+      <div id="stage" class="stage"></div>
+      <header id="topbar" class="topbar">
+        <div class="tb-row tb-title"><h1 class="title">Spring Collection 3D</h1></div>
+      </header>
+      <div id="boot" class="boot" role="status">Loading the model&hellip;</div>
+    </div>
+    <noscript>
+      <p style="padding: 24px">Spring Collection 3D needs JavaScript to draw the model. This is a learning aid, not an engineered design.</p>
+    </noscript>
+  </body>
+</html>

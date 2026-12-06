@@ -360,7 +360,7 @@
     { "id": "gravel", "name": "Washed gravel", "colour": "#d3ccbe", "colourDark": "#b9b2a4", "pattern": "pebbles", "hatch": "pebbles", "patternNote": "Small rounded stone outlines." },
     { "id": "clay", "name": "Clay cap", "colour": "#9c6f5a", "colourDark": "#a87b66", "pattern": "fineDiagonal", "hatch": "fineDiagonal", "patternNote": "Close, fine diagonal lines." },
     { "id": "fill", "name": "Backfill", "colour": "#c8b594", "colourDark": "#a79474", "pattern": "speckle", "hatch": "speckle", "patternNote": "Scattered fine dots." },
-    { "id": "topsoil", "name": "Top of the soil cover", "colour": "#8a7357", "colourDark": "#8f7a5f", "pattern": "dashes", "hatch": "dashes", "patternNote": "Short level dashes in staggered rows." },
+    { "id": "topsoil", "name": "Top of the soil cover", "colour": "#8a7357", "colourDark": "#8f7a5f", "pattern": "roots", "hatch": "roots", "patternNote": "Single short upright ticks of uneven length, like fine roots." },
     { "id": "grass", "name": "Seeded grass", "colour": "#aab98a", "colourDark": "#7f9066", "pattern": "tufts", "hatch": "tufts", "patternNote": "Small upright grass ticks." },
     { "id": "berm", "name": "Diversion ditch and berm", "colour": "#6f9f6c", "colourDark": "#5f9a66", "pattern": "clods", "hatch": "clods", "patternNote": "Small uneven lumps of dug soil. Green, like the ditch in the manual's drawings." },
     { "id": "concrete", "name": "Cutoff wall (dam)", "colour": "#3d434a", "colourDark": "#5d646d", "pattern": "aggregate", "hatch": "aggregate", "patternNote": "Dots and small triangles: the usual concrete symbol. Dark, like the wall in the manual's drawings. The wall is drawn as concrete; the manual also allows compacted clay or heavy liner backed by compacted soil." },

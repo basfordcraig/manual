@@ -79,7 +79,7 @@ export function fmtRange(def) {
   return `${fmtShort(def, s.min)} to ${fmtShort(def, s.max)}`;
 }
 
-/** "7", "7.25", "7 1/4", "1/2" -> number, or null when it is not a number. Empty -> 0. */
+/** "7", "7.25", "7,25", "7 1/4", "7-1/4", "1/2" -> number, or null when it is not a number. Empty -> 0. */
 export function parseNumber(text) {
   const s = String(text === null || text === undefined ? '' : text)
     .trim()
@@ -87,17 +87,34 @@ export function parseNumber(text) {
   if (s === '') return 0;
   let m = /^(-?\d+(?:\.\d+)?)$/.exec(s);
   if (m) return Number(m[1]);
-  m = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(s);
+  // a whole number and a fraction, written with a space or a hyphen: 7 1/2, 7-1/2
+  m = /^(\d+)(?:\s+|\s*-\s*)(\d+)\s*\/\s*(\d+)$/.exec(s);
   if (m && Number(m[3]) !== 0) return Number(m[1]) + Number(m[2]) / Number(m[3]);
   m = /^(\d+)\s*\/\s*(\d+)$/.exec(s);
   if (m && Number(m[2]) !== 0) return Number(m[1]) / Number(m[2]);
   return null;
 }
 
+// The unit marks people write after a number. Each is taken off before the number is read.
+const UNIT_MARKS = {
+  ft: /\s*(?:'|\u2019|\u2032|ft\.?|feet|foot)$/i,
+  in: /\s*(?:"|\u201d|\u2033|''|in\.?|inch|inches)$/i,
+  pct: /\s*(?:%|percent|per cent)$/i,
+  deg: /\s*(?:\u00b0|deg\.?|degrees?)$/i,
+};
+
+/** parseNumber, after taking a unit mark of this kind off the end: 4' or 4 ft, 6" or 6 in, 22.5%, 45 deg. */
+export function parseWithUnit(text, unit) {
+  let s = String(text === null || text === undefined ? '' : text).trim();
+  const mark = UNIT_MARKS[unit];
+  if (mark) s = s.replace(mark, '');
+  return parseNumber(s);
+}
+
 /** Feet and inches fields -> feet (null when either is not a number or is negative). */
 export function parseFtIn(feetText, inchText) {
-  const f = parseNumber(feetText);
-  const i = parseNumber(inchText);
+  const f = parseWithUnit(feetText, 'ft');
+  const i = parseWithUnit(inchText, 'in');
   if (f === null || i === null || f < 0 || i < 0) return null;
   return f + i / 12;
 }
@@ -141,16 +158,22 @@ export function readEntry(def, fields) {
   let v;
   if (def.unit === 'ft' || def.unit === 'in') {
     const ft = parseFtIn(fields.feet, fields.inches);
-    if (ft === null) return { ok: false, message: 'Type numbers only, for example 4 ft 7 1/2 in.' };
+    if (ft === null) {
+      // say which box could not be read, so the dialog can put the cursor back in it
+      const field = parseWithUnit(fields.feet, 'ft') === null || parseWithUnit(fields.feet, 'ft') < 0 ? 'feet' : 'inches';
+      return { ok: false, field, message: 'That could not be read. Type feet in the first box and inches in the second, for example 4 and 7 1/2.' };
+    }
     const ftExact = Math.round(ft * 12 * 16) / (12 * 16); // nearest 1/16 in
     v = def.unit === 'ft' ? ftExact : ftExact * 12;
   } else {
-    const n = parseNumber(fields.number);
-    if (n === null || String(fields.number).trim() === '') return { ok: false, message: 'Type a number.' };
+    const n = parseWithUnit(fields.number, def.unit);
+    if (n === null || String(fields.number === null || fields.number === undefined ? '' : fields.number).trim() === '') {
+      return { ok: false, field: 'number', message: def.unit === 'pct' ? 'That could not be read. Type a number, for example 22.5.' : 'That could not be read. Type a number.' };
+    }
     v = Math.round(n * 100) / 100;
   }
   if (s && (v < s.min - 1e-9 || v > s.max + 1e-9)) {
-    return { ok: false, outOfRange: true, message: `Outside the range this model draws: ${fmtRange(def)}` };
+    return { ok: false, outOfRange: true, field: def.unit === 'ft' || def.unit === 'in' ? 'feet' : 'number', message: `Outside the range this model draws: ${fmtRange(def)}` };
   }
   return { ok: true, value: Math.round(v * 1e6) / 1e6 };
 }

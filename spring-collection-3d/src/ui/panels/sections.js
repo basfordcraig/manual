@@ -1,7 +1,7 @@
 // Sections: the four 3D cuts, the two position sliders and the key
 // (each material's colour and hatch pattern with its name).
 
-import { h, setKids } from '../dom.js';
+import { h, setKids, guardRange } from '../dom.js';
 import { formatFeetInches } from '../../model/index.js';
 
 const MODES = [
@@ -23,16 +23,21 @@ export function createSectionsPanel(app) {
 
   const crossOut = h('output', { class: 'slider-out' });
   const cross = h('input', { type: 'range', class: 'range', step: 0.25, 'aria-label': 'Crosswise cut position' });
-  cross.addEventListener('input', () => {
-    if (app.sectionNow().mode !== 'cross') app.setSection({ mode: 'cross', crossZ: Number(cross.value) });
-    else app.setSection({ crossZ: Number(cross.value) });
-  });
+  // A slider answers only to a sideways drag (a thumb scrolling the panel changes nothing), and
+  // the crosswise one moves the corner of a corner cutaway without leaving it.
+  const moveCross = (z) => {
+    const mode = app.sectionNow().mode;
+    if (mode === 'cross' || mode === 'corner') app.setSection({ crossZ: z });
+    else app.setSection({ mode: 'cross', crossZ: z });
+  };
+  guardRange(cross, { onLive: moveCross, onCommit: (z, { cancelled }) => (cancelled ? sync() : moveCross(z)) });
   const levelOut = h('output', { class: 'slider-out' });
   const level = h('input', { type: 'range', class: 'range', step: 0.125, 'aria-label': 'Level cut height' });
-  level.addEventListener('input', () => {
-    if (app.sectionNow().mode !== 'level') app.setSection({ mode: 'level', levelY: Number(level.value) });
-    else app.setSection({ levelY: Number(level.value) });
-  });
+  const moveLevel = (y) => {
+    if (app.sectionNow().mode !== 'level') app.setSection({ mode: 'level', levelY: y });
+    else app.setSection({ levelY: y });
+  };
+  guardRange(level, { onLive: moveLevel, onCommit: (y, { cancelled }) => (cancelled ? sync() : moveLevel(y)) });
   const pipeBtn = h(
     'button',
     {
@@ -45,8 +50,8 @@ export function createSectionsPanel(app) {
     },
     'Pipe level',
   );
-  const crossBlock = h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Crosswise cut: where'), crossOut), cross, h('p', { class: 'fine' }, 'From uphill of the eye to past the wall.'));
-  const levelBlock = h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Level cut: height'), levelOut), h('div', { class: 'range-row' }, level, pipeBtn));
+  const crossBlock = h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Crosswise cut: where'), crossOut), cross, h('p', { class: 'fine' }, 'From uphill of the eye to past the wall. Drag sideways. In a corner cutaway it moves the corner.'));
+  const levelBlock = h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Level cut: height'), levelOut), h('div', { class: 'range-row' }, level, pipeBtn), h('p', { class: 'fine' }, 'Dragging this one switches to the level cut.'));
 
   const key = h('div', { class: 'key-grid' });
   const el = h('div', { class: 'panel panel-sections' }, modes, crossBlock, levelBlock, h('h3', { class: 'group-head' }, 'Key to the cut faces'), key, h('p', { class: 'fine' }, 'Each material has its own colour and its own pattern.'));
@@ -83,7 +88,7 @@ export function createSectionsPanel(app) {
     const ly = typeof app.ui.section.levelY === 'number' ? app.ui.section.levelY : typeof vs.levelY === 'number' ? vs.levelY : r.levelY[2];
     level.value = String(ly);
     levelOut.textContent = levelText(ly);
-    crossBlock.classList.toggle('is-active', sec.mode === 'cross');
+    crossBlock.classList.toggle('is-active', sec.mode === 'cross' || sec.mode === 'corner');
     levelBlock.classList.toggle('is-active', sec.mode === 'level');
   }
   function paintKey() {

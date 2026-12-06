@@ -1,0 +1,3 @@
+import { run } from './klib.mjs';
+const cases = [ ['default', {}], ['coverDepth 5.5', { coverDepth: 5.5 }], ['depthToTightAtEye 4.25', { depthToTightAtEye: 4.25 }], ['boxDistance 23 + boxFall 0.5', { boxDistance: 23, boxFall: 0.5 }], ['boxHeight 8', { boxHeight: 8 }], ['wingEmbed 13', { design: { wingEmbed: 13 } }], ['membraneTuck 11', { design: { membraneTuck: 11 } }], ['moundSideSlope 2.25', { design: { moundSideSlope: 2.25 } }], ['overflowBelowInlet 6', { design: { overflowBelowInlet: 6 } }] ];
+for (const [n, o] of cases) { const r = run(o); console.log(n.padEnd(30), 'fails', JSON.stringify(r.fails), '| notes', JSON.stringify(r.notes).slice(0, 160), '| threw', r.threw, 'errors', r.errors.length, 'nan', r.nan.length); }

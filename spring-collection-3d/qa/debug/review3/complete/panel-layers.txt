@@ -1,0 +1,75 @@
+Layers
+Peel
+Nothing removed
+
+Removes layers one at a time, from the grass down to the tight layer.
+
+Pull apart
+Together
+See-through soil
+Buried parts show through
+Runoff with no ditch
+Where the rain would run if there were no ditch
+SCALE HELPERS
+6 ft person
+Shovel
+1 ft grid
+PARTS
+Show all
+COLLECTION WORKS AT THE SOURCE
+1
+Tight layer
+2
+The eye
+3
+The cut
+4
+Key trench
+5
+Cutoff wall (dam)
+6
+Solid pipe through the wall
+7
+Collector pipe
+8
+Gravel bed
+9
+Membrane
+10
+Clay cap
+11
+Second membrane
+12
+Soil cover
+13
+Groundwater
+14
+Temporary channel
+REST OF THE SYSTEM
+15
+Diversion ditch and berm
+16
+Spring box
+17
+Box height for frost
+18
+Lid
+19
+Inlet
+20
+Overflow
+21
+Supply outlet
+22
+Drain
+23
+Vent
+24
+Supply line
+25
+Keep-clear zone
+HELPER LAYERS
+·
+Undisturbed soil (helper layer)
+·
+Surface runoff (helper layer)

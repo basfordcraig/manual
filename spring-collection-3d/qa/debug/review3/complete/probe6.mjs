@@ -1,0 +1,15 @@
+import { open, settle, ready, save } from './lib.mjs';
+import fs from 'node:fs';
+const file = '/home/user/manual/spring-collection-3d/spring-collection-3d-offline.html';
+const html = fs.readFileSync(file, 'utf8');
+console.log('SINGLE FILE bytes', html.length, 'script src=', (html.match(/<script[^>]+src=/g) || []).length, 'link href=', (html.match(/<link[^>]+href=["'][^"']+/g) || []), 'CSP', (html.match(/<meta http-equiv="Content-Security-Policy"[^>]+>/) || [''])[0].slice(0, 300));
+const { browser, context, page, errors, requests } = await open({ url: 'file://' + file, context: { offline: true } });
+await settle(page, 1200);
+save('single-file.png', await page.screenshot());
+await page.evaluate(() => window.__app.setSection({ mode: 'length' })); await settle(page, 1500);
+await page.evaluate(() => window.__app.goStep('4-6')); await settle(page, 2500);
+save('single-file-step.png', await page.screenshot());
+console.log('SINGLE requests', [...new Set(requests)].map(u => u.slice(0, 90)));
+console.log('SINGLE sw?', await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)), 'install button?', await page.evaluate(() => { window.__app.openPanel('about'); return document.querySelector('[data-panel="about"]').innerText; }));
+console.log('ERRORS', errors);
+await browser.close();

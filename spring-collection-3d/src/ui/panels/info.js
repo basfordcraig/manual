@@ -4,7 +4,7 @@
 // from spec.parts; all numbers from the model.
 
 import { h, icon, ICONS, setKids, statusChip, toggle } from '../dom.js';
-import { fmtValue } from '../units.js';
+import { fmtValue, fmtShort } from '../units.js';
 import { derivedRows } from '../derived.js';
 
 export function createInfoPanel(app) {
@@ -36,6 +36,22 @@ export function createInfoPanel(app) {
     drain: ['drainRun'],
     supplyLine: ['outletDepth', 'lineDepth'],
   };
+  /** A size of the data file in words, with the manual's bound: "at least 10 in", "6 in (4 in to 6 in)". */
+  function boundText(def, v) {
+    const t = fmtValue(def, v);
+    switch (def.bound) {
+      case 'min':
+        return `at least ${t}`;
+      case 'max':
+        return `no more than ${t}`;
+      case 'about':
+        return `about ${t}`;
+      case 'range':
+        return typeof def.rangeMin === 'number' && typeof def.rangeMax === 'number' ? `${t} (${fmtShort(def, def.rangeMin)} to ${fmtShort(def, def.rangeMax)})` : t;
+      default:
+        return t;
+    }
+  }
   let rowsFor = null; // { plan, rows }
   /** Live numbers that matter for a part, read from the plan (the finished system). */
   function liveRows(id) {
@@ -90,11 +106,25 @@ export function createInfoPanel(app) {
       const s = app.statusOf(def);
       sizeRows.push(h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, def.shortLabel || def.label), h('span', { class: 'kv-v' }, fmtValue(def, app.drawnValue(def))), statusChip(s.key, s.short || s.label, s.label)));
     }
+    // Every other size of the data file that shapes this part, also where the model draws no
+    // dimension line for it (an angle, a pipe size, a default the manual gives no number for):
+    // the card owns up to each number the picture carries.
+    const adjustable = [...(part.siteValues || [])];
+    for (const id of part.dims || []) {
+      const def = dimDefs.get(id);
+      if (!def) continue;
+      if (def.slider) adjustable.push(id);
+      if (dims.some((d) => d.specId === id)) continue;
+      const v = def.slider ? app.drawnValue(def) : def.value;
+      const s = app.statusOf(def);
+      sizeRows.push(h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, def.shortLabel || def.label), h('span', { class: 'kv-v' }, boundText(def, v)), statusChip(s.key, s.short || s.label, s.label), def.caution ? h('span', { class: 'fine kv-note' }, def.caution) : null));
+    }
     const live = liveRows(partId);
     if (sizeRows.length || live.length) {
       kids.push(h('h3', { class: 'group-head' }, 'In the model now'));
       kids.push(h('div', { class: 'kv-list' }, sizeRows, live.map((r) => h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, r.label), h('span', { class: 'kv-v' }, r.value), statusChip(r.status.key, 'Worked out', r.status.label), h('span', { class: 'fine kv-note' }, r.status.label, r.detail ? `. ${r.detail}` : '')))));
-      if ((part.siteValues || []).length) kids.push(h('button', { class: 'btn btn-small', type: 'button', onclick: () => app.openPanel('site') }, 'Change these in My site'));
+      // opens My site at these values, not at its top
+      if (adjustable.length) kids.push(h('button', { class: 'btn btn-small', type: 'button', onclick: () => app.openPanel('site', { values: adjustable }) }, 'Change these in My site'));
     }
     kids.push(h('h3', { class: 'group-head' }, 'Status'));
     kids.push(h('p', null, statusChip(part.status, st.label, st.description), ' ', h('span', { class: 'fine' }, st.description || '')));
@@ -143,9 +173,7 @@ export function createInfoPanel(app) {
     // leaving the card (the X, another tab, a swipe down) takes the part's highlight off again;
     // a build step's own highlight comes back
     onHide() {
-      const step = app.step();
-      const demo = app.demo !== 'none';
-      if (app.viewer && !demo) app.viewer.highlight(step && step.focus && step.focus.length ? step.focus : null);
+      app.restoreHighlight();
     },
   };
 }

@@ -35,7 +35,7 @@ export class CameraRig {
   /**
    * @param {THREE.PerspectiveCamera} camera
    * @param {HTMLElement} dom element that receives the gestures
-   * @param {object} hooks { onChange, onSettle, onTap, onDoubleTap, groundAt(x, z) }
+   * @param {object} hooks { onChange, onSettle, onTap, onDoubleTap, groundAt(x, z), surfaceAt(x, z) }
    */
   constructor(camera, dom, hooks = {}) {
     this.camera = camera;
@@ -84,8 +84,12 @@ export class CameraRig {
   _guard(s) {
     const b = this.bounds;
     s.target.x = clamp(s.target.x, b.min[0], b.max[0]);
-    s.target.y = clamp(s.target.y, b.min[1], b.max[1]);
     s.target.z = clamp(s.target.z, b.min[2], b.max[2]);
+    // the point looked at stays near the ground under it: a pan can slide along the land,
+    // not off into the sky above it or the nothing below it
+    const surf = this.hooks.surfaceAt ? this.hooks.surfaceAt(s.target.x, s.target.z) : NaN;
+    if (Number.isFinite(surf)) s.target.y = clamp(s.target.y, surf - (b.below ?? 12), surf + (b.above ?? 8));
+    s.target.y = clamp(s.target.y, b.min[1], b.max[1]);
     s.distance = clamp(s.distance, this.minDistance, this.maxDistance);
     s.phi = clamp(s.phi, PHI_MIN, PHI_MAX);
     s.theta = wrapAngle(s.theta);

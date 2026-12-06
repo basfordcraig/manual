@@ -1,0 +1,356 @@
+My site
+Defaults (placeholders)
+New site
+Rename
+Duplicate
+Delete
+Compare
+Site sheet
+0 of 15 measured
+
+Placeholder defaults, not measurements. Change a value and it is saved as a new site; the defaults stay as they are.
+
+SITE VALUES
+Cut width at the eye (uphill end)
+4 ft 6 in
+Craig's description
+Measured
+
+This model draws 4 ft to 5 ft.
+
+From the manual
+
+“From above, the cut starts at the original outlet and narrows back into the hill to the eye, with the spring's flow led away in the temporary channel.” Step-by-step install, Stage 3, top view
+
+The manual gives the shape of the cut, not a width. The widths are Craig's description.
+
+Cut width at the downhill end
+7 ft 6 in
+Craig's description
+Measured
+
+This model draws 7 ft to 8 ft.
+
+Reading not confirmed by Craig: read as the width where the spring's water runs off.
+
+From the manual
+
+“From above, the cut starts at the original outlet and narrows back into the hill to the eye, with the spring's flow led away in the temporary channel.” Step-by-step install, Stage 3, top view
+
+The manual gives the shape of the cut, not a width. The widths are Craig's description.
+
+Hillside slope above the spring
+25%
+Placeholder
+Measured
+
+This model draws 8% to 50%.
+
+Hillside slope below the flat spot
+25%
+Placeholder
+Measured
+
+This model draws 0% to 50%.
+
+Added by the model. The site description gives no slope below the flat spot. Starts equal to the slope above.
+
+Flat spot, length (up and down the hill)
+10 ft
+Placeholder
+Measured
+
+This model draws 4 ft to 30 ft.
+
+Flat spot, width (across the hill)
+8 ft
+Placeholder
+Measured
+
+This model draws 4 ft to 20 ft.
+
+Shallow V dip (swale), depth
+1 ft 6 in
+Placeholder
+Measured
+
+This model draws 0 in to 4 ft.
+
+Shallow V dip (swale), width
+20 ft
+Placeholder
+Measured
+
+This model draws 10 ft to 40 ft.
+
+Depth from original ground to the tight layer at the eye
+4 ft
+Placeholder
+Measured
+
+This model draws 2 ft to 10 ft. Manual minimum: 3 ft.
+
+From the manual
+
+“Until water enters the cut at least 3 feet below the original ground, or you reach rock.” Stage 3, step 2
+
+The cut ends on rock
+Placeholder
+Checked on site
+From the manual
+
+“Until water enters the cut at least 3 feet below the original ground, or you reach rock.” Stage 3, step 2
+
+Slope of the tight layer (downhill)
+8%
+Placeholder
+Measured
+
+This model draws 0% to 20%.
+
+Length of the cut, old outlet back to the eye
+12 ft
+Placeholder
+Measured
+
+This model draws 6 ft to 25 ft.
+
+From the manual
+
+“Keep going until the flow gathers into one main opening.” Stage 3, step 3
+
+The manual gives the rule for how far back to dig, not a length.
+
+Distance from the eye down to the point of the wall
+8 ft
+Placeholder
+Measured
+
+This model draws 4 ft to 20 ft.
+
+Kept at least 1 ft shorter than the cut.
+
+Distance from the wall to the spring box
+15 ft
+Placeholder
+Measured
+
+This model draws 8 ft to 40 ft.
+
+From the manual
+
+“Downhill of the wall, low enough that the inlet sits below the collector pipe.” Stage 5, step 1
+
+The manual gives the rule, not a distance.
+
+Fall from the wall to the spring box
+3 ft
+Placeholder
+Measured
+
+This model draws 6 in to 8 ft.
+
+From the manual
+
+“The spring box inlet must sit lower than the collector pipe.” Before you dig, 5. Lay of the site
+
+The manual gives the rule, not an amount of fall.
+
+Soil cover over the gravel
+5 ft
+Published
+
+This model draws 3 ft to 8 ft. Manual minimum: 5 ft.
+
+From the manual
+
+“5 feet or more of cover, mounded so rain runs off.” Stage 4, step 11
+
+Spring box height
+6 ft
+Judgment
+
+This model draws 4 ft to 8 ft. Manual minimum: 4 ft.
+
+From the manual
+
+“With the Town of Colton's 4 ft 6 in frost depth, plan on about 6 ft so the supply outlet leaves below frost depth.” Dimensions at a glance, Judgment on box height
+
+Frost depth
+4 ft 6 in
+Published
+
+This model draws 2 ft to 7 ft. Manual: 4 ft 6 in.
+
+From the manual
+
+“The Town of Colton permit form prints a frost depth of 4 feet 6 inches.” Stage 6, step 1
+
+Reset to defaults
+NOTE FOR THIS SITE
+Sizes the manual gives no number for
+11 sizes, all at the default
+
+The model needs a size to draw these parts. Where the manual gives a rule but no number, the size here is the model’s default, not a build size. Where the manual does give a range, it is shown.
+
+Cutoff wall thickness, if concrete
+6 in
+Published
+
+This model draws 4 in to 6 in. Manual: 4 in to 6 in.
+
+From the manual
+
+“Concrete 4 to 6 inches thick, or compacted clay, or heavy liner backed by compacted soil.” Stage 4, step 3
+
+The step names no source. Dimensions at a glance names the NRCS handbook for the thickness.
+
+Wall wing angle, measured from the centre line
+45°
+No published number
+
+This model draws 30° to 60°.
+
+From the manual
+
+“Point downhill, wings angled back into the hill past the wet zone.” Stage 4, step 1
+
+The manual gives the shape, not an angle.
+
+How far the wall wings go into the banks
+1 ft
+No published number
+
+This model draws 6 in to 2 ft.
+
+From the manual
+
+“A V seen from above: point downhill, wings into the hill” Dimensions at a glance, Cutoff wall shape
+
+The manual says the wings go into the hill past the wet zone. It gives no distance.
+
+Collector pipe fall toward the wall, least drawn
+2%
+No published number
+
+This model draws 1% to 5%.
+
+Drawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.
+
+The pipe follows the tight layer when that is steeper, so the gravel under the pipe never drops below 10 in. The dimension line, the card and the Checks panel show the fall actually drawn.
+
+From the manual
+
+“Steady fall toward the wall, no dips.” Stage 4, step 5
+
+The manual gives the rule, not a number, and names no source for this step.
+
+Steady fall drawn on the overflow, drain and supply pipes
+2%
+No published number
+
+This model draws 1% to 5%.
+
+From the manual
+
+“Steady fall. Avoid humps that trap air, or add vents at high points.” Stage 6, step 3
+
+The manual gives no fall to build to. It gives the steady-fall rule for the supply line, sizes the supply pipe by its slope, and says under 0.2% is not recommended (NRCS handbook). It gives no fall for the overflow or the drain. 2% is the model default.
+
+Membrane tuck into undisturbed soil
+1 ft
+No published number
+
+This model draws 6 in to 2 ft.
+
+From the manual
+
+“Tuck its edges into undisturbed soil at the sides and the uphill end.” Stage 4, step 8
+
+The manual gives the rule, not a distance.
+
+Clay cap thickness at the centre
+1 ft
+No published number
+
+This model draws 6 in to 2 ft.
+
+From the manual
+
+“Compact clayey fill over the membrane, shaped to shed water.” Stage 4, step 9
+
+The manual gives no thickness.
+
+Second membrane, below the finished surface
+1 ft 3 in
+Published
+
+This model draws 1 ft to 1 ft 6 in. Manual: 1 ft to 1 ft 6 in.
+
+From the manual
+
+“12 to 18 inches below the finished surface.” Stage 4, step 10
+
+Side slope of the cut, as drawn (feet out for each foot up)
+1 ft
+No published number
+
+This model draws 6 in to 2 ft.
+
+Drawn shape only. The manual gives no safe slope.
+
+From the manual
+
+“Slope the sides back or shore them.” Stage 1, step 5
+
+This rule is the manual's Judgment. It gives no slope.
+
+Side slope of the mounded cover (feet out for each foot down)
+2 ft
+No published number
+
+This model draws 1 ft 6 in to 4 ft.
+
+Drawn shape only. The manual says mounded. It gives no slope.
+
+From the manual
+
+“5 feet or more of cover, mounded so rain runs off.” Stage 4, step 11
+
+The manual says mounded. It gives no slope.
+
+Overflow below the inlet
+4 in
+No published number
+
+This model draws 2 in to 1 ft.
+
+From the manual
+
+“Lower than the inlet and lower than the collector pipe.” Stage 5, step 4
+
+The manual gives the rule, not a distance.
+
+Site questions that would change the plan
+0 of 10 answered
+
+From the manual. Tick each one when you have the answer for this site.
+
+Lowest flow of the year, in gallons per minute
+What sits uphill within 200 feet, and who owns that land
+Whether flow or clarity changes after rain
+What the water runs out on: clay, hardpan or ledge
+Distance and elevation drop from the spring to the house
+New house needing a certificate of occupancy, or an existing house
+Number of people the system serves
+Power available at the house for a pump and an ultraviolet unit
+Inside or outside the Adirondack Park
+Machine access to the spring
+Share and back up
+No server: phone to laptop by file or text
+Copy site as text
+Save site file
+Load site file
+Paste a site
+
+Sites are stored only on this device. A loaded site is added as a new site. Values outside the range this model draws are moved to the nearest end, and you are told.

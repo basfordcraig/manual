@@ -119,6 +119,11 @@ function buildFlowSet(paths, o) {
     tracks,
     time: 0,
     materials: [lineA.material, lineB.material, matA, matB],
+    /** The fainter copy that shows through whatever hides the flow: wanted for flow under the ground when the soil is see-through. */
+    showHidden(on) {
+      lineB.visible = !!on;
+      arrowsB.visible = !!on;
+    },
     setColor(c) {
       for (const m of set.materials) m.color.set(c);
     },

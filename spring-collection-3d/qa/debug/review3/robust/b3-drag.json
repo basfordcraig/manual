@@ -1,0 +1,198 @@
+{
+ "start": {
+  "geometries": 94,
+  "textures": 34,
+  "programs": 22,
+  "calls": 78,
+  "tris": 280063,
+  "sceneObjects": 244,
+  "entries": 33,
+  "heap": 22,
+  "labels": 60,
+  "dom": 2310
+ },
+ "afterDragA": {
+  "mid": {
+   "building": false,
+   "val": "7.45634191176471",
+   "site": 7.5,
+   "modelSite": 7.5,
+   "n": {
+    "model": 66,
+    "setModel": 0
+   }
+  },
+  "sameBodies": true,
+  "mism": [
+   "depthToTightAtEye slider 7.45634191176471 value 7.5"
+  ],
+  "planSame": true,
+  "txt": "7 ft 6 in",
+  "errors": [],
+  "n": {
+   "model": 66,
+   "setModel": 0
+  },
+  "sec": "length",
+  "water": true,
+  "fails": [
+   9,
+   15
+  ]
+ },
+ "stormB": {
+  "ms": 103270,
+  "longestGapMs": 1118
+ },
+ "afterStormB": {
+  "sameBodies": true,
+  "mism": [],
+  "planSame": true,
+  "txt": "7 ft 6 in",
+  "errors": [],
+  "n": {
+   "model": 70,
+   "setModel": 0
+  },
+  "sec": "length",
+  "water": true,
+  "fails": [
+   9,
+   15
+  ]
+ },
+ "before60": {
+  "geometries": 65,
+  "textures": 34,
+  "programs": 13,
+  "calls": 78,
+  "tris": 248000,
+  "sceneObjects": 238,
+  "entries": 32,
+  "heap": 24,
+  "labels": 60,
+  "dom": 2303
+ },
+ "after60": {
+  "geometries": 65,
+  "textures": 34,
+  "programs": 13,
+  "calls": 78,
+  "tris": 272096,
+  "sceneObjects": 238,
+  "entries": 32,
+  "heap": 25,
+  "labels": 60,
+  "dom": 2304
+ },
+ "series": [
+  {
+   "geometries": 65,
+   "textures": 34,
+   "programs": 13,
+   "calls": 78,
+   "tris": 249001,
+   "sceneObjects": 244,
+   "entries": 33,
+   "heap": 24,
+   "labels": 60,
+   "dom": 2293
+  },
+  {
+   "geometries": 65,
+   "textures": 34,
+   "programs": 13,
+   "calls": 78,
+   "tris": 272136,
+   "sceneObjects": 238,
+   "entries": 32,
+   "heap": 25,
+   "labels": 60,
+   "dom": 2304
+  },
+  {
+   "geometries": 65,
+   "textures": 34,
+   "programs": 13,
+   "calls": 78,
+   "tris": 249001,
+   "sceneObjects": 244,
+   "entries": 33,
+   "heap": 24,
+   "labels": 60,
+   "dom": 2293
+  },
+  {
+   "geometries": 65,
+   "textures": 34,
+   "programs": 13,
+   "calls": 78,
+   "tris": 272136,
+   "sceneObjects": 238,
+   "entries": 32,
+   "heap": 25,
+   "labels": 60,
+   "dom": 2304
+  },
+  {
+   "geometries": 65,
+   "textures": 34,
+   "programs": 13,
+   "calls": 78,
+   "tris": 249001,
+   "sceneObjects": 244,
+   "entries": 33,
+   "heap": 24,
+   "labels": 60,
+   "dom": 2293
+  },
+  {
+   "geometries": 65,
+   "textures": 34,
+   "programs": 13,
+   "calls": 78,
+   "tris": 272136,
+   "sceneObjects": 238,
+   "entries": 32,
+   "heap": 25,
+   "labels": 60,
+   "dom": 2304
+  }
+ ],
+ "afterC": {
+  "sameBodies": true,
+  "mism": [],
+  "planSame": true,
+  "txt": "4 ft 6 in",
+  "errors": [],
+  "n": {
+   "model": 130,
+   "setModel": 0
+  },
+  "sec": "length",
+  "water": true,
+  "fails": [
+   9,
+   14,
+   15
+  ]
+ },
+ "end": {
+  "geometries": 65,
+  "textures": 34,
+  "programs": 13,
+  "calls": 78,
+  "tris": 279983,
+  "sceneObjects": 244,
+  "entries": 33,
+  "heap": 26,
+  "labels": 60,
+  "dom": 2317
+ },
+ "log": [
+  "console.warning: [.WebGL-0x25dc003ba400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0x25dc003ba400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0x25dc003ba400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0x25dc003ba400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ]
+}

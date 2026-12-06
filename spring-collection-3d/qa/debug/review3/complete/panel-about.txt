@@ -1,0 +1,82 @@
+About this model
+
+This is a learning aid, not an engineered design.
+
+Placeholders are not measurements. Every number shown says which status it has.
+
+Built from the install manual "HOUSE – Spring Water Collection – Install Guide Draft 1" (Dec 6, 2026). The manual is the single source of truth.
+
+READ THIS FIRST
+New York treats a spring as a last-resort drinking water source, and it needs lab testing and full-time disinfection before it can be trusted.
+New York rule check comes before digging. Have the written reply from the NYSDOH Canton office and the town code officer in hand.
+Nobody drinks the water until a lab result is back.
+Expect bacteria, and plan treatment from day one. Run a sediment filter and a Class A ultraviolet unit full time.
+
+What a good build does: It lowers the risk. It does not remove it.
+
+Check any number against its link before building to it.
+
+WHO TO ASK
+NYSDOH Canton District Office (serves St. Lawrence County)
+58 Gouverneur Street, Canton, NY 13617
+(315) 386-1040
+cado@health.ny.gov
+Town of Colton code enforcement officer (contact not looked up)
+
+Source: NYSDOH district offices
+
+WHAT THE STATUS TAGS MEAN
+Published
+A number or rule from a source named in the manual.
+Judgment
+The manual marks it Judgment. It is the manual author's reasoning, not a published number.
+No published number
+The manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual, and it can be changed.
+Placeholder, measure on site
+A site value that has not been measured.
+Craig's description
+From Craig's own description of the site. Not measured yet.
+Drawn for illustration
+A size used only so the part can be seen in the model. Not a build size.
+Measured on site
+A site value you have measured and ticked in My site.
+WORDS USED
+Swale
+A shallow V-shaped dip that runs down the hillside.
+Daylight
+Where buried water or a buried pipe comes out at the ground surface.
+Outfall
+The open end of a pipe, where the water runs out.
+Berm
+Dug soil piled in a low ridge. Here it sits on the downhill edge of the ditch.
+Eye
+The one main opening where the flow gathers.
+Tight layer
+The clay, hardpan or rock the water is running on.
+Key trench
+A slot cut into the tight layer along the line of the wall.
+Underflow
+Water passing under the wall.
+Rock apron
+Stones on the ground where the overflow empties.
+NSF-pw
+A drinking water mark printed on plastic pipe.
+USE IT WITH NO CONNECTION
+
+If no install button shows: open the browser menu and choose "Add to Home screen" or "Install app". After the first visit the app works with no connection.
+
+Ready to use with no connection: every file is saved on this device.
+
+LIGHT OR DARK
+Follow the phone
+Light
+Dark
+VERSION
+
+Spring Collection 3D 1.0.0. Data file version 1, from the manual of Dec 6, 2026.
+
+Feet and inches. 1 model unit = 1 foot. The 3D model is drawn to scale.
+
+This app makes no network requests while it runs. Your sites are stored only on this device.
+
+Sources named in the manual

@@ -67,6 +67,9 @@ body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
+  /* Two fingers zoom the model, never the page: a zoomed page pushes the bars off the screen and
+     looks broken. Lists still scroll. Larger text is a setting in About, not a pinch. */
+  touch-action: pan-x pan-y;
   background: var(--bg);
   color: var(--ink);
   font: 15px/1.42 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -82,7 +85,7 @@ textarea {
 }
 button {
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: pan-x pan-y; /* no double-tap zoom, no pinch zoom (see html, body) */
 }
 button:disabled {
   cursor: default;
@@ -205,23 +208,29 @@ p {
 .seg-block .seg-btn {
   flex: 1;
 }
-.stepchip {
+.stepchip-box {
   flex: 1 1 0;
   min-width: 0;
   min-height: 44px;
   margin-left: auto;
-  padding: 3px 10px;
-  border: 0;
+  display: flex;
+  align-items: stretch;
   border-radius: 11px;
   background: var(--glass);
   box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.stepchip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 4px 3px 10px;
+  border: 0;
+  background: transparent;
   text-align: left;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .stepchip-k {
   display: block;
@@ -230,6 +239,48 @@ p {
   color: var(--soft);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the step name may take two lines; only a third is cut */
+.stepchip-t {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* with the close button beside it the chip is narrow: the stage goes on the first line of the name */
+.stepchip-box.has-x .stepchip-k {
+  display: inline;
+  margin-right: 4px;
+  white-space: normal;
+}
+.stepchip-box.has-x .stepchip-t {
+  display: inline;
+}
+.stepchip-box.has-x .stepchip {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  align-content: center;
+}
+.stepchip-x {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--soft);
 }
 .switches {
   display: flex;
@@ -316,6 +367,33 @@ p {
 }
 .is-building .building {
   opacity: 1;
+}
+
+/* ------------------------------------------- the first-visit hint (one line) */
+.hint {
+  position: absolute;
+  z-index: 24;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px);
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 2px 2px 14px;
+  border-radius: 14px;
+  background: var(--glass);
+  box-shadow: var(--shadow), 0 4px 16px rgba(0, 0, 0, 0.14);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.hint-text {
+  flex: 1;
+  min-width: 0;
+}
+.hint-x {
+  flex: none;
 }
 
 /* -------------------------------------------------------------- step bar */
@@ -1791,12 +1869,18 @@ p {
   .seg-zoom {
     margin-left: 0;
   }
-  .stepchip {
+  .stepchip-box {
     flex: 0 1 auto;
-    max-width: 220px;
+    max-width: 260px;
+    margin-left: 0;
   }
   .banner {
     flex-basis: 100%;
+  }
+  .hint {
+    left: 8px;
+    right: calc(var(--side-w) + 8px);
+    bottom: 8px;
   }
   .tabbar {
     left: auto;

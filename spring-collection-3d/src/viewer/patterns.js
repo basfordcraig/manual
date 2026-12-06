@@ -187,6 +187,27 @@ const PAINT = {
       }
     }
   },
+  // single short upright ticks of uneven length in staggered rows, like fine roots: the top of the soil cover
+  roots(ctx, S, rand, w) {
+    ctx.lineWidth = w * 0.9;
+    ctx.lineCap = 'round';
+    const rows = 4;
+    const per = 6;
+    for (let i = 0; i < rows; i++) {
+      const y = ((i + 0.5) * S) / rows;
+      for (let k = 0; k < per; k++) {
+        const x = ((k + (i % 2 ? 0.5 : 0) + 0.25) * S) / per;
+        const len = 12 + rand() * 16;
+        const lean = (rand() - 0.5) * 6;
+        wrap(ctx, S, x, y, 30, () => {
+          ctx.beginPath();
+          ctx.moveTo(0, -len / 2);
+          ctx.lineTo(lean, len / 2);
+          ctx.stroke();
+        });
+      }
+    }
+  },
   // small upright grass ticks
   tufts(ctx, S, rand, w) {
     ctx.lineWidth = w;
@@ -397,8 +418,9 @@ const PAINT = {
 
 /** Size of one pattern tile in feet: [surface, hatch]. Symbols, not to scale. */
 const TILE_FT = {
-  strata: [7, 5],
-  earth: [5, 3.2],
+  strata: [7, 3.4],
+  earth: [5, 2.8],
+  roots: [3, 1.6],
   pebbles: [1.8, 1.7],
   fineDiagonal: [2.4, 1.5],
   speckle: [3, 2.2],
@@ -424,6 +446,19 @@ export function tileFeet(pattern, variant) {
   return variant === 'hatch' ? t[1] : t[0];
 }
 
+/**
+ * How strongly a hatch is drawn: [ink strength 0..1, stroke weight]. The ground itself (the tight
+ * layer and the undisturbed soil) fills most of any cut, so its hatch is kept quiet: it must tell
+ * the two apart without shouting over the thin layers of the works that lie in it.
+ */
+const HATCH_INK = {
+  strata: [0.3, 3.2],
+  earth: [0.36, 3.4],
+  default: [0.8, 5],
+};
+/** Pipe walls are cut faces a fraction of an inch thick: a darker shade keeps them apart from the water inside. */
+const HATCH_SHADE = { pipeSolid: 0.42, pipeSlots: 0.34 };
+
 /** Ink that reads on a colour: dark on light colours, light on dark ones. */
 export function inkFor(rgb) {
   return luminance(rgb) > 0.2 ? [26, 31, 38] : [240, 243, 246];
@@ -436,26 +471,31 @@ export function inkFor(rgb) {
  * @param {string} colour   hex colour of the material
  * @param {'surface'|'hatch'} variant
  */
-export function paintTile(canvas, pattern, colour, variant, seed = 7) {
+export function paintTile(canvas, pattern, colour, variant, seed = 7, scale = 1) {
+  // painted in a 256-unit square whatever the size in pixels: `scale` 2 gives a 512 px tile
+  // of the same pattern, twice as sharp when it is seen close up
   const S = TILE;
-  canvas.width = S;
-  canvas.height = S;
+  const k = Math.max(1, Math.round(scale));
+  canvas.width = S * k;
+  canvas.height = S * k;
   const ctx = canvas.getContext('2d');
-  const base = hexToRgb(colour);
+  let base = hexToRgb(colour);
+  if (variant === 'hatch' && HATCH_SHADE[pattern]) base = mixRgb(base, [0, 0, 0], HATCH_SHADE[pattern]);
   const ink = inkFor(base);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.globalAlpha = 1;
   ctx.fillStyle = css(base);
   ctx.fillRect(0, 0, S, S);
   const paint = PAINT[pattern] || PAINT.plain;
   const rand = rng(seed * 7919 + pattern.length * 131);
   if (variant === 'hatch') {
-    const col = css(ink, luminance(base) > 0.2 ? 0.78 : 0.85);
+    const how = HATCH_INK[pattern] || HATCH_INK.default;
+    const col = css(ink, how[0] * (luminance(base) > 0.2 ? 1 : 1.08));
     ctx.strokeStyle = col;
     ctx.fillStyle = col;
     const fillLight = css(mixRgb(base, [255, 255, 255], 0.28), 1);
     if (pattern === 'bands') ctx.fillStyle = css(ink, 0.3);
-    paint(ctx, S, rand, 5, fillLight);
+    paint(ctx, S, rand, how[1], fillLight);
   } else {
     // faint: a darker (or, on dark colours, lighter) shade of the same colour
     const dark = luminance(base) > 0.2;

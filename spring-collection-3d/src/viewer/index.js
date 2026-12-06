@@ -14,7 +14,7 @@ import { paintTile, swatchDataUrl, tileFeet, hexToRgb, mixRgb, rgbToHex } from '
 import { buildSurfaceGeometry, buildEdgeSegments, lineGeometry } from './geometry.js';
 import { CameraRig } from './rig.js';
 import { LabelLayer, injectStyle } from './labels.js';
-import { createOverlays } from './overlays.js';
+import { createOverlays, fatLines } from './overlays.js';
 
 const rad = (d) => (d * Math.PI) / 180;
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -24,8 +24,12 @@ const THEMES = {
   dark: { name: 'dark', dark: true, bg: '#15181c', ink: '#e9edf1', accent: '#ff7ab8', sky: '#f2f6fa', bounce: '#8a8e96', hemi: 0.42, sun: 0.56, edge: 0.6, shadow: 0.6 },
 };
 
-// Materials that count as soil for "see-through soil": [opacity]
-const SEE_THROUGH = { native: 0.2, fill: 0.2, topsoil: 0.2, berm: 0.34, grass: 0.3 };
+// Materials that count as soil for "see-through soil": they turn into a plain, faint ghost
+// (no surface pattern) of this opacity. The ditch stays a little stronger so it can still be found.
+const SEE_THROUGH = { native: 0.06, fill: 0.06, topsoil: 0.06, berm: 0.22, grass: 0.09 };
+// Thin covers turn partly see-through with the soil, so the layer under each one shows.
+// Pipes, gravel, wall, box and water stay solid.
+const SEE_PARTLY = { membrane: 0.55, clay: 0.45 };
 // the layers of layout.stackAt, by body id: [lower, upper]
 const STACK_KEYS = {
   tight: ['base', 'tTop'],
@@ -40,8 +44,12 @@ const STACK_KEYS = {
   berm: ['bLo', 'bHi'],
 };
 const MAX_RANK = Math.max(...Object.values(EXPLODE_RANK));
-const EXPLODE_GAP = 2.3; // feet between neighbouring layers when fully pulled apart (a view setting, not a size of any part)
+const EXPLODE_GAP = 3.4; // feet between neighbouring layers when fully pulled apart (a view setting, not a size of any part)
 const LENGTH_X = 0.02; // the lengthwise cut sits a hair off the centre line, so nothing lies exactly in the cut
+const LEVEL_EPS = 0.012; // the level cut is drawn a hair below the height it reads, so a flat surface never lies exactly in it
+// Stencil bits for the cut faces: the low six count a body's faces, the top two mark where a cut face was drawn
+const ST_COUNT = 0x3f;
+const ST_FLAG = [0x80, 0x40];
 const DEFAULT_OVERLAYS = { dimensions: false, water: false, runoff: false, runoffDitch: true, frost: false, person: false, shovel: false, grid: false, labels: true };
 
 function webglAvailable() {
@@ -144,7 +152,9 @@ export function createViewer(container, opts = {}) {
   renderer.shadowMap.type = THREE.PCFShadowMap; // soft-edged in this three.js release
   renderer.shadowMap.autoUpdate = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+  // patterns stay sharp on faces seen at a slant (the ground, most of the time): as much as the device gives, up to 16
+  const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 1);
+  const TILE_SCALE = 2; // pattern tiles are painted at 512 px: sharp when seen close up on a 2x screen
 
   const labels = new LabelLayer(rootEl);
   const lostEl = document.createElement('div');
@@ -228,7 +238,7 @@ export function createViewer(container, opts = {}) {
     if (t) return t.tex;
     const m = look.get(matId) || { colour: '#888888', pattern: 'plain', hatch: 'plain' };
     const pattern = variant === 'hatch' ? m.hatch || m.pattern : m.pattern;
-    const cv = paintTile(document.createElement('canvas'), pattern, colourOf(m), variant);
+    const cv = paintTile(document.createElement('canvas'), pattern, colourOf(m), variant, 7, TILE_SCALE);
     const tex = new THREE.CanvasTexture(cv);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -242,7 +252,7 @@ export function createViewer(container, opts = {}) {
   function repaintTextures() {
     for (const t of textures.values()) {
       const m = look.get(t.matId) || { colour: '#888888' };
-      paintTile(t.canvas, t.pattern, colourOf(m), t.variant);
+      paintTile(t.canvas, t.pattern, colourOf(m), t.variant, 7, TILE_SCALE);
       t.tex.needsUpdate = true;
     }
   }
@@ -271,7 +281,7 @@ export function createViewer(container, opts = {}) {
 
   function surfaceMaterial(body) {
     if (body.ghost) {
-      return new THREE.MeshBasicMaterial({ color: S.theme.accent, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide });
+      return new THREE.MeshBasicMaterial({ color: S.theme.ink, transparent: true, opacity: 0.03, depthWrite: false, side: THREE.DoubleSide });
     }
     if (body.dark) return new THREE.MeshLambertMaterial({ color: S.theme.dark ? 0x1b2630 : 0x1f3346 });
     const m = new THREE.MeshLambertMaterial({ map: texFor(body.material, 'surface'), polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 12 });
@@ -297,11 +307,13 @@ export function createViewer(container, opts = {}) {
     group.name = body.id;
     const mat = surfaceMaterial(body);
     const mesh = new THREE.Mesh(geo, mat);
-    const solidLook = !body.ghost && !body.overlay && body.material !== 'water';
+    const solidLook = !body.ghost && !body.overlay && !body.bore && body.material !== 'water';
     mesh.castShadow = solidLook;
     mesh.receiveShadow = solidLook;
     if (body.overlay) mesh.renderOrder = 20;
     if (body.ghost) mesh.renderOrder = 21;
+    // the hollow of a pipe is only there to be cut: it shows as an empty face where a cut crosses the pipe
+    if (body.bore) mesh.visible = false;
     group.add(mesh);
     const e = {
       body,
@@ -326,20 +338,23 @@ export function createViewer(container, opts = {}) {
       xray: null,
       offset: 0,
       soil: SEE_THROUGH[body.material],
+      partly: SEE_PARTLY[body.material],
+      ghostMat: null,
+      cutLines: null,
       pickMesh: null,
     };
     // subtle edge lines
-    const wantEdges = !body.dark && !body.overlay && body.detail !== 'apron' && body.material !== 'water';
+    const wantEdges = !body.dark && !body.overlay && !body.bore && body.detail !== 'apron' && body.material !== 'water';
     if (wantEdges) {
       const seg = buildEdgeSegments(body.positions, body.index, slab ? 52 : 34, body.material === 'native' || body.material === 'tight');
       if (seg.length) {
-        e.edgeMat = liftLines(new THREE.LineBasicMaterial({ color: body.ghost ? S.theme.accent : S.theme.ink, transparent: true, opacity: body.ghost ? 0.8 : slab ? S.theme.edge * 0.6 : S.theme.edge, depthWrite: false }));
+        e.edgeMat = liftLines(new THREE.LineBasicMaterial({ color: S.theme.ink, transparent: true, opacity: body.ghost ? 0.5 : slab ? S.theme.edge * 0.6 : S.theme.edge, depthWrite: false }));
         e.edges = new THREE.LineSegments(lineGeometry(seg), e.edgeMat);
         e.edges.renderOrder = 2;
         group.add(e.edges);
       }
     }
-    if (!body.dark && !body.ghost) {
+    if (!body.dark && !body.ghost && !body.bore) {
       e.pickMesh = new THREE.Mesh(geo, pickMaterial);
       e.pickMesh.matrixAutoUpdate = true;
     }
@@ -382,7 +397,7 @@ export function createViewer(container, opts = {}) {
       mesh.receiveShadow = true;
       mesh.renderOrder = -1;
       host.group.add(mesh);
-      host.skins.push({ mesh, mat, matId, partId, soil: SEE_THROUGH[matId] });
+      host.skins.push({ mesh, mat, matId, partId, soil: SEE_THROUGH[matId], ghostMat: null });
     };
     add(sets.native, 'native', 'grass', 'nativeSoil');
     add(sets.fillTop, 'fillTop', 'grass', 'soilCover');
@@ -394,6 +409,13 @@ export function createViewer(container, opts = {}) {
     for (const e of entries) {
       e.geo.dispose();
       e.mat.dispose();
+      if (e.ghostMat) e.ghostMat.dispose();
+      if (e.cutLines) {
+        for (const l of e.cutLines) {
+          l.geometry.dispose();
+          l.material.dispose();
+        }
+      }
       if (e.edges) {
         e.edges.geometry.dispose();
         e.edgeMat.dispose();
@@ -401,6 +423,7 @@ export function createViewer(container, opts = {}) {
       for (const s of e.skins) {
         s.mesh.geometry.dispose();
         s.mat.dispose();
+        if (s.ghostMat) s.ghostMat.dispose();
       }
       if (e.st) {
         e.st.back.material.dispose();
@@ -416,6 +439,13 @@ export function createViewer(container, opts = {}) {
     }
     entries = [];
     entryById.clear();
+    for (const sl of seals) {
+      sl.mesh.material.dispose();
+      bodiesRoot.remove(sl.mesh);
+    }
+    seals.length = 0;
+    if (sealHost.capGeo) for (const k of Object.keys(sealHost.capGeo)) sealHost.capGeo[k].dispose();
+    sealHost.capGeo = null;
   }
 
   // ------------------------------------------------------- section planes
@@ -490,7 +520,7 @@ export function createViewer(container, opts = {}) {
       case 'cross':
         return onCross;
       case 'level':
-        return y - s.ly <= 2.5 && s.ly - y <= 1.6;
+        return y - s.ly <= 0.3 && s.ly - y <= 1.6;
       case 'corner':
         return (onLength && z > s.zc - 0.06) || (onCross && x < LENGTH_X + 0.06);
       default:
@@ -501,47 +531,139 @@ export function createViewer(container, opts = {}) {
   const overlayPlanes = [new THREE.Plane(), new THREE.Plane()];
   const capLimit = [new THREE.Plane(), new THREE.Plane()];
 
+  // Cut faces. Every body the cut passes through gets its face drawn on the cut plane, where the
+  // body is: its back and front faces are counted in the stencil buffer, and the face is painted where
+  // the count is not zero. All the faces lie in one plane, so they must never be compared with each
+  // other by depth (two quads in one plane never agree to the last bit, and the loser shows through
+  // in stripes as the model turns). So: they are painted one over the other in a fixed order
+  // (capOrder: soil first, pipes and water last), tested only against what is really in front of the
+  // plane, and they write no depth. The plane's depth is written once, after the last face, by a
+  // "seal": one quad per cut plane, only where a face was painted.
+  const seals = []; // { mesh } pool
+  const sealHost = { body: { bbox: { min: [-100, -40, -100], max: [100, 60, 150] } }, capGeo: null };
   function ensureCaps(e) {
     if (e.st || !e.capable) return;
     const mk = (side, op) => {
       const m = new THREE.MeshBasicMaterial({ side, colorWrite: false, depthWrite: false, depthTest: false });
       m.stencilWrite = true;
       m.stencilFunc = THREE.AlwaysStencilFunc;
+      m.stencilWriteMask = ST_COUNT;
       m.stencilFail = op;
       m.stencilZFail = op;
       m.stencilZPass = op;
       const mesh = new THREE.Mesh(e.geo, m);
-      mesh.renderOrder = 100 + 4 * e.capOrder + (side === THREE.BackSide ? 0 : 1);
       mesh.visible = false;
       e.group.add(mesh);
       return mesh;
     };
     e.st = { back: mk(THREE.BackSide, THREE.IncrementWrapStencilOp), front: mk(THREE.FrontSide, THREE.DecrementWrapStencilOp) };
     e.caps = [0, 1].map((slot) => {
-      const m = new THREE.MeshBasicMaterial({ map: texFor(e.matId, 'hatch'), side: THREE.DoubleSide });
+      const m = e.body.bore ? new THREE.MeshBasicMaterial({ color: S.theme.bg, side: THREE.DoubleSide }) : new THREE.MeshBasicMaterial({ map: texFor(e.matId, 'hatch'), side: THREE.DoubleSide });
       m.stencilWrite = true;
-      m.stencilRef = 0;
-      // drawn only where this body's count is not zero, and it puts the count back to zero as it goes,
-      // whether it shows or is hidden behind something: the next body starts clean without clearing the screen
+      // painted only where this body's count is not zero. As it goes it puts the count back to zero
+      // (whether it shows or is hidden behind something), so the next body starts clean, and it
+      // marks the pixel for the seal.
       m.stencilFunc = THREE.NotEqualStencilFunc;
+      m.stencilRef = ST_FLAG[slot];
+      m.stencilFuncMask = ST_COUNT;
+      m.stencilWriteMask = ST_COUNT | ST_FLAG[slot];
       m.stencilFail = THREE.KeepStencilOp;
-      m.stencilZFail = THREE.ZeroStencilOp;
-      m.stencilZPass = THREE.ZeroStencilOp;
+      m.stencilZFail = THREE.ReplaceStencilOp;
+      m.stencilZPass = THREE.ReplaceStencilOp;
       m.depthFunc = THREE.LessEqualDepth;
+      m.depthWrite = false;
       if (e.body.overlay) {
         // water standing in the gravel: laid over the gravel's cut face, not instead of it
         m.blending = THREE.CustomBlending;
         m.blendSrc = THREE.SrcAlphaFactor;
         m.blendDst = THREE.OneMinusSrcAlphaFactor;
         m.opacity = 0.55;
-        m.depthWrite = false;
       }
       const mesh = new THREE.Mesh(capGeometry(e, 'length'), m);
-      mesh.renderOrder = 100 + 4 * e.capOrder + 2 + slot;
       mesh.visible = false;
       e.group.add(mesh);
       return mesh;
     });
+  }
+  function sealAt(i) {
+    if (seals[i]) return seals[i];
+    const m = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide });
+    m.depthWrite = true;
+    m.depthFunc = THREE.LessEqualDepth;
+    m.stencilWrite = true;
+    m.stencilFunc = THREE.EqualStencilFunc;
+    m.stencilFail = THREE.KeepStencilOp;
+    m.stencilZFail = THREE.ZeroStencilOp;
+    m.stencilZPass = THREE.ZeroStencilOp;
+    const mesh = new THREE.Mesh(capGeometry(sealHost, 'length'), m);
+    mesh.visible = false;
+    bodiesRoot.add(mesh);
+    seals[i] = { mesh };
+    return seals[i];
+  }
+
+  /**
+   * The line a membrane makes where a cut crosses it. A membrane is a sheet: its cut face is far
+   * thinner than a pixel from any distance that shows the bed, so the cut also gets a line of a
+   * fixed width on screen, in the membrane's colour.
+   */
+  function buildCutLines(e, s) {
+    if (e.cutLines) {
+      for (const l of e.cutLines) {
+        e.group.remove(l);
+        l.geometry.dispose();
+        l.material.dispose();
+      }
+      e.cutLines = null;
+    }
+    const keys = STACK_KEYS[e.id];
+    if (!keys || e.matId !== 'membrane' || !S.model || !S.model.layout) return;
+    const L = S.model.layout;
+    const bb = e.body.bbox;
+    const seg = [];
+    const corner = s.mode === 'corner';
+    const off = 0.03; // drawn a hair on the removed side of the cut, in front of the cut face
+    const run = (n, at) => {
+      let prev = null;
+      for (let i = 0; i <= n; i++) {
+        const q = at(i / n);
+        const st = L.stackAt(q[0], q[1], tmpStack);
+        const cur = st[keys[1]] - st[keys[0]] > 0.001 ? [q[2], (st[keys[0]] + st[keys[1]]) / 2, q[3]] : null;
+        // a jump of more than a foot between two samples is the sheet ending, not the sheet
+        if (prev && cur && Math.abs(cur[1] - prev[1]) < 1) seg.push(prev[0], prev[1], prev[2], cur[0], cur[1], cur[2]);
+        prev = cur;
+      }
+    };
+    if ((s.mode === 'length' || corner) && bb.min[0] < LENGTH_X && bb.max[0] > LENGTH_X) {
+      const z0 = corner ? Math.max(bb.min[2], s.zc) : bb.min[2];
+      const z1 = bb.max[2];
+      if (z1 > z0) run(Math.max(2, Math.ceil((z1 - z0) / 0.08)), (t) => [LENGTH_X, z0 + (z1 - z0) * t, LENGTH_X - off, z0 + (z1 - z0) * t]);
+    }
+    if ((s.mode === 'cross' || corner) && bb.min[2] < s.zc && bb.max[2] > s.zc) {
+      const x0 = bb.min[0];
+      const x1 = corner ? Math.min(bb.max[0], LENGTH_X) : bb.max[0];
+      if (x1 > x0) run(Math.max(2, Math.ceil((x1 - x0) / 0.08)), (t) => [x0 + (x1 - x0) * t, s.zc, x0 + (x1 - x0) * t, s.zc + off]);
+    }
+    if (!seg.length) return;
+    const line = fatLines(seg, { color: lookColour('membrane'), width: 2.6, renderOrder: 700 });
+    e.group.add(line);
+    e.cutLines = [line];
+  }
+
+  /** Every material an entry is drawn with (they all get the entry's cut planes). */
+  function materialsOf(e) {
+    const mats = [e.mat];
+    if (e.ghostMat) mats.push(e.ghostMat);
+    if (e.edgeMat) mats.push(e.edgeMat);
+    for (const sk of e.skins) {
+      mats.push(sk.mat);
+      if (sk.ghostMat) mats.push(sk.ghostMat);
+    }
+    if (e.xray) {
+      mats.push(e.xray.mesh.material);
+      if (e.xray.lines) mats.push(e.xray.lines.material);
+    }
+    return mats;
   }
 
   function applySection() {
@@ -549,55 +671,49 @@ export function createViewer(container, opts = {}) {
     if (!model || !model.layout) return;
     const s = sectionNow();
     const corner = s.mode === 'corner';
+    const level = s.mode === 'level';
+    const lyCut = s.ly - LEVEL_EPS;
     // planes for the overlays: a little into the removed side, so lines that lie in the cut stay
     const loose = 0.15;
     const ov = [];
     if (s.mode === 'length' || corner) ov.push(overlayPlanes[0].set(new THREE.Vector3(1, 0, 0), -(LENGTH_X - loose)));
     if (s.mode === 'cross' || corner) ov.push(overlayPlanes[1].set(new THREE.Vector3(0, 0, -1), s.zc + loose));
-    if (s.mode === 'level') ov.push(overlayPlanes[0].set(new THREE.Vector3(0, -1, 0), s.ly + loose));
+    if (level) ov.push(overlayPlanes[0].set(new THREE.Vector3(0, -1, 0), s.ly + loose));
     overlays.setClip(ov, corner);
     // in the corner cutaway each cut face is only drawn on its own side of the notch
     capLimit[0].set(new THREE.Vector3(0, 0, 1), -s.zc); // lengthwise face: downhill of the crosswise cut
     capLimit[1].set(new THREE.Vector3(-1, 0, 0), LENGTH_X); // crosswise face: on the removed side of the centre line
+    const types = [];
+    if (s.mode === 'length' || corner) types.push('length');
+    if (s.mode === 'cross' || corner) types.push('cross');
+    if (level) types.push('level');
+    const cutting = [];
     for (const e of entries) {
       const planes = e.planes;
       planes.length = 0;
-      const types = [];
-      if (s.mode === 'length' || corner) {
-        planes.push(e.pl[0].set(new THREE.Vector3(1, 0, 0), -LENGTH_X));
-        types.push('length');
-      }
-      if (s.mode === 'cross' || corner) {
-        planes.push(e.pl[1].set(new THREE.Vector3(0, 0, -1), s.zc));
-        types.push('cross');
-      }
-      if (s.mode === 'level') {
-        planes.push(e.pl[0].set(new THREE.Vector3(0, -1, 0), s.ly + e.offset));
-        types.push('level');
-      }
-      const mats = [e.mat];
-      if (e.edgeMat) mats.push(e.edgeMat);
-      for (const sk of e.skins) mats.push(sk.mat);
-      if (e.xray) {
-        mats.push(e.xray.mesh.material);
-        if (e.xray.lines) mats.push(e.xray.lines.material);
-      }
-      for (const m of mats) {
+      if (s.mode === 'length' || corner) planes.push(e.pl[0].set(new THREE.Vector3(1, 0, 0), -LENGTH_X));
+      if (s.mode === 'cross' || corner) planes.push(e.pl[1].set(new THREE.Vector3(0, 0, -1), s.zc));
+      if (level) planes.push(e.pl[0].set(new THREE.Vector3(0, -1, 0), lyCut + e.offset));
+      for (const m of materialsOf(e)) {
         m.clippingPlanes = planes;
         m.clipIntersection = corner;
       }
-      // cut faces
+      // in a level cut of a model that is pulled apart, a layer of which only a sliver lies below
+      // the cut would hang in the air as a scrap nobody can place: it is left out
       const bb = e.body.bbox;
+      e.sliver = level && e.offset > 0.01 && e.slab && lyCut - bb.min[1] < 0.5;
+      if (e.matId === 'membrane') buildCutLines(e, s);
+      // cut faces
       const hitsLength = bb.min[0] < LENGTH_X && bb.max[0] > LENGTH_X;
       const hitsCross = bb.min[2] < s.zc && bb.max[2] > s.zc;
-      const hitsLevel = bb.min[1] < s.ly && bb.max[1] > s.ly;
+      const hitsLevel = bb.min[1] < lyCut && bb.max[1] > lyCut;
       const active = [];
       for (const t of types) {
         if (t === 'length') active.push(hitsLength && (!corner || bb.max[2] > s.zc));
         else if (t === 'cross') active.push(hitsCross && (!corner || bb.min[0] < LENGTH_X));
         else active.push(hitsLevel);
       }
-      const any = e.capable && active.some(Boolean);
+      const any = e.capable && !e.sliver && active.some(Boolean);
       if (any) ensureCaps(e);
       if (!e.st) continue;
       e.st.back.visible = e.st.front.visible = any;
@@ -611,11 +727,46 @@ export function createViewer(container, opts = {}) {
         if (!on) return;
         const t = types[slot];
         cap.geometry = capGeometry(e, t);
-        cap.position.set(t === 'length' ? LENGTH_X : 0, t === 'level' ? s.ly : 0, t === 'cross' ? s.zc : 0);
+        cap.position.set(t === 'length' ? LENGTH_X : 0, t === 'level' ? lyCut : 0, t === 'cross' ? s.zc : 0);
         cap.material.clippingPlanes = corner ? [capLimit[slot]] : [];
         cap.material.clipIntersection = false;
       });
+      if (any) cutting.push(e);
     }
+    // The order the faces are painted in: soil first, then what lies in it. In a level cut of a model
+    // that is pulled apart the planes are at different heights: lowest first, each height sealed
+    // before the next one is painted.
+    cutting.sort((p, q) => (level ? p.offset - q.offset : 0) || p.capOrder - q.capOrder);
+    let nSeal = 0;
+    const seal = (slot, type, order, offset) => {
+      const sl = sealAt(nSeal++);
+      const m = sl.mesh.material;
+      sl.mesh.geometry = capGeometry(sealHost, type);
+      sl.mesh.position.set(type === 'length' ? LENGTH_X : 0, type === 'level' ? lyCut + offset : 0, type === 'cross' ? s.zc : 0);
+      sl.mesh.renderOrder = order;
+      sl.mesh.visible = true;
+      m.stencilRef = ST_FLAG[slot];
+      m.stencilFuncMask = ST_FLAG[slot];
+      m.stencilWriteMask = ST_FLAG[slot];
+      m.clippingPlanes = corner ? [capLimit[slot]] : [];
+      m.clipIntersection = false;
+    };
+    cutting.forEach((e, k) => {
+      const base = 100 + 4 * k;
+      e.st.back.renderOrder = base;
+      e.st.front.renderOrder = base + 1;
+      e.caps[0].renderOrder = base + 2;
+      e.caps[1].renderOrder = base + 3;
+      const next = cutting[k + 1];
+      if (level && next && Math.abs(next.offset - e.offset) > 1e-6) seal(0, 'level', base + 3.5, e.offset);
+    });
+    if (cutting.length) {
+      const end = 100 + 4 * cutting.length;
+      if (level) seal(0, 'level', end, cutting[cutting.length - 1].offset);
+      else types.forEach((t, slot) => seal(slot, t, end + slot, 0));
+    }
+    for (let i = nSeal; i < seals.length; i++) seals[i].mesh.visible = false;
+    applyVisibility();
     shadowDirty = true;
   }
 
@@ -623,6 +774,10 @@ export function createViewer(container, opts = {}) {
   function entryVisible(e) {
     if (S.visible[e.partId] === false) return false;
     if (e.rank > MAX_RANK - S.peel) return false;
+    if (e.sliver) return false;
+    // a ghost (the outline of the published minimum box) explains a size: it is drawn while its part
+    // is being pointed out or the sizes are shown, never in the plain picture of the finished system
+    if (e.body.ghost && !(S.highlight.has(e.partId) || S.overlays.dimensions)) return false;
     return true;
   }
   function partVisible(partId) {
@@ -655,54 +810,90 @@ export function createViewer(container, opts = {}) {
     if (S.section.mode === 'level') applySection();
     shadowDirty = true;
   }
+  function ghostMaterial(matId, opacity, planes) {
+    const m = new THREE.MeshBasicMaterial({ color: lookColour(matId), transparent: true, opacity, depthWrite: false });
+    m.clippingPlanes = planes;
+    m.clipIntersection = S.section.mode === 'corner';
+    return m;
+  }
   function applyLook() {
     // see-through soil, highlight tint, and dimming of the rest
     const t = S.theme;
     const any = S.highlight.size > 0;
     const bg = new THREE.Color(t.bg);
     const accent = new THREE.Color(t.accent);
+    const setLit = (m, slab, isHl, isDim) => {
+      if (!m.isMeshLambertMaterial) return;
+      m.color.setScalar(isDim ? 0.6 : 1);
+      if (isHl) m.emissive.copy(accent).multiplyScalar(slab ? 0.14 : 0.2);
+      else if (isDim) m.emissive.copy(bg).multiplyScalar(t.dark ? 0.2 : 0.22);
+      else m.emissive.setScalar(0);
+    };
+    const setGhost = (m, matId, opacity, isHl) => {
+      m.color.set(lookColour(matId));
+      if (isHl) m.color.lerp(accent, 0.5);
+      m.opacity = isHl ? Math.min(0.3, opacity * 2.2) : opacity;
+    };
     for (const e of entries) {
       const hl = S.highlight.has(e.partId);
       const dim = any && !hl;
       const b = e.body;
-      const setLit = (m, soil, isHl, isDim) => {
-        if (!m.isMeshLambertMaterial) return;
-        const k = isDim ? 0.6 : 1;
-        m.color.setScalar(k);
-        if (isHl) m.emissive.copy(accent).multiplyScalar(e.slab ? 0.14 : 0.2);
-        else if (isDim) m.emissive.copy(bg).multiplyScalar(t.dark ? 0.2 : 0.22);
-        else m.emissive.setScalar(0);
-        if (b.overlay || b.material === 'water') return;
-        const see = S.seeThrough && soil !== undefined;
-        if (m.transparent !== see) {
-          m.transparent = see;
-          m.needsUpdate = true;
-        }
-        m.opacity = see ? soil : 1;
-        m.depthWrite = !see;
-      };
-      setLit(e.mat, e.soil, hl, dim);
+      setLit(e.mat, e.slab, hl, dim);
+      // Soil turns into a plain faint ghost: no pattern, no shading, a soft outline. That keeps the
+      // picture clean however many layers of soil lie over each other.
       const see = S.seeThrough && e.soil !== undefined;
-      e.mesh.castShadow = !see && !b.ghost && !b.overlay && b.material !== 'water';
-      // solid things are drawn top layer first, so what lies under them is thrown away before it is shaded
-      e.mesh.renderOrder = b.overlay ? 20 : b.ghost ? 21 : see ? 30 + e.rank : -0.01 * e.rank;
+      const partly = S.seeThrough && e.partly !== undefined;
+      if (e.soil !== undefined) {
+        if (see && !e.ghostMat) e.ghostMat = ghostMaterial(e.matId, e.soil, e.planes);
+        if (see) setGhost(e.ghostMat, e.matId, e.soil, hl);
+        const want = see ? e.ghostMat : e.mat;
+        if (e.mesh.material !== want) e.mesh.material = want;
+      }
+      if (e.partly !== undefined && e.mat.isMeshLambertMaterial) {
+        if (e.mat.transparent !== partly) {
+          e.mat.transparent = partly;
+          e.mat.needsUpdate = true;
+        }
+        e.mat.opacity = partly ? e.partly : 1;
+      }
+      if (b.ghost) {
+        e.mat.color.set(hl ? t.accent : t.ink);
+        e.mat.opacity = hl ? 0.06 : 0.03;
+      }
+      e.mesh.castShadow = !see && !b.ghost && !b.overlay && !b.bore && b.material !== 'water';
+      // solid things are drawn top layer first, so what lies under them is thrown away before it is shaded;
+      // then the partly see-through covers from the bottom up, then the ghosts of the soil
+      e.mesh.renderOrder = b.overlay ? 20 : b.ghost ? 21 : see ? 40 + e.rank : partly ? 30 + e.rank : -0.01 * e.rank;
       for (const sk of e.skins) {
         const shl = S.highlight.has(sk.partId);
-        setLit(sk.mat, sk.soil, shl, any && !shl);
-        sk.mesh.renderOrder = S.seeThrough ? 40 + e.rank : -1;
+        setLit(sk.mat, true, shl, any && !shl);
+        const skSee = S.seeThrough && sk.soil !== undefined;
+        if (skSee && !sk.ghostMat) sk.ghostMat = ghostMaterial(sk.matId, sk.soil, e.planes);
+        if (skSee) setGhost(sk.ghostMat, sk.matId, sk.soil, shl);
+        const want = skSee ? sk.ghostMat : sk.mat;
+        if (sk.mesh.material !== want) sk.mesh.material = want;
+        sk.mesh.receiveShadow = !skSee;
+        sk.mesh.renderOrder = skSee ? 50 + e.rank : -1;
       }
-      if (e.edgeMat && !b.ghost) {
-        e.edgeMat.color.set(t.ink);
-        e.edgeMat.opacity = (e.slab ? t.edge * 0.6 : t.edge) * (dim ? 0.5 : 1) * (see ? 0.6 : 1);
+      if (e.edgeMat) {
+        if (b.ghost) {
+          e.edgeMat.color.set(hl ? t.accent : t.ink);
+          e.edgeMat.opacity = hl ? 0.85 : 0.5;
+        } else {
+          e.edgeMat.color.set(t.ink);
+          e.edgeMat.opacity = see ? 0.16 : (e.slab ? t.edge * 0.6 : t.edge) * (dim ? 0.5 : 1);
+        }
       }
       if (e.caps) {
         for (const c of e.caps) {
-          if (dim) c.material.color.copy(bg).lerp(new THREE.Color(0xffffff), 0.55);
+          if (b.bore) c.material.color.set(t.bg);
+          else if (dim) c.material.color.copy(bg).lerp(new THREE.Color(0xffffff), 0.55);
           else c.material.color.setScalar(1);
         }
       }
+      if (e.cutLines) for (const l of e.cutLines) l.material.color.set(lookColour('membrane'));
       // highlighted parts also show through whatever covers them
-      if (hl && !e.xray && !b.ghost && !b.dark) {
+      if (hl && !e.xray && !b.ghost && !b.dark && !b.bore) {
         // pipes and fittings are slight: they need a stronger tint to be found
         const thin = Math.min(b.bbox.max[0] - b.bbox.min[0], b.bbox.max[1] - b.bbox.min[1], b.bbox.max[2] - b.bbox.min[2]) < 0.6;
         const xm = new THREE.MeshBasicMaterial({ color: t.accent, transparent: true, opacity: e.slab ? 0.06 : thin ? 0.34 : 0.15, depthTest: false, depthWrite: false });
@@ -829,11 +1020,24 @@ export function createViewer(container, opts = {}) {
     const top = stackTop(x, z);
     return s.mode === 'level' ? Math.min(top, s.ly) : top;
   }
+  /** The ground as built at (x, z), whatever is cut away: where the point looked at may sit. */
+  function surfaceAt(x, z) {
+    const m = S.model;
+    if (!m || !m.layout) return NaN;
+    return stackTop(x, z);
+  }
+  let layoutFresh = false; // the labels are laid out from scratch once the camera has come to rest
   const rig = new CameraRig(camera, rootEl, {
     groundAt,
+    surfaceAt,
     onChange: () => invalidate(),
     onSettle: () => {
       sharpen();
+      if (layoutFresh) {
+        layoutFresh = false;
+        labels.fresh();
+        invalidate();
+      }
       emit('change', { camera: getCamera() });
     },
     onTap: (info) => onTap(info, false),
@@ -851,12 +1055,101 @@ export function createViewer(container, opts = {}) {
       case 'front':
         return { theta: 0, phi: rad(sec === 'cross' ? 86 : 72) };
       default:
-        // a cut face is looked at squarely enough to read it; with no cut, a tall screen looks more along the works
-        if (sec === 'length') return { theta: rad(-58), phi: rad(66) };
-        if (sec === 'corner') return { theta: rad(-42), phi: rad(62) };
-        if (sec === 'cross') return { theta: rad(-18), phi: rad(64) };
+        // A cut face is looked at nearly square-on, raised and turned just enough that it still reads
+        // as a cut through something solid; a level cut is a plan, seen from straight above.
+        if (sec === 'length') return { theta: rad(-82), phi: rad(80) };
+        if (sec === 'cross') return { theta: rad(8), phi: rad(79) };
+        if (sec === 'level') return { theta: 0, phi: 0.0008 };
+        if (sec === 'corner') return { theta: rad(-45), phi: rad(68) };
+        // pulled apart: from the side, so the layers stand clear of each other
+        if (S.explode > 0.02) return { theta: rad(-52), phi: rad(77) };
+        // with no cut, a tall screen looks more along the works
         return { theta: rad(portrait ? -24 : -50), phi: rad(60) };
     }
+  }
+  /** The bed in plan: the membrane's outline and the wall, from uphill of the eye to past the wall. */
+  function bedRect(L) {
+    const ol = (L.bed.membraneOutline || []).concat(L.wall.footprint || []);
+    let x0 = -6;
+    let x1 = 6;
+    let z0 = -2;
+    let z1 = L.zWd;
+    if (ol.length) {
+      x0 = Math.min(...ol.map((p) => p[0]));
+      x1 = Math.max(...ol.map((p) => p[0]));
+      z0 = Math.min(...ol.map((p) => p[1]));
+      z1 = Math.max(...ol.map((p) => p[1]));
+    }
+    return { x0, x1, z0: Math.min(z0, 0), z1: Math.max(z1, L.zWd) };
+  }
+  const fitOf = (pts) => {
+    const c = [0, 1, 2].map((i) => (Math.min(...pts.map((p) => p[i])) + Math.max(...pts.map((p) => p[i]))) / 2);
+    return { centre: c, points: pts };
+  };
+  /**
+   * With a cut on: what the cut face shows of the bed, so that it can fill the free part of the
+   * screen. Lengthwise: from uphill of the eye to past the wall. Crosswise: the width of the cut
+   * and its banks (or of the box, where the cut crosses the box). Level: the bed, the wall's wings
+   * and the pipe in plan. Corner: both faces of the notch.
+   */
+  function cutFit() {
+    const L = S.model.layout;
+    const s = sectionNow();
+    const lift = offsetOfRank(MAX_RANK);
+    const r = bedRect(L);
+    const b = L.box;
+    const pts = [];
+    // top and bottom of what a cut shows at (x, z)
+    const column = (x, z, px, pz) => {
+      const st = L.stackAt(x, z, tmpStack);
+      let lo = st.tTop;
+      if (z >= r.z0 && z <= L.zWd + 0.5) lo = Math.min(lo, L.wall.bottomAt(Math.min(z, L.zWd)));
+      let hi = st.top;
+      if (L.state.box && z >= b.z0 - 0.5 && z <= b.z1 + 0.5 && Math.abs(x) <= b.x1 + 0.5) {
+        lo = Math.min(lo, b.bottom);
+        hi = Math.max(hi, b.rim + 0.4);
+      }
+      pts.push([px, hi + 0.7 + lift, pz], [px, lo - 0.9, pz]);
+    };
+    const lengthFace = (zA, zB) => {
+      for (let i = 0; i <= 8; i++) {
+        const z = zA + ((zB - zA) * i) / 8;
+        column(LENGTH_X, z, LENGTH_X, z);
+      }
+    };
+    const crossHalf = () => {
+      const inBed = s.zc >= r.z0 - 1 && s.zc <= r.z1 + 1;
+      const inBox = L.state.box && s.zc >= b.z0 - 1 && s.zc <= b.z1 + 1;
+      return inBed ? Math.max(Math.abs(r.x0), Math.abs(r.x1)) + 2.5 : inBox ? Math.max(Math.abs(b.x0), Math.abs(b.x1)) + 4.5 : 7;
+    };
+    const crossFace = (xA, xB) => {
+      for (let i = 0; i <= 8; i++) {
+        const x = xA + ((xB - xA) * i) / 8;
+        column(x, s.zc, x, s.zc);
+      }
+    };
+    if (s.mode === 'length') lengthFace(r.z0 - 1.5, r.z1 + 2.5);
+    else if (s.mode === 'cross') {
+      const X = crossHalf();
+      crossFace(-X, X);
+    } else if (s.mode === 'corner') {
+      lengthFace(s.zc, Math.max(r.z1 + 2, s.zc + 5));
+      crossFace(-crossHalf(), LENGTH_X);
+    } else {
+      for (const x of [r.x0 - 1.5, r.x1 + 1.5]) for (const z of [r.z0 - 1.5, r.z1 + 2]) pts.push([x, s.ly + lift, z]);
+    }
+    return fitOf(pts);
+  }
+  /** Pulled apart: the stack of layers over the bed, from the tight layer to the lifted top. */
+  function stackFit() {
+    const L = S.model.layout;
+    const r = bedRect(L);
+    const zm = (r.z0 + r.z1) / 2;
+    const y0 = L.ground.Tplane(zm) - 1;
+    const y1 = L.Ecrest + offsetOfRank(MAX_RANK) + 1;
+    const pts = [];
+    for (let i = 0; i < 8; i++) pts.push([i & 1 ? r.x1 + 1 : r.x0 - 1, i & 2 ? y1 : y0, i & 4 ? r.z1 + 1.5 : r.z0 - 1]);
+    return fitOf(pts);
   }
   function presetBox(name) {
     const L = S.model.layout;
@@ -934,19 +1227,40 @@ export function createViewer(container, opts = {}) {
     for (let i = 0; i < 8; i++) pts.push([i & 1 ? box.max[0] : box.min[0], i & 2 ? box.max[1] + lift : box.min[1], i & 4 ? box.max[2] : box.min[2]]);
     return { centre: [cx, (box.min[1] + box.max[1] + lift) / 2, cz], points: pts };
   }
+  /** What a named view has to keep in the picture: the cut face with a cut on, the stack when pulled apart. */
+  function fitFor(preset) {
+    const bedLike = preset === 'works' || preset === 'bed';
+    if (bedLike && S.section.mode !== 'none') return { ...cutFit(), margin: 1.04 };
+    if (bedLike && S.explode > 0.02) return { ...stackFit(), margin: 1.06 };
+    return { ...presetFit(preset), margin: preset === 'site' ? 1.02 : 1.1 };
+  }
   function goFrame(preset, dirName, animate = true) {
     if (!S.model || !S.model.layout) return;
-    const f = presetFit(preset);
+    const f = fitFor(preset);
     const g = rig.goal();
     const d = dirName ? dirOf(dirName) : { theta: g.theta, phi: g.phi };
     if (dirName) rig.userMoved = false;
-    rig.goTo({ target: f.centre, distance: rig.fitPoints(f.points, f.centre, d.theta, d.phi, preset === 'site' ? 1.02 : 1.1), theta: d.theta, phi: d.phi }, { animate });
+    layoutFresh = true;
+    rig.goTo({ target: f.centre, distance: rig.fitPoints(f.points, f.centre, d.theta, d.phi, f.margin), theta: d.theta, phi: d.phi }, { animate });
   }
   function updateBounds() {
     const L = S.model && S.model.layout;
     if (!L) return;
+    // The point looked at stays over the middle of the site (the outer fifth of the site is only
+    // there to be seen past the works) and near the ground: panning can never leave the camera
+    // looking at empty sky or at the blank beyond the edge of the land.
+    const R = L.siteRect;
+    const w = L.extents.works;
     const e = L.extents.site;
-    rig.bounds = { min: [e.min[0], e.min[1], e.min[2]], max: [e.max[0], e.max[1] + EXPLODE_GAP * MAX_RANK, e.max[2]] };
+    const inX = (R.x1 - R.x0) * 0.2;
+    const inZ = (R.z1 - R.z0) * 0.2;
+    const lift = EXPLODE_GAP * MAX_RANK;
+    rig.bounds = {
+      min: [Math.min(R.x0 + inX, w.min[0] - 4), e.min[1], Math.min(R.z0 + inZ, w.min[2] - 4)],
+      max: [Math.max(R.x1 - inX, w.max[0] + 4), e.max[1] + lift, Math.max(R.z1 - inZ, w.max[2] + 4)],
+      below: 12,
+      above: 8 + S.explode * lift,
+    };
     const box = presetBox('site');
     rig.maxDistance = rig.fitDistance(box, rad(-40), rad(60), 1) * 1.5;
   }
@@ -1312,12 +1626,18 @@ export function createViewer(container, opts = {}) {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
     lostEl.style.display = '';
+    // Everything on the graphics card is gone. Let go of it now, while the lost context is still the
+    // one these objects belong to (deleting on a lost context does nothing and complains about
+    // nothing). Doing it after the restore would ask the new context to delete the old one's objects.
+    disposeEntries();
+    overlays.dispose();
+    for (const t of textures.values()) t.tex.dispose();
+    textures.clear();
   };
   const onRestored = () => {
     lost = false;
     lostEl.style.display = 'none';
-    // everything on the graphics card is gone: build it again from the model
-    for (const t of textures.values()) t.tex.needsUpdate = true;
+    // build everything again from the model, with new objects for the new context
     const m = S.model;
     if (m) setModel(m, { keepCamera: true });
     shadowFit = null;
@@ -1345,8 +1665,12 @@ export function createViewer(container, opts = {}) {
     },
     peelSteps,
     setExplode(t) {
+      const before = S.explode;
       S.explode = clamp(Number(t) || 0, 0, 1);
       applyExplode();
+      updateBounds();
+      // still on a named view nobody has turned by hand: keep the whole stack of layers in the picture
+      if (S.explode !== before && !rig.userMoved && S.model && S.model.layout) goFrame(S.preset, S.dir, false);
       resync();
     },
     setSeeThrough(on) {
@@ -1357,21 +1681,46 @@ export function createViewer(container, opts = {}) {
     setSection(sec = {}) {
       const r = sectionRanges;
       const before = S.section.mode;
+      const was = sectionNow();
       if (sec.mode) S.section.mode = ['length', 'cross', 'level', 'corner'].includes(sec.mode) ? sec.mode : 'none';
       if (typeof sec.crossZ === 'number' && Number.isFinite(sec.crossZ)) S.section.crossZ = clamp(sec.crossZ, r.crossZ[0], r.crossZ[1]);
       if (typeof sec.levelY === 'number' && Number.isFinite(sec.levelY)) S.section.levelY = clamp(sec.levelY, r.levelY[0], r.levelY[1]);
       applySection();
-      if (S.section.mode !== before) relearnPace();
-      // still on a named view nobody has turned by hand: face the new cut
-      if (S.section.mode !== before && !rig.userMoved && S.model && S.model.layout) goFrame(S.preset, S.dir, sec.animate !== false);
+      applyLook();
+      const now = sectionNow();
+      if (now.mode !== before) relearnPace();
+      if (!rig.userMoved && S.model && S.model.layout) {
+        // still on a named view nobody has turned by hand: face the new cut,
+        // and follow the cut as its slider moves it along the works
+        const slid = ((now.mode === 'cross' || now.mode === 'corner') && now.zc !== was.zc) || (now.mode === 'level' && now.ly !== was.ly);
+        if (now.mode !== before) goFrame(S.preset, S.dir, sec.animate !== false);
+        else if (slid) goFrame(S.preset, S.dir, false);
+      }
       rig.apply();
       resync();
+    },
+    /**
+     * Turn back to face the cut squarely (with no cut: back to the named view), after the model
+     * has been turned by hand. The same framing a cut gets when it is switched on.
+     */
+    faceCut(o = {}) {
+      if (!S.model || !S.model.layout) return;
+      if (S.section.mode !== 'none' && !['works', 'bed', 'box'].includes(S.preset)) S.preset = 'bed';
+      S.dir = '3d';
+      goFrame(S.preset, '3d', o.animate !== false);
+    },
+    /** Is anything drawn for this part in the model as it stands (so that a layer switch has something to hide)? */
+    hasDrawable(partId) {
+      if (entries.some((e) => e.partId === partId && !e.body.ghost)) return true;
+      if (entries.some((e) => e.skins.some((sk) => sk.partId === partId))) return true;
+      return overlays.hasPart(partId);
     },
     get sectionRanges() {
       return sectionRanges;
     },
     setOverlays(o) {
       Object.assign(S.overlays, o || {});
+      applyVisibility(); // the ghost of the minimum box goes with the sizes
       resync();
     },
     setView(dir, o = {}) {
@@ -1392,6 +1741,7 @@ export function createViewer(container, opts = {}) {
     focusPart,
     highlight(ids) {
       S.highlight = new Set(Array.isArray(ids) ? ids : ids ? [ids] : []);
+      applyVisibility();
       applyLook();
       if (S.section.mode !== 'none') applySection();
       resync();
@@ -1418,10 +1768,6 @@ export function createViewer(container, opts = {}) {
       applyTheme();
       for (const e of entries) {
         if (e.body.dark) e.mat.color.set(S.theme.dark ? 0x1b2630 : 0x1f3346);
-        if (e.body.ghost) {
-          e.mat.color.set(S.theme.accent);
-          if (e.edgeMat) e.edgeMat.color.set(S.theme.accent);
-        }
       }
       applyLook();
       overlays.dropBuilt();
@@ -1430,7 +1776,12 @@ export function createViewer(container, opts = {}) {
     },
     /** Part of the view covered by panels (CSS px): the model is framed in what is left. */
     setInsets(insets) {
-      rig.setViewport(rig.width, rig.height, insets || { top: 0, right: 0, bottom: 0, left: 0 });
+      const was = rig.insets;
+      const now = { top: 0, right: 0, bottom: 0, left: 0, ...(insets || {}) };
+      rig.setViewport(rig.width, rig.height, now);
+      // still on a named view: fit it to the part of the screen that is free now (a panel opened or closed)
+      const changed = ['top', 'right', 'bottom', 'left'].some((k) => Math.abs((was[k] || 0) - now[k]) > 0.5);
+      if (changed && !rig.userMoved && S.model && S.model.layout) goFrame(S.preset, S.dir, true);
       invalidate();
     },
     resize,

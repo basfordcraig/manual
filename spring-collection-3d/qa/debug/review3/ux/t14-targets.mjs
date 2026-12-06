@@ -1,0 +1,40 @@
+import { open, settle, shot, tap } from './lib.mjs';
+const log = (...a) => console.log(...a);
+const { browser, page, cdp } = await open();
+await settle(page, 500);
+const sizes = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => { let p = e; while (p) { if (p.hidden) return false; p = p.parentElement; } const r = e.getBoundingClientRect(); return r.width > 0; }).slice(0, 6).map((e) => { const r = e.getBoundingClientRect(); return `${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)} ${Math.round(r.width)}x${Math.round(r.height)}`; }), sel);
+await page.evaluate(() => { const a = window.__app; a.openPanel('site'); a.sites.setValue(a.spec.site.find((d) => d.id === 'boxFall'), 3.25); });
+await page.waitForTimeout(500);
+log('toast button', await sizes('.toast-btn'), 'toast', await page.evaluate(() => { const t = document.querySelector('.toast'); const r = t.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), getComputedStyle(t).fontSize]; }));
+await shot(page, 'G0-toast');
+// what does the toast cover? elements under its rect
+log('toast covers', await page.evaluate(() => { const t = document.querySelector('.toast').getBoundingClientRect(); const tab = document.querySelector('.tabbar').getBoundingClientRect(); return { toast: [Math.round(t.top), Math.round(t.bottom)], tabbarTop: Math.round(tab.top) }; }));
+log('tick labels', await sizes('.panel-site label.tick'));
+log('summaries', await sizes('.panel-site summary'));
+log('value buttons', await sizes('.panel-site .vrow-value'));
+await page.evaluate(() => window.__app.goStep('4-6'));
+await settle(page, 2000);
+await page.evaluate(() => window.__app.openPanel('steps'));
+await page.waitForTimeout(300);
+log('link chips (steps)', await sizes('.panel-steps .linkchip'));
+log('step summaries', await sizes('.panel-steps summary'));
+await page.evaluate(() => window.__app.openPanel('checks'));
+await page.waitForTimeout(300);
+log('checks heads', await sizes('.check-head'));
+log('checks toggles', await sizes('.panel-checks label.sw'));
+await page.evaluate(() => document.querySelector('.check-head').click());
+await page.waitForTimeout(300);
+log('check chips', await sizes('.panel-checks .linkchip'));
+log('note buttons', await sizes('.panel-checks .note button, .panel-checks .note summary'));
+// 3D labels as tap targets
+await page.evaluate(() => { window.__app.closePanel(); window.__app.setOverlay('dimensions', true); });
+await settle(page, 1500);
+log('3D labels', await page.evaluate(() => [...document.querySelectorAll('.scv-root [class*=scv-]')].filter((e) => e.children.length === 0 && e.textContent.trim() && e.getBoundingClientRect().width > 0).slice(0, 12).map((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return `${e.className} "${e.textContent.trim().slice(0, 22)}" ${cs.fontSize} ${Math.round(r.width)}x${Math.round(r.height)}`; })));
+await shot(page, 'G1-step-dims');
+// dialogs
+await page.evaluate(() => { window.__app.goStep(null); window.__app.openPanel('site'); });
+await settle(page, 1200);
+await page.evaluate(() => document.querySelector('.vrow[data-id="boxFall"] .vrow-value').click());
+await page.waitForTimeout(300);
+log('dialog buttons', await sizes('dialog[open] button'), await sizes('dialog[open] input'));
+await browser.close();

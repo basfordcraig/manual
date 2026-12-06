@@ -1,7 +1,7 @@
 // Layers: every part with its own switch and its colour-and-pattern chip, the
 // Peel and Pull apart sliders, see-through soil and the scale helpers.
 
-import { h, setKids, toggle } from '../dom.js';
+import { h, setKids, toggle, guardRange } from '../dom.js';
 
 export function createLayersPanel(app) {
   const spec = app.spec;
@@ -12,12 +12,14 @@ export function createLayersPanel(app) {
   // ------------------------------------------------------------- sliders
   const peelOut = h('output', { class: 'slider-out' });
   const peel = h('input', { type: 'range', class: 'range', min: 0, max: 8, step: 1, value: 0, 'aria-label': 'Peel layers' });
-  peel.addEventListener('input', () => app.setPeel(Number(peel.value)));
+  // a slider answers only to a sideways drag: a thumb scrolling this panel changes nothing
+  guardRange(peel, { onLive: (v) => app.setPeel(Math.round(v)), onCommit: (v, { cancelled }) => (cancelled ? sync() : app.setPeel(Math.round(v))) });
   const explodeOut = h('output', { class: 'slider-out' });
   const explode = h('input', { type: 'range', class: 'range', min: 0, max: 100, step: 1, value: 0, 'aria-label': 'Pull the layers apart' });
-  explode.addEventListener('input', () => app.setExplode(Number(explode.value) / 100));
+  guardRange(explode, { onLive: (v) => app.setExplode(v / 100), onCommit: (v, { cancelled }) => (cancelled ? sync() : app.setExplode(v / 100)) });
 
   const seeThrough = toggle({ label: 'See-through soil', sub: 'Buried parts show through', onchange: (on) => app.setSeeThrough(on) });
+  const nameTags = toggle({ label: 'Name tags on the cut faces', sub: 'The main parts, named where a section cuts them', onchange: (on) => app.setNameTags(on) });
   // The runoff lines as they would run with no ditch, to compare. Turning it on also turns Runoff on.
   const noDitch = toggle({
     label: 'Runoff with no ditch',
@@ -74,6 +76,7 @@ export function createLayersPanel(app) {
     h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Peel'), peelOut), peel, h('p', { class: 'fine' }, 'Removes layers one at a time, from the grass down to the tight layer.')),
     h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Pull apart'), explodeOut), explode),
     seeThrough,
+    nameTags,
     noDitch,
     h('h3', { class: 'group-head' }, 'Scale helpers'),
     h('div', { class: 'helper-row' }, helpers.person, helpers.shovel, helpers.grid),
@@ -96,6 +99,7 @@ export function createLayersPanel(app) {
     explode.value = String(Math.round((ui.explode || 0) * 100));
     explodeOut.textContent = ui.explode > 0.005 ? `${Math.round(ui.explode * 100)}%` : 'Together';
     seeThrough.input.checked = !!ui.seeThrough;
+    nameTags.input.checked = !!ui.nameTags;
     noDitch.input.checked = ui.runoffDitch === false && !!app.overlaysNow().runoff;
     for (const [k, t] of Object.entries(helpers)) t.input.checked = !!ui.helpers[k];
     for (const [id, t] of rows) t.input.checked = ui.visible[id] !== false;

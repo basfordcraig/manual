@@ -1,0 +1,142 @@
+[
+ {
+  "vp": {
+   "width": 412,
+   "height": 915
+  },
+  "n": 260,
+  "st": {
+   "same": true,
+   "bodies": 2,
+   "errors": [],
+   "step": "2-2",
+   "checksFail": [
+    9,
+    15
+   ],
+   "overflow": false,
+   "busy": false
+  },
+  "i0": {
+   "geometries": 68,
+   "textures": 19,
+   "programs": 8,
+   "calls": 69,
+   "tris": 108582,
+   "sceneObjects": 152,
+   "entries": 33,
+   "heap": 32,
+   "labels": 42,
+   "dom": 2292
+  },
+  "i1": {
+   "geometries": 10,
+   "textures": 31,
+   "programs": 13,
+   "calls": 14,
+   "tris": 170460,
+   "sceneObjects": 40,
+   "entries": 2,
+   "heap": 32,
+   "labels": 42,
+   "dom": 2339
+  },
+  "last": [
+   "wheel",
+   "click Reset the view",
+   "resize 733x629",
+   "click Stage 2Dig",
+   "key +",
+   "click Frost",
+   "key Home",
+   "click See-through",
+   "dblclick canvas",
+   "click Step list",
+   "click Steps",
+   "click Water",
+   "key End",
+   "click Top view",
+   "drag",
+   "click Back one step",
+   "click Sections",
+   "range null=3",
+   "range null=6.375",
+   "wheel",
+   "click Dimensions",
+   "click Stage 2Direction",
+   "key ArrowUp",
+   "click Front, looking uphill",
+   "drag"
+  ]
+ },
+ {
+  "vp": {
+   "width": 1280,
+   "height": 800
+  },
+  "n": 260,
+  "st": {
+   "same": true,
+   "bodies": 3,
+   "errors": [],
+   "step": "3-3",
+   "checksFail": [
+    9,
+    15
+   ],
+   "overflow": false,
+   "busy": false
+  },
+  "i0": {
+   "geometries": 68,
+   "textures": 19,
+   "programs": 8,
+   "calls": 69,
+   "tris": 108582,
+   "sceneObjects": 152,
+   "entries": 33,
+   "heap": 30,
+   "labels": 42,
+   "dom": 2292
+  },
+  "i1": {
+   "geometries": 13,
+   "textures": 22,
+   "programs": 8,
+   "calls": 10,
+   "tris": 69764,
+   "sceneObjects": 41,
+   "entries": 3,
+   "heap": 30,
+   "labels": 48,
+   "dom": 2361
+  },
+  "last": [
+   "tap canvas",
+   "click See-through",
+   "click My site",
+   "range cutLength=12",
+   "range moundSideSlope=2.5",
+   "range tightSlope=10",
+   "click Sections",
+   "click Front, looking uphill",
+   "click Checks, 2 failing",
+   "click Front, looking uphill",
+   "drag",
+   "key  ",
+   "click Layers",
+   "range null=4",
+   "click See-through",
+   "drag",
+   "range null=16",
+   "key ArrowDown",
+   "click Front, looking uphill",
+   "range null=6",
+   "wheel",
+   "key ArrowLeft",
+   "resize 848x1015",
+   "click Front, looking uphill",
+   "tap canvas"
+  ]
+ }
+]

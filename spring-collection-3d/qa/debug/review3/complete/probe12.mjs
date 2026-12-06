@@ -1,0 +1,15 @@
+import { open, settle, save, diffCount } from './lib.mjs';
+const { browser, page, errors } = await open();
+const shot = async () => { await settle(page, 900); return page.screenshot(); };
+await page.evaluate(() => window.__app.goStep('4-2')); await settle(page, 4000);
+await page.evaluate(() => { window.__app.setOverlay('water', false); window.__viewer.highlight(null); });
+await settle(page, 2500);
+const a = await shot();
+await page.evaluate(() => window.__app.setVisible('keyTrench', false)); const b = await shot();
+await page.evaluate(() => window.__app.setVisible('keyTrench', true)); const c = await shot();
+await page.evaluate(() => window.__app.setVisible('wall', false)); await shot();
+await page.evaluate(() => window.__app.setVisible('wall', true)); const d = await shot();
+console.log('a-b', diffCount(a, b), 'b-c', diffCount(b, c), 'a-c', diffCount(a, c), 'c-d (wall off/on round trip)', diffCount(c, d));
+save('sw3-a.png', a); save('sw3-b.png', b); save('sw3-c.png', c);
+console.log('ERRORS', errors);
+await browser.close();

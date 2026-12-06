@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#e8ebee"/>
+  <g>
+    <!-- soil cover, mounded -->
+    <path d="M40 300 C120 250 190 170 262 168 C330 166 380 250 472 300 L472 420 L40 420 Z" fill="#c8b594"/>
+    <!-- grass -->
+    <path d="M40 300 C120 250 190 170 262 168 C330 166 380 250 472 300" fill="none" stroke="#6f9f6c" stroke-width="22" stroke-linecap="round"/>
+    <!-- second membrane -->
+    <path d="M150 262 C200 226 300 226 372 262" fill="none" stroke="#e98a2e" stroke-width="9" stroke-linecap="round" stroke-dasharray="26 12"/>
+    <!-- gravel bed -->
+    <path d="M150 318 L318 318 L318 392 L122 392 Z" fill="#d3ccbe"/>
+    <g fill="none" stroke="#8d877d" stroke-width="5">
+      <circle cx="168" cy="344" r="11"/><circle cx="206" cy="368" r="11"/><circle cx="246" cy="342" r="11"/><circle cx="286" cy="370" r="11"/><circle cx="150" cy="374" r="9"/>
+    </g>
+    <!-- membrane over the gravel and the wall top -->
+    <path d="M132 316 L346 316" stroke="#e98a2e" stroke-width="12" stroke-linecap="round"/>
+    <!-- cutoff wall, keyed into the tight layer -->
+    <rect x="318" y="318" width="26" height="106" fill="#3d434a"/>
+    <!-- tight layer -->
+    <path d="M40 392 L472 404 L472 452 L40 452 Z" fill="#77726a"/>
+    <rect x="318" y="392" width="26" height="34" fill="#3d434a"/>
+    <!-- pipe through the wall, open, falling to the box -->
+    <path d="M168 372 L318 380 L436 398" fill="none" stroke="#2f7fbe" stroke-width="18" stroke-linecap="round"/>
+    <path d="M168 372 L318 380" fill="none" stroke="#e8f3fb" stroke-width="5" stroke-dasharray="6 14" stroke-linecap="round"/>
+    <!-- spring box with its lid above ground -->
+    <rect x="404" y="286" width="56" height="130" rx="6" fill="#d5d9dd" stroke="#56606b" stroke-width="7"/>
+    <rect x="394" y="270" width="76" height="20" rx="6" fill="#8e969e"/>
+    <rect x="411" y="362" width="42" height="47" fill="#3aa3ee"/>
+  </g>
+</svg>

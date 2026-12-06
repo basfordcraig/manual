@@ -4,13 +4,23 @@
 // sizes the manual gives no number for. A placeholder is never shown as a fact:
 // every value carries its status until the owner ticks it as measured.
 
-import { h, icon, ICONS, setKids, statusChip, toggle, debounce } from '../dom.js';
+import { h, icon, ICONS, setKids, statusChip, toggle, debounce, guardRange } from '../dom.js';
 import { fmtShort, fmtValue, fmtRange, sliderOf, snapToStep, nudge } from '../units.js';
 import { DEFAULTS_ID, designDefs, measuredCount, isChanged, exportSite, parseImport, fileNameFor, siteAsText } from '../sites.js';
 import { planAsLines, planFor } from '../derived.js';
-import { confirmDialog, promptDialog, pasteDialog, valueDialog, toast } from '../dialogs.js';
+import { confirmDialog, promptDialog, pasteDialog, valueDialog, infoDialog, toast } from '../dialogs.js';
 import { siteQuestionsHeading } from '../manual-extract.js';
 import { openComparePage, openSiteSheet } from '../pages.js';
+
+// The site values in the order they are measured on the ground, a handful at a time. The titles
+// are the app's own headings; a value the list does not name goes under "Other values".
+const SITE_GROUPS = [
+  { title: 'The cut and the wall', ids: ['cutWidthEye', 'cutWidthDownhill', 'cutLength', 'eyeToWall'] },
+  { title: 'The tight layer and the cover', ids: ['depthToTightAtEye', 'tightIsRock', 'tightSlope', 'coverDepth'] },
+  { title: 'The ground around it', ids: ['hillSlope', 'slopeBelowBench', 'benchLength', 'benchWidth', 'swaleDepth', 'swaleWidth'] },
+  { title: 'The spring box and frost', ids: ['boxDistance', 'boxFall', 'boxHeight', 'frostDepth'] },
+];
+const NOT_SAVING = 'This browser is not letting the app save on this device';
 
 export function createSitePanel(app) {
   const spec = app.spec;
@@ -78,6 +88,7 @@ export function createSitePanel(app) {
 
   // ----------------------------------------------------------- live feedback
   let base = null; // which checks failed when the owner started changing a value
+  let madeSite = null; // the site a change on the defaults has just made, for the message after it
   function beginEdit(id) {
     const now = Date.now();
     if (!base || base.control !== id || now - base.t > 8000) {
@@ -99,8 +110,8 @@ export function createSitePanel(app) {
     }
     const kids = [];
     const word = (n) => (n === 1 ? 'check' : 'checks');
-    if (newFail.length) kids.push(h('button', { class: 'flip-chip is-fail', type: 'button', onclick: () => app.openPanel('checks') }, icon(ICONS.fail, 16), `${newFail.length} ${word(newFail.length)} now ${newFail.length === 1 ? 'fails' : 'fail'}: ${newFail.join(', ')}`));
-    if (newPass.length) kids.push(h('button', { class: 'flip-chip is-pass', type: 'button', onclick: () => app.openPanel('checks') }, icon(ICONS.pass, 16), `${newPass.length} ${word(newPass.length)} now ${newPass.length === 1 ? 'passes' : 'pass'}: ${newPass.join(', ')}`));
+    if (newFail.length) kids.push(h('button', { class: 'flip-chip is-fail', type: 'button', onclick: () => app.openPanel('checks', { check: newFail[0] }) }, icon(ICONS.fail, 16), `${newFail.length} ${word(newFail.length)} now ${newFail.length === 1 ? 'fails' : 'fail'}: ${newFail.join(', ')}`));
+    if (newPass.length) kids.push(h('button', { class: 'flip-chip is-pass', type: 'button', onclick: () => app.openPanel('checks', { check: newPass[0] }) }, icon(ICONS.pass, 16), `${newPass.length} ${word(newPass.length)} now ${newPass.length === 1 ? 'passes' : 'pass'}: ${newPass.join(', ')}`));
     setKids(flip, kids);
     flip.hidden = false;
   }
@@ -131,9 +142,35 @@ export function createSitePanel(app) {
       control = t;
     } else {
       input = h('input', { type: 'range', class: 'range', min: s.min, max: s.max, step: 'any', 'aria-label': def.label });
-      input.addEventListener('pointerdown', () => beginEdit(def.id));
-      input.addEventListener('input', () => set(snapToStep(Number(input.value), s), true));
-      input.addEventListener('change', () => set(snapToStep(Number(input.value), s), false));
+      // A thumb scrolling the list must not move a value: see guardRange.
+      guardRange(input, {
+        onStart: () => {
+          beginEdit(def.id);
+          madeSite = null;
+        },
+        onLive: (raw) => set(snapToStep(raw, s), true),
+        onCommit: (raw, { from, cancelled, via }) => {
+          const v = snapToStep(raw, s);
+          set(v, false);
+          app.settleSite(); // the plan and the model, now that it rests
+          sync();
+          const was = snapToStep(from, s);
+          const made = madeSite;
+          madeSite = null;
+          if (cancelled || via === 'key' || Math.abs(v - was) < 1e-9) return;
+          // said back, with a way out: a slider is easy to move further than meant
+          const lead = made ? (app.storageOk ? `Saved on this device as "${made.name}". ` : `"${made.name}" is not saved on this device. `) : '';
+          toast(`${lead}${def.shortLabel || def.label} changed from ${fmtShort(def, was)} to ${fmtShort(def, v)}.`, {
+            ms: 7000,
+            action: 'Undo',
+            onAction: () => {
+              beginEdit(def.id);
+              sites.setValue(def, was, {});
+            },
+          });
+        },
+        onTap: () => toast('Drag the slider sideways to change it, or use the minus and plus buttons.', { ms: 3500 }),
+      });
       minus = h('button', { class: 'btn btn-icon nudge', type: 'button', 'aria-label': `${def.shortLabel || def.label}: one step less`, onclick: () => set(nudge(app.valueOf(def), s, -1), false) }, icon(ICONS.minus, 18));
       plus = h('button', { class: 'btn btn-icon nudge', type: 'button', 'aria-label': `${def.shortLabel || def.label}: one step more`, onclick: () => set(nudge(app.valueOf(def), s, 1), false) }, icon(ICONS.plus, 18));
       valueBtn = h(
@@ -213,16 +250,27 @@ export function createSitePanel(app) {
       hint.textContent = hintText;
       hint.hidden = !hintText;
     };
-    rows.push({ def, sync });
+    rows.push({ def, sync, el });
     return el;
   }
 
-  const siteRows = h('div', { class: 'vrows' }, siteDefs.map(valueRow));
+  // The site values, a handful to a group. Every group starts closed, so the whole panel is
+  // about one screen long; its heading says how many of its values are measured.
+  const byId = new Map(siteDefs.map((d) => [d.id, d]));
+  const grouped = new Set();
+  const groups = SITE_GROUPS.map((g) => ({ title: g.title, defs: g.ids.map((id) => byId.get(id)).filter(Boolean) })).filter((g) => g.defs.length);
+  for (const g of groups) for (const d of g.defs) grouped.add(d.id);
+  const leftover = siteDefs.filter((d) => !grouped.has(d.id));
+  if (leftover.length) groups.push({ title: 'Other values', defs: leftover });
+  for (const g of groups) {
+    g.count = h('span', { class: 'fine' });
+    g.el = h('details', { class: 'group vgroup' }, h('summary', null, h('span', { class: 'group-title' }, g.title), g.count), h('div', { class: 'vrows' }, g.defs.map(valueRow)));
+  }
   const designRows = h('div', { class: 'vrows' }, design.map(valueRow));
   const resetBtn = h(
     'button',
     {
-      class: 'btn',
+      class: 'btn btn-small',
       type: 'button',
       onclick: async () => {
         const rec = sites.active;
@@ -240,7 +288,7 @@ export function createSitePanel(app) {
         toast('Back to the placeholder defaults.');
       },
     },
-    'Reset to defaults',
+    'Reset',
   );
 
   // ---------------------------------------------------------- site questions
@@ -301,8 +349,17 @@ export function createSitePanel(app) {
       return;
     }
     base = null;
-    const extra = out.notes.length ? ` ${out.notes.length} ${out.notes.length === 1 ? 'value was' : 'values were'} outside the range this model draws and ${out.notes.length === 1 ? 'was' : 'were'} moved to the nearest end.` : '';
-    toast(`Loaded as "${out.site.name}".${extra}`, { ms: out.notes.length ? 9000 : 4500 });
+    const n = out.notes.length;
+    if (!n) {
+      toast(`Loaded as "${out.site.name}".`, { ms: 4500 });
+      return;
+    }
+    // Which values were moved is said by name, and stays on screen until it is read.
+    infoDialog({
+      title: `Loaded as "${out.site.name}"`,
+      text: `${n === 1 ? 'One value was' : `${n} values were`} outside the range this model draws. ${n === 1 ? 'It was' : 'Each was'} moved to the nearest end of its range, and ${n === 1 ? 'is' : 'none is'} marked as measured${n === 1 ? ' no longer' : ''}: check ${n === 1 ? 'it' : 'them'} against your notes.`,
+      lines: out.notes,
+    });
   }
   function siteText() {
     const rec = sites.active;
@@ -337,7 +394,7 @@ export function createSitePanel(app) {
         ok = false;
       }
     }
-    toast(ok ? 'Site copied as text.' : 'Copying is blocked here. Use "Save site file" instead.');
+    toast(ok ? 'Site copied as text.' : 'Copying is blocked here. Use "Save file" instead.');
   }
   function saveFile() {
     try {
@@ -353,40 +410,47 @@ export function createSitePanel(app) {
       }, 1500);
       toast(`Saved as ${fileNameFor(rec)}.`);
     } catch (e) {
-      toast('The file could not be saved here. Use "Copy site as text" instead.');
+      toast('The file could not be saved here. Use "Copy as text" instead.');
     }
   }
 
+  app.on('saveFileRequest', () => saveFile());
+  async function pasteSite() {
+    const text = await pasteDialog({ title: 'Paste a site', text: 'Paste text made with "Copy as text", or the contents of a site file. It is added as a new site; nothing is replaced.' });
+    if (text) loadText(text);
+  }
+  const small = (label, onclick, aria) => h('button', { class: 'btn btn-small', type: 'button', onclick, 'aria-label': aria || null }, label);
+
   const designSummary = h('span', { class: 'fine' });
+  const storedNote = h('p', { class: 'fine' });
+  const designGroup = h('details', { class: 'group' }, h('summary', null, h('span', { class: 'group-title' }, 'Sizes the manual gives no number for'), designSummary), h('p', { class: 'fine' }, 'The model needs a size to draw these parts. Where the manual gives a rule but no number, the size here is the model’s default, not a build size. Where the manual does give a range, it is shown.'), designRows);
   const el = h(
     'div',
     { class: 'panel panel-site' },
-    h('div', { class: 'site-top' }, h('div', { class: 'site-pick' }, picker, btnNew), h('div', { class: 'btn-row site-tools' }, btnRename, btnDup, btnDelete, btnCompare, btnSheet), h('div', { class: 'progress' }, progressText, progressBar), defaultsNote),
+    h(
+      'div',
+      { class: 'site-top' },
+      h('div', { class: 'site-pick' }, picker, btnNew),
+      // everything that acts on the whole site, in reach without scrolling
+      h('div', { class: 'btn-row site-tools', role: 'group', 'aria-label': 'This site' }, btnRename, btnDup, btnDelete, resetBtn),
+      h('div', { class: 'btn-row site-tools', role: 'group', 'aria-label': 'Share and back up' }, small('Copy as text', copyText, 'Copy site as text'), small('Save file', saveFile, 'Save site file'), small('Load file', () => fileInput.click(), 'Load site file'), btnSheet, btnCompare),
+      h('div', { class: 'progress' }, progressText, progressBar),
+      defaultsNote,
+    ),
     h('h3', { class: 'group-head' }, 'Site values'),
-    siteRows,
-    h('div', { class: 'btn-row' }, resetBtn),
+    groups.map((g) => g.el),
     h('h3', { class: 'group-head' }, 'Note for this site'),
     note,
-    h('details', { class: 'group' }, h('summary', null, h('span', { class: 'group-title' }, 'Sizes the manual gives no number for'), designSummary), h('p', { class: 'fine' }, 'The model needs a size to draw these parts. Where the manual gives a rule but no number, the size here is the model’s default, not a build size. Where the manual does give a range, it is shown.'), designRows),
+    designGroup,
     questions.length ? h('details', { class: 'group' }, h('summary', null, h('span', { class: 'group-title' }, siteQuestionsHeading || 'Site questions that would change the plan'), qSummary), h('p', { class: 'fine' }, 'From the manual. Tick each one when you have the answer for this site.'), qRows.map((q) => q.el)) : null,
     h(
       'details',
       { class: 'group' },
-      h('summary', null, h('span', { class: 'group-title' }, 'Share and back up'), h('span', { class: 'fine' }, 'No server: phone to laptop by file or text')),
-      h('div', { class: 'btn-grid' }, h('button', { class: 'btn', type: 'button', onclick: copyText }, 'Copy site as text'), h('button', { class: 'btn', type: 'button', onclick: saveFile }, 'Save site file'), h('button', { class: 'btn', type: 'button', onclick: () => fileInput.click() }, 'Load site file'), h(
-        'button',
-        {
-          class: 'btn',
-          type: 'button',
-          onclick: async () => {
-            const text = await pasteDialog({ title: 'Paste a site', text: 'Paste text made with "Copy site as text", or the contents of a site file. It is added as a new site; nothing is replaced.' });
-            if (text) loadText(text);
-          },
-        },
-        'Paste a site',
-      )),
+      h('summary', null, h('span', { class: 'group-title' }, 'More on sharing and backing up'), h('span', { class: 'fine' }, 'No server: phone to laptop by file or text')),
+      storedNote,
+      h('p', { class: 'fine' }, '"Save file" puts this site in a small file. "Load file" on another device, or here later, adds it as a new site; nothing is replaced. "Copy as text" does the same through a message or a note. Values outside the range this model draws are moved to the nearest end, and you are told which.'),
+      h('div', { class: 'btn-row' }, h('button', { class: 'btn', type: 'button', onclick: pasteSite }, 'Paste a site')),
       fileInput,
-      h('p', { class: 'fine' }, 'Sites are stored only on this device. A loaded site is added as a new site. Values outside the range this model draws are moved to the nearest end, and you are told.'),
     ),
   );
 
@@ -394,10 +458,8 @@ export function createSitePanel(app) {
   function syncPicker() {
     setKids(
       picker,
-      sites.list.map((s) => {
-        const m = s.builtIn ? null : measuredCount(spec, s);
-        return h('option', { value: s.id }, s.builtIn ? s.name : `${s.name} (${m.done} of ${m.total} measured)`);
-      }),
+      // the name only: the measured count is on the progress line just below
+      sites.list.map((s) => h('option', { value: s.id }, s.name)),
     );
     picker.value = sites.active.id;
   }
@@ -410,24 +472,44 @@ export function createSitePanel(app) {
     btnRename.disabled = builtIn;
     btnDelete.disabled = builtIn;
     resetBtn.disabled = builtIn || (!isChanged(spec, rec) && !m.done);
-    defaultsNote.textContent = builtIn ? 'Placeholder defaults, not measurements. Change a value and it is saved as a new site; the defaults stay as they are.' : 'Saved on this device as you go.';
+    // never "saved" unless the last write to this device worked
+    const ok = app.storageOk;
+    defaultsNote.textContent = builtIn
+      ? ok
+        ? 'Placeholder defaults, not measurements. Change a value and it is saved as a new site; the defaults stay as they are.'
+        : `Placeholder defaults, not measurements. ${NOT_SAVING}: a value you change is kept only until the app is closed. Use Save file to keep it.`
+      : ok
+        ? 'Saved on this device as you go.'
+        : `Not saved: ${NOT_SAVING.charAt(0).toLowerCase()}${NOT_SAVING.slice(1)}. This site is kept only until the app is closed. Use Save file to keep it.`;
+    defaultsNote.classList.toggle('caution', !ok);
+    storedNote.textContent = ok ? 'Sites are stored only on this device.' : `${NOT_SAVING}, so sites are kept only until the app is closed.`;
+    for (const g of groups) {
+      const can = g.defs.filter((d) => sites.measurable.includes(d.id));
+      const done = can.filter((d) => rec.measured && rec.measured[d.id]).length;
+      g.count.textContent = can.length ? `${done} of ${can.length} measured` : `${g.defs.length} ${g.defs.length === 1 ? 'value' : 'values'}`;
+    }
     if (document.activeElement !== note) note.value = rec.note || '';
     const changed = design.filter((d) => Math.abs(app.valueOf(d) - d.value) > 1e-9).length;
     designSummary.textContent = changed ? `${changed} changed` : `${design.length} sizes, all at the default`;
     const answered = questions.filter((q) => rec.questions && rec.questions[q] && (rec.questions[q].done || rec.questions[q].answer)).length;
     qSummary.textContent = `${answered} of ${questions.length} answered`;
-    const opt = picker.querySelector(`option[value="${rec.id}"]`);
-    if (opt && !rec.builtIn) opt.textContent = `${rec.name} (${m.done} of ${m.total} measured)`;
   }
   function syncAll() {
     for (const r of rows) r.sync();
     for (const q of qRows) q.sync();
     syncTop();
   }
-  app.on('sites', () => {
+  app.on('sites', (e) => {
+    if (e && e.created) madeSite = e.created;
+    else {
+      // another site, or this one reset: the "checks now fail" line belonged to the old values
+      base = null;
+      flip.hidden = true;
+    }
     syncPicker();
     syncAll();
   });
+  app.on('storage', () => syncTop());
   app.on('site', (e) => {
     if (e && e.live && e.valueId) {
       const r = rows.find((x) => x.def.id === e.valueId);
@@ -452,10 +534,26 @@ export function createSitePanel(app) {
       syncAll();
       renderFlip();
     },
-    onHide: () => {
-      commitNote();
-      base = null;
-      flip.hidden = true;
+    /**
+     * opts.values: ids of site values (or of sizes the model draws) to bring into view, from
+     * "Change these in My site" on a part's card. Their groups are opened and the rows marked.
+     */
+    afterShow: (opts) => {
+      const ids = opts && Array.isArray(opts.values) ? opts.values : [];
+      const hit = rows.filter((r) => ids.includes(r.def.id));
+      if (!hit.length) return;
+      for (const r of hit) {
+        const box = r.el.closest('details');
+        if (box) box.open = true;
+        r.el.classList.add('is-marked');
+        setTimeout(() => r.el.classList.remove('is-marked'), 6000);
+      }
+      const sc = el.parentElement;
+      const first = hit[0].el;
+      if (sc) sc.scrollTop += first.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
     },
+    // The "checks now fail" line is kept while the owner goes to Checks and back (it goes when
+    // another value is touched, or the site changes).
+    onHide: () => commitNote(),
   };
 }

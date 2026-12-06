@@ -4,8 +4,9 @@
 // from spec/model-spec.json.
 
 import { resolveSite, buildModel, FINAL_STATE } from '../model/index.js';
-import { h, throttle, debounce } from './dom.js';
+import { h, debounce, trailing } from './dom.js';
 import { loadState, saveState } from './store.js';
+import { startBackHandling } from './back.js';
 import { DEFAULTS_ID, DEFAULTS_NAME, defaultsSite, sanitizeSite, overridesOf, statusOfValue, copySite, nextSiteName, uniqueName, valueOf, measurableIds, MEASURED_LABEL } from './sites.js';
 import { planFor } from './derived.js';
 import { todayIso } from './units.js';
@@ -22,6 +23,12 @@ import { createInfoPanel } from './panels/info.js';
 
 const OVERLAY_KEYS = ['dimensions', 'water', 'runoff', 'frost'];
 const MODEL_CACHE_MAX = 6;
+// The first look (and "Reset"): the viewer's own framing of the bed, then this much closer, so
+// the layers of the collection works fill a phone screen. A choice of picture, not a size.
+const HOME_CLOSER = 0.5;
+// How a second tap is told from a first, as in the viewer (src/viewer/rig.js).
+const DOUBLE_TAP_MS = 330;
+const DOUBLE_TAP_PX = 34;
 
 /** The spec the viewer labels with: the data file plus the two statuses the app adds to a moved or measured value. */
 function viewerSpec(spec) {
@@ -38,6 +45,7 @@ function viewerSpec(spec) {
 export function startApp({ spec, createViewer, root, noWebGL, version }) {
   const loaded = loadState();
   const st = loaded.state;
+  const firstVisit = !loaded.stored; // nothing saved from an earlier visit
   const listeners = new Map();
   const app = {
     spec,
@@ -68,14 +76,26 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
   };
 
   // ------------------------------------------------------------- persistence
-  const persist = debounce(() => {
+  // Saving can fail at any time (storage blocked, private mode, a full phone). The app never
+  // says "saved" unless the last write worked: app.storageOk is what every message reads.
+  const NOT_SAVING = 'This browser is not letting the app save on this device.';
+  function storageWarning() {
+    const named = st.activeSite !== DEFAULTS_ID;
+    if (named) toast(`Not saved: ${NOT_SAVING.toLowerCase().replace(/\.$/, '')}. Use Save file to keep this site.`, { ms: 10000, action: 'Save file', onAction: () => app.emit('saveFileRequest') });
+    else toast(`${NOT_SAVING} It still works; settings are kept until you close it.`, { ms: 8000 });
+  }
+  function saveNow() {
     const ok = saveState(st);
-    if (!ok && app.storageOk) {
-      app.storageOk = false;
-      app.emit('storage');
+    if (ok !== app.storageOk) {
+      app.storageOk = ok;
+      app.emit('storage', { ok });
+      if (!ok) storageWarning(); // the first time a save fails
     }
-  }, 400);
+    return ok;
+  }
+  const persist = debounce(saveNow, 400);
   app.save = persist;
+  app.saveNow = saveNow;
   window.addEventListener('pagehide', () => persist.flush());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') persist.flush();
@@ -125,8 +145,10 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
       const rec = copySite(defaults, nextSiteName(st.sites));
       st.sites.push(rec);
       st.activeSite = rec.id;
+      const saved = saveNow(); // at once, so the message below is true
       app.emit('sites', { created: rec });
-      toast(`Saved on this device as "${rec.name}". The defaults stay as they are.`, { action: 'Rename', onAction: () => app.emit('renameRequest', rec.id) });
+      if (saved) toast(`Saved on this device as "${rec.name}". The defaults stay as they are.`, { action: 'Rename', onAction: () => app.emit('renameRequest', rec.id) });
+      else toast(`"${rec.name}" is not saved: ${NOT_SAVING.toLowerCase().replace(/\.$/, '')}. Use Save file to keep it.`, { ms: 10000, action: 'Save file', onAction: () => app.emit('saveFileRequest') });
       return rec;
     },
     touch(rec) {
@@ -246,7 +268,85 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     while (cache.size > MODEL_CACHE_MAX) cache.delete(cache.keys().next().value);
     return m;
   }
-  /** Dimension lines of a moved or measured site value carry that status, as the cards do. */
+  /**
+   * Name tags for the main parts of the collection works, on the faces of a cut.
+   *
+   * The viewer shows a marker only where its point can be seen, so each tag sits a hair inside
+   * a cut face, at the middle of its own layer there. The heights come from the kernel's own
+   * layer stack (layout.stackAt). The viewer's lengthwise cut is the centre line and its
+   * crosswise cut is at crossZ; the corner cutaway shows both faces (contract, section 8).
+   */
+  function nameTagMarkers(model) {
+    const L = model && model.layout;
+    if (!ui.nameTags || !L || typeof L.stackAt !== 'function' || app.stepId || app.demo !== 'none') return [];
+    const mode = app.sectionNow().mode;
+    if (mode !== 'corner' && mode !== 'length' && mode !== 'cross') return [];
+    const anchors = model.anchors || {};
+    const bedZ = anchors.gravelBed && anchors.gravelBed.point ? anchors.gravelBed.point[2] : (L.zCap + L.zW) / 2;
+    const zc = mode === 'length' ? bedZ : typeof ui.section.crossZ === 'number' ? ui.section.crossZ : bedZ;
+    const IN = 0.03; // just inside the face
+    const reach = Math.max(0.5, L.zW - zc); // from the corner down to the wall
+    const pipeD = ((spec.dims || []).find((d) => d.id === 'pipeDiameter') || { value: 4 }).value / 12;
+    const st = {};
+    const mid = (a, b) => (a + b) / 2;
+    const out = [];
+    const tag = (partId, point) => {
+      const part = app.partById.get(partId);
+      if (part && point.every(Number.isFinite)) out.push({ id: `tag:${partId}`, partId, kind: 'name', point, text: part.name });
+    };
+    // on the lengthwise face, f of the way from the corner to the wall
+    const onLength = (f) => {
+      const z = zc + reach * f;
+      L.stackAt(IN, z, st);
+      return z;
+    };
+    // on the crosswise face, x feet to the side that is still there
+    const onCross = (x) => {
+      L.stackAt(-x, zc - IN, st);
+      return -x;
+    };
+    const layers = {
+      soilCover: () => (st.ftHi - st.flLo > 0.1 ? mid(st.flLo, st.flHi > st.flLo ? st.flHi : st.ftHi) : null),
+      clayCap: () => (st.cHi - st.cLo > 0.05 ? mid(st.cLo, st.cHi) : null),
+      membrane: () => (st.m1Hi - st.m1Lo > 0 ? st.m1Hi : null),
+      gravelBed: () => (st.gHi - st.gLo > 0.1 ? mid(st.gLo, st.gHi) : null),
+      tightLayer: () => st.tTop - 0.4,
+    };
+    const put = (partId, where, at) => {
+      if (where === 'length') {
+        const z = onLength(at);
+        const y = layers[partId]();
+        if (y !== null) tag(partId, [IN, y, z]);
+      } else {
+        const x = onCross(at);
+        const y = layers[partId]();
+        if (y !== null) tag(partId, [x, y, zc - IN]);
+      }
+    };
+    // spread over the faces so the tags do not sit on each other
+    const plan =
+      mode === 'corner'
+        ? { soilCover: ['length', 0.45], clayCap: ['cross', 0.8], membrane: ['length', 0.75], gravelBed: ['cross', 1.25], tightLayer: ['cross', 1.7] }
+        : mode === 'length'
+          ? { soilCover: ['length', 0.45], clayCap: ['length', 0.15], membrane: ['length', 0.75], gravelBed: ['length', 0.6], tightLayer: ['length', 0.3] }
+          : { soilCover: ['cross', 0.3], clayCap: ['cross', 0.8], membrane: ['cross', 0.1], gravelBed: ['cross', 1.25], tightLayer: ['cross', 1.7] };
+    for (const [partId, [where, at]] of Object.entries(plan)) put(partId, where, at);
+    if (mode !== 'cross') {
+      if (L.state.collector && L.collector && typeof L.collector.invertAt === 'function') {
+        const z = zc + reach * 0.2;
+        if (z > L.zCap && z < L.zW) tag('collectorPipe', [IN, L.collector.invertAt(z) + pipeD / 2, z]);
+      }
+      if (L.state.wall && L.wall && L.zW > zc) {
+        const zMid = mid(L.zW, typeof L.zWd === 'number' ? L.zWd : L.zW);
+        tag('cutoffWall', [IN, mid(L.ground.Tplane(L.zW), L.gT), zMid]);
+      }
+    } else if (L.state.collector && L.collector && zc > L.zCap && zc < L.zW) tag('collectorPipe', [-IN, L.collector.invertAt(zc) + pipeD / 2, zc - IN]);
+    return out;
+  }
+  /**
+   * What the app adds to the kernel's model before the viewer draws it: the status of a moved or
+   * measured site value on its dimension line (as the cards have it), and the name tags.
+   */
   function decorate(model) {
     if (!model || !model.dims) return model;
     const defs = new Map((spec.site || []).map((d) => [d.id, d]));
@@ -260,10 +360,19 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
       changed = true;
       return { ...d, status: s.key };
     });
-    return changed ? { ...model, dims } : model;
+    let tags = [];
+    try {
+      tags = nameTagMarkers(model);
+    } catch (e) {
+      console.error(e); // the tags are a help, never a reason not to draw
+    }
+    if (!changed && !tags.length) return model;
+    return { ...model, dims: changed ? dims : model.dims, markers: tags.length ? [...(model.markers || []), ...tags] : model.markers };
   }
   let buildTimer = 0;
   let buildSeq = 0;
+  let buildMs = 150; // how long the last model took on this device (kernel and viewer)
+  let planMs = 30; // and the last plan (layout, the 15 checks, the notes)
   function showModel({ keepCamera = true, after } = {}) {
     const seq = ++buildSeq;
     clearTimeout(buildTimer);
@@ -281,6 +390,7 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
         console.error(e);
       }
       const t2 = performance.now();
+      buildMs = t2 - t0;
       root.classList.remove('is-building');
       app.emit('model', { model });
       if (after) after();
@@ -292,6 +402,11 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
   const relabel = debounce(() => {
     if (app.model && app.viewer) app.viewer.setModel(decorate(app.model), { keepCamera: true });
   }, 250);
+  /** Now, not in a quarter of a second (and not at all before there is a model). */
+  relabel.flush2 = () => {
+    relabel.cancel();
+    if (app.model && app.viewer && app.ready) app.viewer.setModel(decorate(app.model), { keepCamera: true });
+  };
   let idleHandle = 0;
   function prebuildNext() {
     // the next build step, built while the phone is idle, so "Next" is quick
@@ -309,11 +424,20 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
   }
 
   const computePlan = () => {
+    const t0 = performance.now();
     app.plan = planFor(spec, sites.active, app.demo);
     app.emit('plan', { plan: app.plan });
+    planMs = performance.now() - t0;
   };
-  const planThrottled = throttle(computePlan, 90);
-  const modelDebounced = debounce(() => showModel({ keepCamera: true }), 170);
+  // While a slider is being dragged only its own read-out is updated at once. The plan (about as
+  // much work as one frame can hold, more on a slow phone) follows at a pace this device can keep:
+  // never on the first touch, and leaving at least two thirds of the time for the finger. The
+  // model is rebuilt when the slider rests. Letting go runs both at once.
+  const planLive = trailing(computePlan, () => Math.min(700, Math.max(120, planMs * 3)));
+  const modelDebounced = debounce(
+    () => showModel({ keepCamera: true }),
+    () => Math.min(700, Math.max(170, buildMs * 0.6)),
+  );
 
   function siteChanged({ live = false, list = false, valueId = null } = {}) {
     resolved = resolveSite(spec, overridesOf(sites.active));
@@ -324,15 +448,21 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     if (list) app.emit('sites', {});
     app.emit('site', { live, valueId });
     if (live) {
-      planThrottled();
+      planLive();
       modelDebounced();
     } else {
-      planThrottled.cancel();
+      planLive.cancel();
       computePlan();
       modelDebounced();
       modelDebounced.flush();
     }
   }
+
+  /** A slider was let go: whatever a live change left waiting is done now. */
+  app.settleSite = () => {
+    planLive.flush();
+    modelDebounced.flush();
+  };
 
   // ---------------------------------------------------------------- switches
   const ui = st.ui;
@@ -392,12 +522,69 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
       if (vs && vs.userMoved === false && vs.preset !== want) app.viewer.frame(want, { animate: true });
     }
     app.viewer.setSection(sec);
+    // the name tags sit on the cut faces: they follow the cut
+    if (ui.nameTags && ((sec.mode && sec.mode !== before) || typeof sec.crossZ === 'number')) relabel();
     persist();
     app.emit('ui', { section: true });
   };
+  app.setNameTags = (on) => {
+    ui.nameTags = !!on;
+    relabel.flush2();
+    persist();
+    app.emit('ui', { nameTags: true });
+  };
+  app.dismissHint = () => {
+    if (!ui.hint) return;
+    ui.hint = false;
+    persist();
+    app.emit('ui', { hint: true });
+  };
+  app.setTextSize = (size) => {
+    ui.textSize = ['large', 'larger'].includes(size) ? size : 'normal';
+    document.documentElement.dataset.text = ui.textSize;
+    persist();
+    app.emit('ui', { textSize: true });
+    window.dispatchEvent(new Event('resize')); // the bars changed size: the sheet and the picture follow
+  };
+  /**
+   * The first look, and what "Reset" goes back to: the collection works, cut open at the corner,
+   * close on the bed, with the main parts named. (Layers that were switched off stay off.)
+   */
+  app.homeView = ({ animate = true } = {}) => {
+    const v = app.viewer;
+    const stale = !ui.nameTags || ui.section.mode !== 'corner' || typeof ui.section.crossZ === 'number'; // are the tags on screen the right ones?
+    ui.zoom = 'works';
+    ui.section.mode = 'corner';
+    ui.section.crossZ = null;
+    ui.nameTags = true;
+    const before = v.getCamera();
+    const midZ = v.sectionRanges && v.sectionRanges.crossZ ? v.sectionRanges.crossZ[2] : undefined;
+    v.setZoomLevel('works', { animate: false });
+    v.setSection({ mode: 'corner', crossZ: midZ, animate: false });
+    v.frame('bed', { animate: false });
+    v.setView('3d', { animate: false });
+    const far = v.getCamera();
+    if (far && Array.isArray(far.target) && Number.isFinite(far.distance)) {
+      const home = { ...far, distance: far.distance * HOME_CLOSER, zoomLevel: 'works', preset: 'bed', dir: '3d', moved: false };
+      // start the move from where the picture was, not from the far framing just worked out
+      if (animate && before && Array.isArray(before.target)) v.setCamera({ ...before, zoomLevel: 'works', preset: 'bed', dir: '3d' }, { animate: false });
+      v.setCamera(home, { animate });
+      ui.camera = home;
+    }
+    if (stale) relabel.flush2();
+    persist();
+    app.emit('ui', { zoom: true, section: true, nameTags: true });
+  };
   app.setView = (dir) => {
-    app.viewer.setView(dir, { animate: true });
-    if (dir === 'reset') app.emit('ui', { zoom: true });
+    if (dir !== 'reset') {
+      app.viewer.setView(dir, { animate: true });
+      return;
+    }
+    const step = app.step();
+    if (app.demo !== 'none') app.viewer.setView('reset', { animate: true });
+    else if (step) applyStepView(step, true); // a build step goes back to its own view
+    else app.homeView();
+    app.emit('ui', { zoom: true });
   };
   app.setZoom = (level) => {
     ui.zoom = level === 'site' ? 'site' : 'works';
@@ -467,6 +654,20 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     if (v.dir) app.viewer.setView(v.dir, { animate });
     app.viewer.highlight(step.focus && step.focus.length ? step.focus : null);
   }
+  /** The highlight that belongs to what is on screen when no part card is open. */
+  app.restoreHighlight = () => {
+    const step = app.step();
+    let ids = null;
+    if (app.demo === 'ditchWrong') ids = ['diversionDitch'];
+    else if (app.demo === 'pipeBlocked') ids = ['solidPipe', 'cutoffWall'];
+    else if (step && step.focus && step.focus.length) ids = step.focus;
+    if (app.viewer) app.viewer.highlight(ids);
+  };
+  /** Leave the build steps, or a mistake shown on purpose: the finished system again. */
+  app.showFinished = () => {
+    if (app.demo !== 'none') app.setDemo('none');
+    else if (app.stepId) app.goStep(null);
+  };
   /** id of a step, or null for the finished system. */
   app.goStep = (id, { view = true, animate = true } = {}) => {
     const step = id ? stepById.get(id) : null;
@@ -498,7 +699,7 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
             app.viewer.highlight(step.focus && step.focus.length ? step.focus : null);
           }
         } else {
-          app.viewer.highlight(null);
+          app.restoreHighlight();
           app.viewer.setSection({ mode: ui.section.mode });
           if (view) {
             app.viewer.setZoomLevel(ui.zoom, { animate });
@@ -607,7 +808,7 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     info: createInfoPanel(app),
   };
   shell.setPanels(panels);
-  app.openPanel = (name) => shell.open(name);
+  app.openPanel = (name, opts) => shell.open(name, opts);
   app.closePanel = () => shell.close();
   app.showInfo = (partId) => {
     if (!partId || !app.partById.has(partId)) return;
@@ -618,9 +819,16 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
 
   // ------------------------------------------------------------- the viewer
   applyTheme();
+  document.documentElement.dataset.text = ui.textSize || 'normal';
   resolved = resolveSite(spec, overridesOf(sites.active));
   app.site = resolved;
   const vSpec = viewerSpec(spec);
+  // Where and when the last finger went down and came up, noted before anything else hears of it
+  // (see "Double tap to centre" below).
+  let lastDown = null;
+  let lastUp = null;
+  window.addEventListener('pointerdown', (e) => (lastDown = e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, target: e.target } : null), true);
+  window.addEventListener('pointerup', (e) => (lastUp = { x: e.clientX, y: e.clientY, t: e.timeStamp }), true);
   let viewer = null;
   let viewerNote = '';
   try {
@@ -634,15 +842,47 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
   app.viewer = viewer;
   if (viewerNote) toast(viewerNote, { ms: 9000 });
 
+  let lastPick = null; // the tap that opened a card: { hit, x, y, t }
   viewer.on('pick', (hit) => {
     const id = hit && hit.partId;
-    if (id) app.showInfo(id);
-    else if (shell.current === 'info') {
-      shell.close();
-      const step = app.step();
-      viewer.highlight(step && step.focus && step.focus.length ? step.focus : null);
+    // Bare ground is everywhere, and a thumb lands on it by accident: a tap on it, like a tap on
+    // the sky, opens nothing and closes a card that is open. (Its card is in Layers, and a tap on
+    // its cut face still opens it.)
+    const bareGround = id === 'nativeSoil' && !hit.cut && !hit.label;
+    if (id && !bareGround) {
+      lastPick = lastUp ? { hit, x: lastUp.x, y: lastUp.y, t: lastUp.t } : null;
+      app.showInfo(id);
+    } else {
+      lastPick = null;
+      if (shell.current === 'info') shell.close();
     }
   });
+  // Double tap to centre, where the card gets in the way. The first tap opens the part's card,
+  // and on a phone the card covers the lower part of the screen: there the second tap lands on
+  // the card, not on the model, and the viewer never hears of it. So a second tap on the sheet,
+  // at the same spot and in time, is taken for what it is.
+  window.addEventListener(
+    'pointerup',
+    (e) => {
+      const down = lastDown;
+      lastDown = null;
+      if (!lastPick || !down || down.id !== e.pointerId || !e.isPrimary) return;
+      const p = lastPick;
+      if (e.timeStamp - p.t >= DOUBLE_TAP_MS) return;
+      if (!shell.sheet.contains(down.target)) return; // on the model: the viewer sees it itself
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_TAP_PX || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 9) return;
+      lastPick = null;
+      // the tap was for the model: whatever in the card lies under it is not pressed
+      const swallow = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      window.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', swallow, true), 350);
+      viewer.focusPart(p.hit.partId, { point: p.hit.point });
+    },
+    true,
+  );
   const saveCamera = debounce(() => {
     try {
       ui.camera = viewer.getCamera();
@@ -689,7 +929,9 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     if (typeof ui.section.levelY === 'number') sec.levelY = ui.section.levelY;
     viewer.setSection(sec);
     const step = app.step();
-    if (ui.camera && Array.isArray(ui.camera.target)) {
+    app.ready = true;
+    if (firstVisit && !step) app.homeView({ animate: false });
+    else if (ui.camera && Array.isArray(ui.camera.target)) {
       viewer.setZoomLevel(ui.zoom, { animate: false });
       viewer.setCamera(ui.camera, { animate: false });
       if (step) viewer.highlight(step.focus && step.focus.length ? step.focus : null);
@@ -702,14 +944,14 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     if (boot) boot.remove();
     app.emit('model', { model });
     app.emit('ui', { all: true });
-    app.ready = true;
     app.firstModelMs = Math.round(performance.now() - t0);
     window.dispatchEvent(new CustomEvent('spring-app-ready'));
     prebuildNext();
   };
   requestAnimationFrame(() => setTimeout(first, 0));
 
-  if (!app.storageOk) toast('This browser is not letting the app save on this device. It still works; settings are kept until you close it.', { ms: 8000 });
+  if (!app.storageOk) storageWarning();
+  startBackHandling();
   return app;
 }
 

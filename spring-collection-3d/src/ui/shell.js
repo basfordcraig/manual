@@ -3,6 +3,7 @@
 // panel. The model stays visible behind and beside it.
 
 import { h, icon, ICONS, setKids } from './dom.js';
+import { layerOpened, layerClosed } from './back.js';
 
 const TABS = [
   ['steps', 'Steps'],
@@ -58,6 +59,9 @@ export function createShell(app, root) {
     ...VIEWS.map(([id, label]) => (viewBtns[id] = h('button', { class: 'seg-btn', type: 'button', 'aria-label': id === 'front' ? 'Front, looking uphill' : id === 'reset' ? 'Reset the view' : `${label} view`, onclick: () => app.setView(id) }, label))),
   );
   const stepChip = h('button', { class: 'stepchip', type: 'button', onclick: () => shell.open('steps') });
+  // leaves the build steps (or a mistake shown on purpose) and shows the finished system again
+  const stepChipX = h('button', { class: 'stepchip-x', type: 'button', hidden: true, 'aria-label': 'Show the finished system', title: 'Show the finished system', onclick: () => app.showFinished() }, icon(ICONS.close, 18));
+  const stepChipBox = h('div', { class: 'stepchip-box' }, stepChip, stepChipX);
   const switchBtns = {};
   const switches = h(
     'div',
@@ -71,12 +75,19 @@ export function createShell(app, root) {
   setKids(
     topbar,
     h('div', { class: 'tb-row tb-title' }, h('h1', { class: 'title' }, (app.spec.meta && app.spec.meta.title) || 'Spring Collection 3D'), zoomSeg),
-    h('div', { class: 'tb-row tb-views' }, viewSeg, stepChip),
+    h('div', { class: 'tb-row tb-views' }, viewSeg, stepChipBox),
     h('div', { class: 'tb-row tb-switches' }, switches),
   );
 
   // ------------------------------------------------------- banners over the model
   const demoBanner = h('div', { class: 'banner banner-demo', hidden: true, role: 'status' });
+  // One line for a first visit. It goes away for good when it is closed.
+  const hint = h(
+    'div',
+    { class: 'hint', hidden: true, role: 'note' },
+    h('span', { class: 'hint-text' }, 'Tap a part for its card. Steps shows how it is built.'),
+    h('button', { class: 'btn btn-icon hint-x', type: 'button', 'aria-label': 'Close this hint', onclick: () => app.dismissHint() }, icon(ICONS.close, 18)),
+  );
   const building = h('div', { class: 'building', 'aria-hidden': 'true' }, 'Building…');
   const stepBar = h('div', { class: 'stepbar', hidden: true });
   const stepBarName = h('button', { class: 'stepbar-name', type: 'button', onclick: () => shell.open('steps') });
@@ -107,10 +118,29 @@ export function createShell(app, root) {
     }),
   );
   topbar.appendChild(demoBanner);
-  root.append(building, stepBar, sheet, tabbar);
+  root.append(building, hint, stepBar, sheet, tabbar);
 
   let panels = {};
   let lastTab = null;
+  let infoFrom = null; // the panel a part card was opened from: closing the card goes back to it
+  let backLayer = null; // the sheet, as one layer for the phone's Back button
+  const scrollOf = {}; // where each panel was scrolled to, for this visit
+  const heightNow = {}; // a height dragged for a panel that always opens short (see fracFor)
+  // The card and the build steps are read next to the model, so they always open at the short
+  // height; the owner can drag them taller, and that lasts until the sheet is closed.
+  const OPENS_SHORT = new Set(['info', 'steps']);
+  const DEFAULT_FRAC = 0.4;
+  const fracFor = (id) => {
+    const f = OPENS_SHORT.has(id) ? heightNow[id] : app.ui.sheetFracs && app.ui.sheetFracs[id];
+    return Math.min(0.9, Math.max(0.2, Number(f) || DEFAULT_FRAC));
+  };
+  const setFrac = (id, f) => {
+    if (OPENS_SHORT.has(id)) heightNow[id] = f;
+    else {
+      app.ui.sheetFracs = { ...(app.ui.sheetFracs || {}), [id]: f };
+      app.save();
+    }
+  };
   const shell = {
     stage,
     current: null,
@@ -126,41 +156,61 @@ export function createShell(app, root) {
         }
       }
     },
-    open(id, { silent = false } = {}) {
+    /**
+     * opts.silent: no 'panel' event. opts.scroll: 'keep' (default: back to where this panel was
+     * left) or 'top'. Anything else in opts is handed to the panel's onShow.
+     */
+    open(id, opts = {}) {
       const panel = panels[id];
       if (!panel) return;
-      if (shell.current && shell.current !== id && panels[shell.current].onHide) panels[shell.current].onHide();
+      const { silent = false } = opts;
+      const was = shell.current;
+      if (was) scrollOf[was] = sheetBody.scrollTop;
+      if (was && was !== id && panels[was].onHide) panels[was].onHide();
       for (const [pid, p] of Object.entries(panels)) {
         p.el.hidden = pid !== id;
         if (p.fixed) p.fixed.hidden = pid !== id;
       }
-      if (id !== 'info') lastTab = id;
+      if (id === 'info') {
+        if (was && was !== 'info') infoFrom = was;
+        else if (!was) infoFrom = null;
+      } else lastTab = id;
+      if (was !== id && OPENS_SHORT.has(id) && !opts.returning) delete heightNow[id];
       shell.current = id;
       sheet.hidden = false;
       sheetTitle.textContent = typeof panel.title === 'function' ? panel.title() : panel.title;
       sheet.dataset.panel = id;
-      for (const [tid, b] of Object.entries(tabBtns)) b.setAttribute('aria-pressed', String(tid === id));
-      if (panel.onShow) panel.onShow();
-      sheetBody.scrollTop = 0;
+      const tabOn = id === 'info' ? infoFrom : id;
+      for (const [tid, b] of Object.entries(tabBtns)) b.setAttribute('aria-pressed', String(tid === tabOn));
+      if (panel.onShow) panel.onShow(opts);
       if (id !== 'info') {
         app.ui.panel = id;
         app.save();
       }
       applyHeight();
+      // a card always starts at its top; a panel comes back where it was left
+      sheetBody.scrollTop = id === 'info' || opts.scroll === 'top' ? 0 : scrollOf[id] || 0;
+      if (panel.afterShow) panel.afterShow(opts); // may scroll to a row (needs the height to be set)
       updateStepBar();
       shell.syncInsets();
+      if (!backLayer) backLayer = layerOpened(() => shell.close());
       if (!silent) app.emit('panel', { id });
     },
     close() {
       if (!shell.current) return;
       const was = shell.current;
+      scrollOf[was] = sheetBody.scrollTop;
       if (panels[was].onHide) panels[was].onHide();
-      if (was === 'info' && lastTab && wide.matches) {
-        // on a wide screen the side panel goes back to the tab it came from
+      const back = was === 'info' ? infoFrom || (wide.matches ? lastTab : null) : null;
+      if (back && panels[back]) {
+        // a card opened from a panel (a chip in Checks or Steps, a row in Layers) goes back to that
+        // panel, where it was; on a wide screen the side panel goes back to the last tab
         shell.current = null;
-        shell.open(lastTab);
+        infoFrom = null;
+        shell.open(back, { returning: true });
         return;
       }
+      infoFrom = null;
       shell.current = null;
       sheet.hidden = true;
       for (const b of Object.values(tabBtns)) b.setAttribute('aria-pressed', 'false');
@@ -168,7 +218,22 @@ export function createShell(app, root) {
       app.save();
       updateStepBar();
       shell.syncInsets();
+      const layer = backLayer;
+      backLayer = null;
+      layerClosed(layer);
       app.emit('panel', { id: null });
+    },
+    /** Close the sheet whatever is in it (a card does not go back to its panel). */
+    closeAll() {
+      infoFrom = null;
+      if (shell.current === 'info' && wide.matches) lastTab = null;
+      shell.close();
+    },
+    get body() {
+      return sheetBody;
+    },
+    get sheet() {
+      return sheet;
     },
     setTitle(text) {
       sheetTitle.textContent = text;
@@ -197,6 +262,7 @@ export function createShell(app, root) {
         bottom = Math.round(H - tb.top);
       }
       if (!stepBar.hidden && (sheet.hidden || right)) bottom = Math.max(bottom, Math.round(H - stepBar.getBoundingClientRect().top));
+      if (!hint.hidden) bottom = Math.max(bottom, Math.round(H - hint.getBoundingClientRect().top));
       const key = `${top},${right},${bottom}`;
       if (key === shell._insets) return;
       shell._insets = key;
@@ -214,7 +280,7 @@ export function createShell(app, root) {
       sheet.style.height = '';
       return;
     }
-    const frac = Math.min(0.9, Math.max(0.2, Number(app.ui.sheetFrac) || 0.4));
+    const frac = fracFor(shell.current);
     sheet.style.height = `${Math.round(Math.min(maxHeight(), Math.max(150, window.innerHeight * frac)))}px`;
   }
   let drag = null;
@@ -252,10 +318,7 @@ export function createShell(app, root) {
       shell.close();
       return;
     }
-    if (d.moved) {
-      app.ui.sheetFrac = Math.round((hgt / window.innerHeight) * 100) / 100;
-      app.save();
-    }
+    if (d.moved && shell.current) setFrac(shell.current, Math.round((hgt / window.innerHeight) * 100) / 100);
     shell.syncInsets();
   };
   sheetHead.addEventListener('pointerup', endDrag);
@@ -264,10 +327,10 @@ export function createShell(app, root) {
   sheetHead.addEventListener('keydown', (e) => {
     if (wide.matches) return;
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      app.ui.sheetFrac = Math.min(0.9, Math.max(0.2, (Number(app.ui.sheetFrac) || 0.4) + (e.key === 'ArrowUp' ? 0.1 : -0.1)));
+      if (!shell.current) return;
+      setFrac(shell.current, Math.min(0.9, Math.max(0.2, fracFor(shell.current) + (e.key === 'ArrowUp' ? 0.1 : -0.1))));
       applyHeight();
       shell.syncInsets();
-      app.save();
     }
   });
 
@@ -295,10 +358,17 @@ export function createShell(app, root) {
   }
   function updateStepChip() {
     const step = app.step ? app.step() : null;
+    const demo = app.demo && app.demo !== 'none';
     stepChip.textContent = '';
-    if (app.demo && app.demo !== 'none') stepChip.append(h('span', { class: 'stepchip-k' }, 'Showing'), 'A mistake');
-    else if (step) stepChip.append(h('span', { class: 'stepchip-k' }, `Stage ${step.stage}`), step.name);
-    else stepChip.append(h('span', { class: 'stepchip-k' }, 'Showing'), 'Finished system');
+    if (demo) stepChip.append(h('span', { class: 'stepchip-k' }, 'Showing'), h('span', { class: 'stepchip-t' }, 'A mistake'));
+    else if (step) stepChip.append(h('span', { class: 'stepchip-k' }, `Stage ${step.stage}`), h('span', { class: 'stepchip-t' }, step.name));
+    else stepChip.append(h('span', { class: 'stepchip-k' }, 'Showing'), h('span', { class: 'stepchip-t' }, 'Finished system'));
+    stepChipX.hidden = !(step || demo);
+    stepChipBox.classList.toggle('has-x', !!(step || demo));
+  }
+  function updateHint() {
+    // not over a build step or a mistake, and not once a panel is open: it is for the first look
+    hint.hidden = !(app.ui.hint && !shell.current && !(app.step && app.step()) && (!app.demo || app.demo === 'none'));
   }
   function updateSwitches() {
     const o = app.overlaysNow();
@@ -318,14 +388,20 @@ export function createShell(app, root) {
   }
   app.on('ui', () => {
     updateSwitches();
+    updateHint();
     shell.syncInsets();
   });
   app.on('step', () => {
     updateStepBar();
     updateStepChip();
+    updateHint();
     shell.syncInsets();
   });
-  app.on('demo', updateDemo);
+  app.on('demo', () => {
+    updateDemo();
+    updateHint();
+  });
+  app.on('panel', updateHint);
   app.on('plan', ({ plan }) => shell.setBadge(plan.checks.filter((c) => !c.pass).length));
 
   // Escape closes the panel
@@ -333,5 +409,6 @@ export function createShell(app, root) {
     if (e.key === 'Escape' && shell.current && !document.querySelector('dialog[open]') && !document.querySelector('.page:not([hidden])')) shell.close();
   });
   updateStepChip();
+  updateHint();
   return shell;
 }

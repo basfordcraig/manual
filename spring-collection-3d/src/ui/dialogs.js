@@ -3,11 +3,13 @@
 
 import { h, add } from './dom.js';
 import { fmtRange, fmtValue, readEntry, sliderOf, splitFtIn } from './units.js';
+import { layerOpened, layerClosed } from './back.js';
 
 function openDialog(build) {
   return new Promise((resolve) => {
     const dlg = h('dialog', { class: 'dlg' });
     let done = false;
+    let layer = null;
     const close = (value) => {
       if (done) return;
       done = true;
@@ -17,6 +19,7 @@ function openDialog(build) {
         /* already closed */
       }
       dlg.remove();
+      layerClosed(layer);
       resolve(value);
     };
     add(dlg, [build(close)]);
@@ -30,7 +33,28 @@ function openDialog(build) {
     document.body.appendChild(dlg);
     if (typeof dlg.showModal === 'function') dlg.showModal();
     else dlg.setAttribute('open', '');
+    layer = layerOpened(() => close(null)); // the phone's Back closes the dialog
   });
+}
+
+/** A short list to read, with one button. For news that must not slip by in a toast. */
+export function infoDialog({ title, text, lines = [], ok = 'OK' }) {
+  return openDialog((close) =>
+    h(
+      'form',
+      {
+        class: 'dlg-body',
+        onsubmit: (e) => {
+          e.preventDefault();
+          close(true);
+        },
+      },
+      h('h3', { class: 'dlg-title' }, title),
+      text ? h('p', { class: 'dlg-text' }, text) : null,
+      lines.length ? h('ul', { class: 'dlg-list' }, lines.map((l) => h('li', null, l))) : null,
+      h('div', { class: 'dlg-actions' }, h('button', { type: 'submit', class: 'btn btn-primary' }, ok)),
+    ),
+  );
 }
 
 /** -> true when confirmed. */
@@ -71,6 +95,7 @@ export function promptDialog({ title, label, value = '', ok = 'Save', placeholde
           const v = input.value.trim();
           if (!v) {
             err.textContent = 'Type a name.';
+            input.focus(); // so the next key goes into the box, not onto the button
             return;
           }
           close(v);
@@ -144,6 +169,10 @@ export function valueDialog({ def, value, statusLabel }) {
           const r = read();
           if (!r.ok) {
             err.textContent = r.message;
+            // back into the box that needs fixing, so the next key goes there and not onto the button
+            const box = fields[r.field] || first;
+            box.focus();
+            box.select();
             return;
           }
           close(r.value);
@@ -152,7 +181,7 @@ export function valueDialog({ def, value, statusLabel }) {
       h('h3', { class: 'dlg-title' }, def.label),
       statusLabel ? h('p', { class: 'dlg-text small' }, statusLabel) : null,
       inputs,
-      ftIn ? h('p', { class: 'dlg-text small' }, 'Inches can be typed as 7.5 or 7 1/2.') : null,
+      ftIn ? h('p', { class: 'dlg-text small' }, 'Inches can be typed as 7.5, or as 7 1/2 where the keyboard has a slash.') : null,
       s ? h('p', { class: 'dlg-text small' }, `This model draws ${fmtRange(def)}. Now ${fmtValue(def, value)}.`) : null,
       err,
       h('div', { class: 'dlg-actions' }, h('button', { type: 'button', class: 'btn', onclick: () => close(null) }, 'Cancel'), h('button', { type: 'submit', class: 'btn btn-primary' }, 'Set')),
@@ -176,6 +205,7 @@ export function toast(message, { action, onAction, ms = 4200 } = {}) {
         'button',
         {
           class: 'toast-btn',
+          type: 'button',
           onclick: () => {
             el.classList.remove('show');
             if (onAction) onAction();

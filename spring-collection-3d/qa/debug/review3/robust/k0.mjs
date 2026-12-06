@@ -1,0 +1,13 @@
+import { readFileSync } from 'node:fs';
+import * as K from '../../../../src/model/index.js';
+const spec = JSON.parse(readFileSync(new URL('../../../../spec/model-spec.json', import.meta.url)));
+const site = K.resolveSite(spec, {});
+const t=performance.now();
+const m = K.buildModel(spec, site, K.FINAL_STATE);
+console.log('ms', performance.now()-t, m.stats, m.errors);
+console.log(Object.keys(m.layout));
+const ch = K.evaluateChecks(spec, site, m.layout);
+for (const c of ch) console.log(c.id, c.pass, JSON.stringify(c.reasons), JSON.stringify(c.values).slice(0,400));
+console.log(m.notes.map(n=>[n.id,n.active,n.text]));
+console.log(m.bodies.map(b=>b.id+':'+b.index.length/3).join(' '));
+console.log(JSON.stringify(m.layout.box, (k,v)=>typeof v==='number'?+v.toFixed(3):v).slice(0,1500));

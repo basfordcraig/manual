@@ -1,0 +1,303 @@
+{
+ "out": [
+  {
+   "label": "1-first-visit-build-v1",
+   "ready": true,
+   "script": "index-Bt09iEdU.js",
+   "mark": "v1",
+   "title": "Spring Collection 3D",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "b79cf7dd": [
+     "index-Bt09iEdU.js",
+     "style-Crfe-9W7.css"
+    ]
+   },
+   "net": [
+    "200 / (net)",
+    "200 /assets/style-Crfe-9W7.css (net)",
+    "200 /assets/index-Bt09iEdU.js (net)"
+   ],
+   "server": [
+    "200 /index.html [v1]",
+    "200 /assets/index-Bt09iEdU.js [v1]",
+    "200 /assets/style-Crfe-9W7.css [v1]",
+    "200 /sw.js [v1]",
+    "200 /index.html [v1]",
+    "200 /assets/index-Bt09iEdU.js [v1]",
+    "200 /assets/style-Crfe-9W7.css [v1]",
+    "200 /index.html [v1]"
+   ],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  },
+  {
+   "label": "2-second-visit-build-v1",
+   "ready": true,
+   "script": "index-Bt09iEdU.js",
+   "mark": "v1",
+   "title": "Spring Collection 3D",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "b79cf7dd": [
+     "index-Bt09iEdU.js",
+     "style-Crfe-9W7.css"
+    ]
+   },
+   "net": [
+    "200 / (sw)",
+    "200 /assets/style-Crfe-9W7.css (sw)",
+    "200 /assets/index-Bt09iEdU.js (sw)"
+   ],
+   "server": [
+    "200 /index.html [v1]",
+    "200 /assets/index-Bt09iEdU.js [v1]",
+    "200 /assets/style-Crfe-9W7.css [v1]",
+    "200 /sw.js [v1]",
+    "200 /index.html [v1]",
+    "200 /assets/index-Bt09iEdU.js [v1]",
+    "200 /assets/style-Crfe-9W7.css [v1]",
+    "200 /index.html [v1]",
+    "200 /sw.js [v1]"
+   ],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  },
+  {
+   "label": "3-first-visit-after-new-build",
+   "ready": true,
+   "script": "index-Bt09iEdU.js",
+   "mark": "v1",
+   "title": "Spring Collection 3D",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "6ba21e17": [
+     "index-V2V2V2V2.js",
+     "style-Crfe-9W7.css"
+    ]
+   },
+   "net": [
+    "200 / (sw)",
+    "200 /assets/style-Crfe-9W7.css (sw)",
+    "200 /assets/index-Bt09iEdU.js (sw)"
+   ],
+   "server": [
+    "200 /sw.js [v2]",
+    "200 /index.html [v2]",
+    "200 /assets/index-V2V2V2V2.js [v2]",
+    "200 /assets/style-Crfe-9W7.css [v2]",
+    "200 /index.html [v2]"
+   ],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  },
+  {
+   "label": "4-second-visit-after-new-build",
+   "ready": true,
+   "script": "index-V2V2V2V2.js",
+   "mark": "v2",
+   "title": "Spring Collection 3D (v2)",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "6ba21e17": [
+     "index-V2V2V2V2.js",
+     "style-Crfe-9W7.css"
+    ]
+   },
+   "net": [
+    "200 / (sw)",
+    "200 /assets/style-Crfe-9W7.css (sw)",
+    "200 /assets/index-V2V2V2V2.js (sw)"
+   ],
+   "server": [
+    "200 /sw.js [v2]",
+    "200 /sw.js [v2]"
+   ],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  },
+  {
+   "label": "5-offline-after-update",
+   "ready": true,
+   "script": "index-V2V2V2V2.js",
+   "mark": "v2",
+   "title": "Spring Collection 3D (v2)",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "6ba21e17": [
+     "index-V2V2V2V2.js",
+     "style-Crfe-9W7.css"
+    ]
+   },
+   "net": [
+    "200 / (sw)",
+    "200 /assets/style-Crfe-9W7.css (sw)",
+    "200 /assets/index-V2V2V2V2.js (sw)"
+   ],
+   "server": [],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  },
+  {
+   "label": "6-first-visit-broken-deploy",
+   "ready": true,
+   "script": "index-V2V2V2V2.js",
+   "mark": "v2",
+   "title": "Spring Collection 3D (v2)",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "6ba21e17": [
+     "index-V2V2V2V2.js",
+     "style-Crfe-9W7.css"
+    ],
+    "okenbrok": []
+   },
+   "net": [
+    "200 / (sw)",
+    "200 /assets/style-Crfe-9W7.css (sw)",
+    "200 /assets/index-V2V2V2V2.js (sw)"
+   ],
+   "server": [
+    "200 /sw.js [v3]",
+    "200 /index.html [v3]",
+    "200 /assets/index-V2V2V2V2.js [v3]",
+    "200 /assets/style-Crfe-9W7.css [v3]",
+    "200 /index.html [v3]",
+    "200 /sw.js [v3]",
+    "200 /index.html [v3]",
+    "200 /assets/index-V2V2V2V2.js [v3]",
+    "200 /assets/style-Crfe-9W7.css [v3]",
+    "200 /index.html [v3]"
+   ],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  },
+  {
+   "label": "7-second-visit-broken-deploy",
+   "ready": true,
+   "script": "index-V2V2V2V2.js",
+   "mark": "v2",
+   "title": "Spring Collection 3D (v2)",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "6ba21e17": [
+     "index-V2V2V2V2.js",
+     "style-Crfe-9W7.css"
+    ],
+    "okenbrok": []
+   },
+   "net": [
+    "200 / (sw)",
+    "200 /assets/style-Crfe-9W7.css (sw)",
+    "200 /assets/index-V2V2V2V2.js (sw)"
+   ],
+   "server": [
+    "200 /sw.js [v3]",
+    "200 /index.html [v3]",
+    "200 /assets/index-V2V2V2V2.js [v3]",
+    "200 /assets/style-Crfe-9W7.css [v3]",
+    "200 /index.html [v3]",
+    "200 /sw.js [v3]",
+    "200 /index.html [v3]",
+    "200 /assets/index-V2V2V2V2.js [v3]",
+    "200 /assets/style-Crfe-9W7.css [v3]",
+    "200 /index.html [v3]",
+    "200 /sw.js [v3]",
+    "200 /index.html [v3]",
+    "200 /assets/index-V2V2V2V2.js [v3]",
+    "200 /assets/style-Crfe-9W7.css [v3]",
+    "200 /index.html [v3]"
+   ],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  },
+  {
+   "label": "8-offline-after-broken-deploy",
+   "ready": true,
+   "script": "index-V2V2V2V2.js",
+   "mark": "v2",
+   "title": "Spring Collection 3D (v2)",
+   "boot": null,
+   "reg": {
+    "active": true,
+    "waiting": false,
+    "installing": false
+   },
+   "caches": {
+    "6ba21e17": [
+     "index-V2V2V2V2.js",
+     "style-Crfe-9W7.css"
+    ],
+    "okenbrok": []
+   },
+   "net": [
+    "200 / (sw)",
+    "200 /assets/style-Crfe-9W7.css (sw)",
+    "200 /assets/index-V2V2V2V2.js (sw)"
+   ],
+   "server": [],
+   "usable": {
+    "step": "4-6",
+    "bodies": 10,
+    "errors": []
+   }
+  }
+ ],
+ "log": []
+}

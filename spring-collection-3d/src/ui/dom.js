@@ -144,16 +144,20 @@ export function throttle(fn, ms) {
   return wrapped;
 }
 
+/** Wait until `ms` have passed with no new call. `ms` may be a function, asked at each call. */
 export function debounce(fn, ms) {
   let timer = 0;
   let pending = null;
   const wrapped = (...args) => {
     pending = args;
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      timer = 0;
-      fn(...pending);
-    }, ms);
+    timer = setTimeout(
+      () => {
+        timer = 0;
+        fn(...pending);
+      },
+      typeof ms === 'function' ? ms() : ms,
+    );
   };
   wrapped.flush = () => {
     if (timer) {
@@ -162,5 +166,139 @@ export function debounce(fn, ms) {
       fn(...(pending || []));
     }
   };
+  wrapped.cancel = () => {
+    clearTimeout(timer);
+    timer = 0;
+  };
   return wrapped;
+}
+
+/**
+ * Run fn once, `ms()` after the first call of a burst (never at once), with the newest arguments.
+ * Unlike debounce it does not wait for the calls to stop, so a long drag still gets its updates;
+ * unlike throttle it never runs on the leading edge, so the first touch of a slider costs nothing.
+ */
+export function trailing(fn, ms) {
+  let timer = 0;
+  let pending = null;
+  const run = () => {
+    timer = 0;
+    const a = pending;
+    pending = null;
+    fn(...a);
+  };
+  const wrapped = (...args) => {
+    pending = args;
+    if (!timer) timer = setTimeout(run, typeof ms === 'function' ? ms() : ms);
+  };
+  wrapped.flush = () => {
+    if (timer) {
+      clearTimeout(timer);
+      run();
+    }
+  };
+  wrapped.cancel = () => {
+    clearTimeout(timer);
+    timer = 0;
+    pending = null;
+  };
+  return wrapped;
+}
+
+/**
+ * A range slider that a scrolling thumb cannot change by accident.
+ *
+ * A phone browser sets a slider's value the moment a finger touches it, before anyone knows
+ * whether the finger is about to drag the slider or scroll the list it sits in. So for a touch:
+ *  - nothing is taken until the finger has clearly moved sideways (a drag);
+ *  - a finger that moves up or down (a scroll), a plain tap, or a gesture the browser takes
+ *    over, leaves the slider where it was.
+ * A mouse and the keyboard work as on any slider.
+ *
+ * onStart()       when a change begins (it may be called more than once for one change)
+ * onLive(value)   while a drag is going on, and for each mouse or keyboard move
+ * onCommit(value, { from, cancelled, via }) when it ends; `from` is the value before it began,
+ *                 `via` is 'touch', 'mouse' or 'key'
+ * onTap()         a finger tapped the slider without dragging it (nothing was changed)
+ */
+export function guardRange(input, { onLive, onCommit, onStart, onTap }) {
+  const SIDEWAYS = 8; // px before a touch counts as a drag
+  // The touch gesture: { id, x, y, start, state }.
+  //   wait = finger down, not yet known what it is     drag = sideways: it is ours
+  //   off  = a scroll or a tap: not ours                done = a drag that has been committed
+  // off and done linger for a moment, because the browser may still send its own events for the touch.
+  let g = null;
+  let before = null; // value before a mouse or keyboard change
+  let keyed = false; // that change is being made with the keyboard
+  let started = false; // onStart has been called for it
+  const stale = () => g && g.until && performance.now() > g.until;
+  input.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') {
+      g = null;
+      keyed = false;
+      before = Number(input.value);
+      return;
+    }
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, start: input.value, state: 'wait' };
+  });
+  input.addEventListener('pointermove', (e) => {
+    if (!g || e.pointerId !== g.id || g.state !== 'wait') return;
+    const dx = Math.abs(e.clientX - g.x);
+    const dy = Math.abs(e.clientY - g.y);
+    if (dx >= SIDEWAYS && dx > dy) {
+      g.state = 'drag';
+      if (onStart) onStart();
+    } else if (dy >= SIDEWAYS) {
+      g.state = 'off';
+      input.value = g.start;
+    }
+  });
+  const end = (e) => {
+    if (!g || e.pointerId !== g.id) return;
+    const was = g;
+    const until = performance.now() + 500;
+    if (was.state === 'drag' && e.type === 'pointerup') {
+      g = { state: 'done', from: Number(was.start), until };
+      onCommit(Number(input.value), { from: Number(was.start), via: 'touch' });
+      return;
+    }
+    // a tap, a scroll, or a drag the browser took over: back to where it was
+    input.value = was.start;
+    g = { state: 'off', start: was.start, until };
+    if (was.state === 'drag') onCommit(Number(was.start), { from: Number(was.start), cancelled: true, via: 'touch' });
+    else if (was.state === 'wait' && e.type === 'pointerup' && onTap) onTap();
+  };
+  input.addEventListener('pointerup', end);
+  input.addEventListener('pointercancel', end);
+  input.addEventListener('keydown', () => {
+    if (before === null) before = Number(input.value);
+    keyed = true;
+  });
+  input.addEventListener('input', () => {
+    if (stale()) g = null;
+    if (g) {
+      if (g.state === 'drag') onLive(Number(input.value));
+      else if (g.state === 'done') onCommit(Number(input.value), { from: g.from, via: 'touch' }); // a last move after the finger lifted
+      else input.value = g.start; // wait, off: the browser's own move, not the owner's
+      return;
+    }
+    if (before === null) before = Number(input.value);
+    if (!started) {
+      started = true;
+      if (onStart) onStart();
+    }
+    onLive(Number(input.value));
+  });
+  input.addEventListener('change', () => {
+    if (stale()) g = null;
+    if (g) {
+      if (g.state === 'wait' || g.state === 'off') input.value = g.start;
+      return; // a drag is committed when the finger lifts
+    }
+    const from = before === null ? Number(input.value) : before;
+    before = null;
+    started = false;
+    onCommit(Number(input.value), { from, via: keyed ? 'key' : 'mouse' });
+    keyed = false;
+  });
 }

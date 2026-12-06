@@ -1,0 +1,1159 @@
+{
+ "res": [
+  {
+   "id": "hillSlope",
+   "v": 8,
+   "r": "ok",
+   "drawn": 8,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.9343095546359463,
+     -4.666666666666657
+    ],
+    "distance": 339.2966505446661,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -2.3933333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "hillSlope",
+   "v": 50,
+   "r": "ok",
+   "drawn": 50,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "14:groundwater"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     0.31540380283278696,
+     12.483333333333336
+    ],
+    "distance": 193.64115461689812,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": 2.6466666666666665
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "slopeBelowBench",
+   "v": 0,
+   "r": "ok",
+   "drawn": 0,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "9:outletAboveWater",
+    "13:overflowNoDaylight,drainNoDaylight",
+    "14:armEndPonds,armEndsTooHigh",
+    "15:overflowNoDaylight,outletAboveWater"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "depthToTightAtEye",
+   "v": 2,
+   "r": "ok",
+   "drawn": 2,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "1:tooShallow"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     2.3778047590069598,
+     5.2166666666666615
+    ],
+    "distance": 255.33087302958776,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": 1.6466666666666667
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "depthToTightAtEye",
+   "v": 10,
+   "r": "ok",
+   "drawn": 10,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     0.2689907491976141,
+     12.523624593213214
+    ],
+    "distance": 192.9894847427537,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -6.353333333333333
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "tightSlope",
+   "v": 0,
+   "r": "ok",
+   "drawn": 0,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.901637239074334,
+     1.5099096226014284,
+     8.796666666666654
+    ],
+    "distance": 224.76060722561587,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": 0.07166666666666668
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "tightSlope",
+   "v": 20,
+   "r": "ok",
+   "drawn": 20,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     5.022661751438749,
+     1.362048373027799,
+     9.416666666666664
+    ],
+    "distance": 219.60205667498465,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.8833333333333332
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "cutLength",
+   "v": 6,
+   "r": "ok",
+   "drawn": 6,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.709532117371705,
+     0.17738302934292616,
+     7.71666666666666
+    ],
+    "distance": 208.17019668221806,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 2.9166666666666665,
+    "levelY": -1.733333333333333
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "cutLength",
+   "v": 25,
+   "r": "ok",
+   "drawn": 25,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.824044096048929,
+     4.542540787769609,
+     9.21666666666666
+    ],
+    "distance": 221.0975330443772,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": 2.8966666666666665
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "eyeToWall",
+   "v": 4,
+   "r": "ok",
+   "drawn": 4,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.575972124484943,
+     1.8457484853469883,
+     7.21666666666666
+    ],
+    "distance": 203.7539687691751,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 2.4166666666666665,
+    "levelY": -0.19333333333333333
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "eyeToWall",
+   "v": 20,
+   "r": "ok",
+   "drawn": 11,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     5.17290771165099,
+     0.8585083024280113,
+     10.71666666666666
+    ],
+    "distance": 234.28519618711462,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 5.916666666666667,
+    "levelY": -0.47333333333333305
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "boxDistance",
+   "v": 8,
+   "r": "ok",
+   "drawn": 8,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     2.2569023241522053,
+     5.71666666666666
+    ],
+    "distance": 191.3255741812327,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "boxDistance",
+   "v": 40,
+   "r": "ok",
+   "drawn": 40,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "9:inletAboveRim",
+    "14:groundwater",
+    "15:inletAboveRim"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     0.16759130283278792,
+     21.71666666666666
+    ],
+    "distance": 327.75974372416476,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "boxFall",
+   "v": 0.5,
+   "r": "ok",
+   "drawn": 0.5,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "boxFall",
+   "v": 8,
+   "r": "ok",
+   "drawn": 8,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "coverDepth",
+   "v": 3,
+   "r": "ok",
+   "drawn": 3,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "8:coverTooThin"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     0.2689907491976141,
+     12.523624593213214
+    ],
+    "distance": 192.9894847427537,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "coverDepth",
+   "v": 8,
+   "r": "ok",
+   "drawn": 8,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     2.8614144984259786,
+     3.2166666666666632
+    ],
+    "distance": 272.39982981500316,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "boxHeight",
+   "v": 4,
+   "r": "ok",
+   "drawn": 4,
+   "errors": [],
+   "bodies": 31,
+   "entries": 31,
+   "fails": [
+    "9:inletBelowFloor",
+    "12:outletAboveFrost,lineAboveFrost",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "boxHeight",
+   "v": 8,
+   "r": "ok",
+   "drawn": 8,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "swaleDepth",
+   "v": 4,
+   "r": "ok",
+   "drawn": 4,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "9:outletAboveWater",
+    "15:outletAboveWater"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     2.5900293946471624,
+     9.21666666666666
+    ],
+    "distance": 221.1252574715365,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "swaleWidth",
+   "v": 10,
+   "r": "ok",
+   "drawn": 10,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "9:outletAboveWater",
+    "15:outletAboveWater"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     2.1250465066666457,
+     9.21666666666666
+    ],
+    "distance": 221.15194709526244,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "benchWidth",
+   "v": 4,
+   "r": "ok",
+   "drawn": 4,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "9:outletAboveWater",
+    "15:outletAboveWater"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.408377683968114,
+     9.21666666666666
+    ],
+    "distance": 221.19308654908087,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "benchLength",
+   "v": 4,
+   "r": "ok",
+   "drawn": 4,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "benchLength",
+   "v": 30,
+   "r": "ok",
+   "drawn": 30,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "frostDepth",
+   "v": 7,
+   "r": "ok",
+   "drawn": 7,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "12:outletAboveFrost,lineAboveFrost"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "wingAngle",
+   "v": 30,
+   "r": "ok",
+   "drawn": 30,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.616610673880597,
+     1.362218788547589,
+     9.21666666666666
+    ],
+    "distance": 220.86568260384345,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "wingAngle",
+   "v": 60,
+   "r": "ok",
+   "drawn": 60,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     5.13098679694372,
+     1.4374372162565767,
+     9.21666666666666
+    ],
+    "distance": 221.4263906199778,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "cutSideSlope",
+   "v": 0.5,
+   "r": "ok",
+   "drawn": 0.5,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.445891761283371,
+     1.3372541612836237,
+     9.21666666666668
+    ],
+    "distance": 220.67958636316055,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "cutSideSlope",
+   "v": 2,
+   "r": "ok",
+   "drawn": 2,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     5.7726134757079395,
+     1.5312637913809808,
+     9.21666666666668
+    ],
+    "distance": 222.12581115296499,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "moundSideSlope",
+   "v": 4,
+   "r": "ok",
+   "drawn": 4,
+   "errors": [],
+   "bodies": 32,
+   "entries": 32,
+   "fails": [
+    "9:inletBelowFloor",
+    "15:inletBelowFloor"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "clayCapThickness",
+   "v": 24,
+   "r": "ok",
+   "drawn": 24,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "wingEmbed",
+   "v": 24,
+   "r": "ok",
+   "drawn": 24,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "7:notCovered"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "membraneTuck",
+   "v": 6,
+   "r": "ok",
+   "drawn": 6,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "7:notCovered"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.705378118377953,
+     1.3751994602923687,
+     9.216666666666667
+    ],
+    "distance": 220.9624456833678,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  },
+  {
+   "id": "overflowBelowInlet",
+   "v": 12,
+   "r": "ok",
+   "drawn": 12,
+   "errors": [],
+   "bodies": 33,
+   "entries": 33,
+   "fails": [
+    "9:outletAboveWater",
+    "15:outletAboveWater"
+   ],
+   "nan": 0,
+   "site": "Site 1",
+   "cam": {
+    "target": [
+     4.9170781742941125,
+     1.4061568563260205,
+     9.21666666666666
+    ],
+    "distance": 221.19321440113302,
+    "theta": -1.5707963267948966,
+    "phi": 1.5184364492350666,
+    "zoomLevel": "works",
+    "preset": "works",
+    "dir": "side",
+    "moved": false
+   },
+   "sec": {
+    "mode": "length",
+    "crossZ": 4.416666666666667,
+    "levelY": -0.3533333333333335
+   },
+   "sameLayoutSite": true
+  }
+ ],
+ "log": [
+  "console.warning: [.WebGL-0x11d4003bea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0x11d4003bea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0x11d4003bea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0x11d4003bea00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ]
+}

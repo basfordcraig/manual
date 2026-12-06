@@ -1,0 +1,282 @@
+{
+ "tightLayer": {
+  "title": "Tight layer",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 1 of 25 · collection works\n\nThe clay, hardpan or rock the water is running on; everything is founded on it.\n\nCentre on it\nShown\nSIZE\n\nSite value. Dig down to it and stop on it.\n\nIN THE MODEL NOW\nDepth to tight layer\n4 ft\nPlaceholder\nTight layer slope\n8%\nPlaceholder\nCut ends on rock\nNo\nPlaceholder\nWater enters the cut this far below original ground\n4 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 3 ft, or rock\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished rule: dig down to the tight layer and stop on it (EPA manual, NRCS handbook). Judgment: do not break through; the water can drop away below and be lost.\n\nHow deep it is and how it slopes are placeholders: measure on site. Its thickness is drawn for illustration.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 5 in the manual's drawings\nStage 3, step 4\nStage 3, step 5\nStage 3, step 6\nDimensions at a glance\n\nSources named: EPA manual, NRCS handbook."
+ },
+ "eye": {
+  "title": "The eye",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 2 of 25 · collection works\n\nThe one main opening where the flow gathers; the water enters the cut here, at the foot of the uphill face.\n\nCentre on it\nShown\nSIZE\n\nSite value. Keep digging back until the flow gathers into one main opening.\n\nIN THE MODEL NOW\nCut length\n12 ft\nPlaceholder\nWater enters the cut this far below original ground\n4 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 3 ft, or rock\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished rule (Hart): side trickles fade as the main one grows. Where the eye is on your site is found by digging.\n\nIN THE MANUAL\nStage 3, step 3\n\nSources named: Hart."
+ },
+ "cut": {
+  "title": "The cut",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 3 of 25 · collection works\n\nDug back into the hill along the water, down to the tight layer, so the water can be caught underground.\n\nCentre on it\nShown\nSIZE\n\nAbout 4 to 5 ft wide at the eye, widening to about 7 to 8 ft downhill (Craig's description, not measured). Dig back until water enters the cut at least 3 ft below the original ground, or you reach rock.\n\nIN THE MODEL NOW\nWater entry depth\n4 ft (at least 3 ft)\nPublished\nCut width at the eye\n4 ft 6 in\nCraig's description\nCut width, downhill end\n7 ft 6 in\nCraig's description\nCut length\n12 ft\nPlaceholder\nCut side slope, as drawn\n1 ft out for each 1 ft up\nNo published number\nDrawn shape only. The manual gives no safe slope.\nDepth to tight layer\n4 ft\nPlaceholder\nWater enters the cut this far below original ground\n4 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 3 ft, or rock\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: how far back (NC State) and how far down (EPA manual, NRCS handbook). Judgment: slope the sides back or shore them.\n\nThe widths are Craig's description; the reading of \"widens to 7 to 8 ft at the runoff path\" is not confirmed. The side slope drawn is a model default: the manual gives no safe slope.\n\nIN THE MANUAL\nStage 3, step 1\nStage 3, step 2\nStage 3, step 4\nStage 3, step 7\nStage 1, step 5\n\nSources named: Shasta County, NC State, EPA manual, NRCS handbook, NRCS 574."
+ },
+ "keyTrench": {
+  "title": "Key trench",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 4 of 25 · collection works\n\nA slot cut into the tight layer along the V of the wall, deep enough to prevent underflow (water passing under the wall).\n\nCentre on it\nShown\nSIZE\n\nAbout 12 in into the tight layer.\n\nIN THE MODEL NOW\nKey trench depth\nabout 1 ft\nJudgment\nWall height: above the tight layer, plus the key\n2 ft 7 in + 1 ft = 3 ft 7 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nJudgment The manual marks it Judgment. It is the manual author's reasoning, not a published number.\n\nJudgment. Sources say only that it must go deep enough to prevent underflow. No source gives a number; the engineering report New York asks for would settle it.\n\nIN THE MANUAL\nStage 4, step 1\nStage 4, step 2\nWhere sources disagree, and the calls made here, Weak spots in this plan\n\nSources named: NRCS handbook."
+ },
+ "cutoffWall": {
+  "title": "Cutoff wall (dam)",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 5 of 25 · collection works\n\nA watertight wall on the downhill side, set into the tight layer, that stops the water and turns it into the pipe.\n\nCentre on it\nShown\nSIZE\n\nA V seen from above: point downhill, wings into the hill past the wet zone. Concrete 4 to 6 in thick, or compacted clay, or heavy liner backed by compacted soil. Top level with the top of the gravel.\n\nIN THE MODEL NOW\nEye to wall\n8 ft\nPlaceholder\nWall thickness\n6 in (4 to 6 in)\nPublished\nWall height: above the tight layer, plus the key\n2 ft 7 in + 1 ft = 3 ft 7 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nTwo ideas, kept apart. (1) This wall is what Craig calls the dam. (2) \"Never dam the spring\" is a separate rule: keep the pipe through the wall open the whole time, so water never backs up behind it.\n\nPublished: the V shape and the concrete thickness (NRCS handbook). No published number: the wing angle and how far the wings go into the banks; the model uses defaults. The wall is drawn as concrete.\n\nMATERIAL\n\nUse: Plain concrete, compacted clay, or heavy plastic liner\n\nAvoid: Treated lumber, thin poly sheeting\n\nMore on the material\nIN THE MANUAL\nHow a hillside spring system works, No. 6 in the manual's drawings\nStage 4, step 1\nStage 4, step 3\nStage 4, step 7\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NRCS handbook, NRCS 574."
+ },
+ "solidPipe": {
+  "title": "Solid pipe through the wall",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 6 of 25 · collection works\n\nA solid pipe set low in the wall and sealed tight all around, then on a steady downhill grade to the spring box.\n\nCentre on it\nShown\nSIZE\n\n4 in pipe. Low means resting on the 10 in of gravel, and no higher.\n\nIN THE MODEL NOW\nWall to box\n15 ft\nPlaceholder\nFall to box\n3 ft\nPlaceholder\nSolid pipe fall, wall to box\n20%\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: a solid 4 in pipe, set low in the wall and sealed (Penn State, NC State). Judgment: low means resting on the 10 inches of gravel, and no higher. Never dam the spring: keep this pipe open the whole time.\n\nMATERIAL\n\nSolid pipe\n\nUse: NSF-pw polyethylene or PVC\n\nAvoid: Any pipe with no drinking water mark\n\nPipe joints Judgment\n\nUse: NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints\n\nAvoid: Unmarked glues and pipe dope\n\nMore on the material\nIN THE MANUAL\nHow a hillside spring system works, No. 7 in the manual's drawings\nStage 4, step 4\nStage 4, step 7\nStage 5, step 3\n\nSources named: Penn State, NC State."
+ },
+ "collectorPipe": {
+  "title": "Collector pipe",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 7 of 25 · collection works\n\nSlotted pipe inside the gravel, from the wall back toward the eye, that carries the gathered water to the wall on a steady fall.\n\nCentre on it\nShown\nSIZE\n\n4 in slotted pipe. Steady fall toward the wall, no dips. Uphill end capped.\n\nIN THE MODEL NOW\nPipe size\n4 in\nPublished\nCollector fall, least drawn\n8%, following the tight layer\nNo published number\nDrawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.\nCollector pipe fall toward the wall\n8%, following the tight layer\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Drawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: 4 in (NC State). No published number: the fall toward the wall. The model draws at least its default, and follows the tight layer when that is steeper.\n\nMATERIAL\n\nSlotted collector pipe Judgment\n\nUse: NSF-pw PVC that you slot or drill, or NSF 61 well screen\n\nAvoid: Black corrugated drain tile, sewer and drain pipe\n\nMore on the material\nIN THE MANUAL\nHow a hillside spring system works, No. 7 in the manual's drawings\nStage 4, step 5\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NC State."
+ },
+ "gravelBed": {
+  "title": "Gravel bed",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 8 of 25 · collection works\n\nA clean, open space where the spring water gathers.\n\nCentre on it\nShown\nSIZE\n\nWashed, rounded, 1 to 2 in stone. At least 10 in around the pipe on every side. Filled to the top of the wall.\n\nIN THE MODEL NOW\nGravel around pipe\nat least 10 in\nPublished\nTop of the gravel above the tight layer, at the wall\n2 ft 7 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSoil cover over the gravel, at its thinnest\n5 ft 1 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 5 ft\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). Place it by hand near the eye.\n\nMATERIAL\n\nUse: Washed, rounded stone, 1 to 2 inches\n\nAvoid: Crushed stone with fines, slag, recycled concrete\n\nMore on the material\nIN THE MANUAL\nHow a hillside spring system works, No. 4 in the manual's drawings\nStage 4, step 6\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: Shasta County."
+ },
+ "membrane": {
+  "title": "Membrane",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 9 of 25 · collection works\n\nA watertight layer over the gravel and the top of the wall, so nothing soaks down from above.\n\nCentre on it\nShown\nSIZE\n\nCovers the gravel and the top of the wall. Edges tucked into undisturbed soil at the sides and the uphill end.\n\nIN THE MODEL NOW\nMembrane tuck\n1 ft\nNo published number\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). No published number: how far to tuck the edges; the model uses a default.\n\nMATERIAL\n\nUse: Polyethylene or Hypalon membrane, drinking water grade\n\nAvoid: Tar paper, roofing felt, used tarps\n\nMore on the material\nIN THE MANUAL\nHow a hillside spring system works, No. 3 in the manual's drawings\nStage 4, step 8\nMaterials that are safe for drinking water, Part by part\n\nSources named: Shasta County."
+ },
+ "clayCap": {
+  "title": "Clay cap",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 10 of 25 · collection works\n\nCompacted clayey fill over the membrane, shaped to shed water.\n\nCentre on it\nShown\nSIZE\n\nAt least 20% clay and silt. The manual gives no thickness.\n\nIN THE MODEL NOW\nClay cap thickness\n1 ft\nNo published number\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). No published number: the thickness; the model uses a default.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 3 in the manual's drawings\nStage 4, step 9\n\nSources named: Shasta County."
+ },
+ "secondMembrane": {
+  "title": "Second membrane",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 11 of 25 · collection works\n\nA second membrane in the backfill, below the finished surface.\n\nCentre on it\nShown\nSIZE\n\n12 to 18 in below the finished surface.\n\nIN THE MODEL NOW\nSecond membrane depth\n1 ft 3 in (1 ft to 1 ft 6 in)\nPublished\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County): its depth. The manual names no material for it and says no more about it. The model draws it inside the published range.\n\nMATERIAL\n\nUse: Polyethylene or Hypalon membrane, drinking water grade\n\nAvoid: Tar paper, roofing felt, used tarps\n\nIN THE MANUAL\nStage 4, step 10\nDimensions at a glance\n\nSources named: Shasta County."
+ },
+ "soilCover": {
+  "title": "Soil cover",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 12 of 25 · collection works\n\nDeep, seeded soil over the collection bed that sheds rain and keeps frost out.\n\nCentre on it\nShown\nSIZE\n\n5 ft or more over the gravel, mounded so rain runs off. Seed with grass. No trees or shrubs.\n\nIN THE MODEL NOW\nSoil cover\n5 ft 2 1/2 in (at least 5 ft)\nPublished\nMound side slope\n2 ft out for each 1 ft down\nNo published number\nDrawn shape only. The manual says mounded. It gives no slope.\nSoil cover over the gravel, at its thinnest\n5 ft 1 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 5 ft\nMounded cover above the old ground, at its highest\n5 ft 1 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). No published number: the side slope of the mound; the model uses a default. The crown of the mound is drawn for illustration.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 2 in the manual's drawings\nStage 4, step 11\nDimensions at a glance\n\nSources named: Shasta County."
+ },
+ "groundwater": {
+  "title": "Groundwater",
+  "heads": [
+   "Size",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 13 of 25 · collection works\n\nRuns along the tight layer, through the gravel and the pipe, into the box.\n\nCentre on it\nShown\nSIZE\n\nAnimated in the model. Not a size.\n\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished rule: catch the water underground, behind a cutoff wall, before it reaches daylight. How much water your spring gives is not measured.\n\nIN THE MANUAL\nHow a hillside spring system works\nRead this first, The system this guide recommends\n\nSources named: Penn State, NC State, NRCS 574."
+ },
+ "tempChannel": {
+  "title": "Temporary channel",
+  "heads": [
+   "Size",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 14 of 25 · collection works\n\nLeads the spring's own flow away from the work area while you dig.\n\nNot built yet at this build step.\n\nCentre on it\nShown\nSIZE\n\nBuild steps only. The manual gives no size.\n\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Hart). The channel is drawn for illustration.\n\nIN THE MANUAL\nStage 2, step 6\n\nSources named: Hart."
+ },
+ "diversionDitch": {
+  "title": "Diversion ditch and berm",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 15 of 25 · rest of the system\n\nCatches rain and snowmelt running downhill and sends it around both sides of the site.\n\nCentre on it\nShown\nSIZE\n\nA horseshoe around the uphill side, at least 50 ft above the spring, about 12 in deep. Dug soil piled on the downhill edge as a berm.\n\nIN THE MODEL NOW\nDitch to spring\nat least 50 ft\nPublished\nDitch depth\nabout 1 ft\nPublished\nHigh point of the ditch above the spring\n50 ft\nWorked out\nWorked out. Least certain input: Published. Manual minimum 50 ft\nDitch arms end this far below the spring box\n1 1/2 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (NC State, Shasta County). Runoff is never led toward the spring.\n\nHigh point at the top center; both arms run downhill, away from the spring, and end below the level of the spring box. Judgment: seed the ditch or line it with stone so it does not erode.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 1 in the manual's drawings\nStage 2, step 1\nStage 2, step 2\nStage 2, step 3\nStage 2, step 4\nStage 2, step 5\nDimensions at a glance\n\nSources named: NC State, Shasta County."
+ },
+ "springBox": {
+  "title": "Spring box",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 16 of 25 · rest of the system\n\nA closed, watertight tank with a solid floor that settles sediment and holds a reserve.\n\nCentre on it\nShown\nSIZE\n\nInside at least 3 ft by 3 ft. Published minimum height 4 ft. Top at least 1 ft above finished ground.\n\nIN THE MODEL NOW\nBox inside length\nat least 3 ft\nPublished\nBox inside width\nat least 3 ft\nPublished\nBox top above ground\nat least 1 ft\nPublished\nWall to box\n15 ft\nPlaceholder\nFall to box\n3 ft\nPlaceholder\nBox height\n6 ft\nJudgment\nWater depth in the box, floor up to the overflow\n9 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nWater held in the box\nabout 52 gal\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nBox top above finished ground\n1 ft\nWorked out\nWorked out. Least certain input: Published. Manual minimum 1 ft\nBox floor below finished ground at the box\n5 ft\nWorked out\nWorked out. Least certain input: Judgment\nBox inlet below the collector pipe\n3 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: inside size (NC State), height and top above ground (Penn State). Solid floor: water enters only through the inlet pipe. Judgment: a certified tank for the box, on level, firm ground or compacted washed stone.\n\nMATERIAL\n\nUse: Factory tank with an NSF 61 listing, rated for burial: polyethylene or precast concrete\n\nAvoid: Above-ground tanks buried anyway, septic tanks, used drums or totes\n\nMore on the material\nIN THE MANUAL\nHow a hillside spring system works, No. 8 in the manual's drawings\nHow a hillside spring system works, Solid floor or open bottom\nStage 5, step 1\nStage 5, step 2\nStage 5, step 9\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NC State, Penn State, King County."
+ },
+ "boxFrostHeight": {
+  "title": "Box height for frost",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 17 of 25 · rest of the system\n\nA taller box set deeper, so the supply outlet and the drain leave below frost depth.\n\nCentre on it\nShown\nSIZE\n\nAbout 6 ft.\n\nIN THE MODEL NOW\nBox height\n6 ft (at least 4 ft)\nJudgment\nFrost depth\n4 ft 6 in\nPublished\nBox floor below finished ground at the box\n5 ft\nWorked out\nWorked out. Least certain input: Judgment\nSupply outlet below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nChange these in My site\nSTATUS\n\nJudgment The manual marks it Judgment. It is the manual author's reasoning, not a published number.\n\nJudgment. The published minimum box leaves the supply outlet above the frost depth printed on the Town of Colton permit form. A deep box is a confined space: never enter it alone.\n\nIN THE MANUAL\nStage 5, step 10\nDimensions at a glance, Judgment on box height\nWhere sources disagree, and the calls made here, Lid and frost\n\nSources named: Town of Colton."
+ },
+ "lid": {
+  "title": "Lid",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 18 of 25 · rest of the system\n\nOverlaps the box like a shoebox lid, above ground level, gasketed and locked.\n\nCentre on it\nShown\nSIZE\n\nOverlaps the box edge by 2 in or more. Top at least 1 ft above finished ground.\n\nIN THE MODEL NOW\nLid overlap\nat least 2 in\nPublished\nBox top above finished ground\n1 ft\nWorked out\nWorked out. Least certain input: Published. Manual minimum 1 ft\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (EPA manual, Penn State). Judgment: keep the lid edge clear of soil.\n\nMATERIAL\n\nLid gasket and sealant Judgment\n\nUse: Products with an NSF 61 listing\n\nAvoid: Hardware-store caulk, roofing tar, spray foam\n\nIN THE MANUAL\nHow a hillside spring system works, No. 9 in the manual's drawings\nStage 5, step 8\nStage 5, step 10\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: EPA manual, Penn State."
+ },
+ "inlet": {
+  "title": "Inlet",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 19 of 25 · rest of the system\n\nThe solid pipe from the wall, on a steady downhill grade, sealed where it enters the box.\n\nCentre on it\nShown\nSIZE\n\n4 in pipe. It enters the box below the collector pipe.\n\nIN THE MODEL NOW\nFall to box\n3 ft\nPlaceholder\nBox inlet below the collector pipe\n3 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSolid pipe fall, wall to box\n20%\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: the inlet sits below the collector pipe (NC State). The manual names no source for the sealing step.\n\nMATERIAL\n\nUse: NSF-pw polyethylene or PVC\n\nAvoid: Any pipe with no drinking water mark\n\nMore on the material\nIN THE MANUAL\nStage 5, step 1\nStage 5, step 3\nBefore you dig, 5. Lay of the site\n\nSources named: NC State."
+ },
+ "overflow": {
+  "title": "Overflow",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 20 of 25 · rest of the system\n\nSets the water level and carries extra flow away.\n\nCentre on it\nShown\nSIZE\n\nLower than the inlet and lower than the collector pipe. Sized for the spring's highest flow. Screened end, emptying onto a rock apron.\n\nIN THE MODEL NOW\nWater depth in the box, floor up to the overflow\n9 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nOverflow pipe, box to daylight\n14 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (NC State, NRCS 574, EPA manual). No published number: how far below the inlet; the model uses a default. The pipe size is drawn for illustration.\n\nMATERIAL\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nHow a hillside spring system works, No. 10 in the manual's drawings\nStage 5, step 4\nBefore you dig, 5. Lay of the site\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NC State, NRCS 574, EPA manual."
+ },
+ "supplyOutlet": {
+  "title": "Supply outlet",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 21 of 25 · rest of the system\n\nThe line to the house, set above the floor so sediment stays behind.\n\nCentre on it\nShown\nSIZE\n\nAt least 6 in above the floor, screened.\n\nIN THE MODEL NOW\nOutlet above floor\nat least 6 in\nPublished\nFrost depth\n4 ft 6 in\nPublished\nSupply outlet below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (NRCS 574, EPA manual). Judgment: the outlet leaves below frost depth; see Box height for frost.\n\nMATERIAL\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nHow a hillside spring system works, No. 11 in the manual's drawings\nStage 5, step 5\nStage 5, step 10\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NRCS 574, EPA manual."
+ },
+ "drain": {
+  "title": "Drain",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 22 of 25 · rest of the system\n\nAt the floor, with a valve outside the box, for cleaning the box.\n\nCentre on it\nShown\nSIZE\n\nAt the lowest point. Valve outside the box. Screened outfall (the open end of the pipe) 6 in above ground.\n\nIN THE MODEL NOW\nDrain end above ground\n6 in\nPublished\nDrain pipe, box to daylight\n19 ft 3 1/2 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Outfall 6 in above ground\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (EPA manual, King County). Not into a stream, wetland or septic system. The pipe size is drawn for illustration.\n\nMATERIAL\n\nValves and fittings\n\nUse: NSF 372 lead free, or stainless steel\n\nAvoid: Old-stock or unmarked brass\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nHow a hillside spring system works, No. 12 in the manual's drawings\nStage 5, step 6\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: EPA manual, King County."
+ },
+ "vent": {
+  "title": "Vent",
+  "heads": [
+   "Size",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 23 of 25 · rest of the system\n\nA vent on the box, screened and turned downward.\n\nCentre on it\nShown\nSIZE\n\nThe manual gives no size.\n\nSTATUS\n\nJudgment The manual marks it Judgment. It is the manual author's reasoning, not a published number.\n\nJudgment. The vent is drawn for illustration.\n\nMATERIAL\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nStage 5, step 7\nMaterials that are safe for drinking water, Part by part"
+ },
+ "supplyLine": {
+  "title": "Supply line",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "Material",
+   "In the manual"
+  ],
+  "text": "Part 24 of 25 · rest of the system\n\nCarries the water to the house, below frost depth for the whole run, on a steady fall.\n\nCentre on it\nShown\nSIZE\n\nBelow frost depth for the whole run: 4 ft 6 in on the Town of Colton permit form. Steady fall, no humps.\n\nIN THE MODEL NOW\nFrost depth\n4 ft 6 in\nPublished\nSupply outlet below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nSupply line, least depth below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: below frost depth, steady fall (NRCS handbook); the frost depth (Town of Colton permit form). Confirm with the code officer that the same depth applies to a water line.\n\nJudgment: one continuous length where possible; stone-free soil or sand around the pipe; warning tape above it. The pipe size shown is the NRCS size for gravity lines to stock tanks: size a house line for its real length and peak flow before buying pipe.\n\nMATERIAL\n\nSolid pipe\n\nUse: NSF-pw polyethylene or PVC\n\nAvoid: Any pipe with no drinking water mark\n\nPipe joints Judgment\n\nUse: NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints\n\nAvoid: Unmarked glues and pipe dope\n\nMore on the material\nIN THE MANUAL\nStage 6, step 1\nStage 6, step 2\nStage 6, step 3\nStage 6, step 4\nStage 6, step 5\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NRCS handbook, Town of Colton, Shasta County."
+ },
+ "keepClear": {
+  "title": "Keep-clear zone",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Part 25 of 25 · rest of the system\n\nNo animals, vehicles, chemicals or septic near the spring.\n\nCentre on it\nShown\nSIZE\n\nAll activity at least 100 ft from the spring box.\n\nIN THE MODEL NOW\nKeep-clear zone\nat least 100 ft\nPublished\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Penn State, NC State). Mark or fence the zone. No vehicles over the ground uphill of the spring.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 13 in the manual's drawings\nBefore you dig, 4. The land uphill\nStage 7, step 1\nDimensions at a glance\n\nSources named: Penn State, NC State."
+ },
+ "nativeSoil": {
+  "title": "Undisturbed soil",
+  "heads": [
+   "Size",
+   "In the model now",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Helper layer · collection works\n\nThe soil of the hillside that has not been dug; the membrane edges are tucked into it.\n\nCentre on it\nShown\nSIZE\n\nSite values. The shape of the ground comes from the My site sliders.\n\nIN THE MODEL NOW\nHill slope above\n25%\nPlaceholder\nHill slope below\n25%\nPlaceholder\nFlat spot length\n10 ft\nPlaceholder\nFlat spot width\n8 ft\nPlaceholder\nShallow V depth\n1 ft 6 in\nPlaceholder\nShallow V width\n20 ft\nPlaceholder\nChange these in My site\nSTATUS\n\nPlaceholder, measure on site A site value that has not been measured.\n\nHelper layer, not a numbered part. The shape of the ground is a placeholder: measure on site.\n\nIN THE MANUAL\nStage 4, step 8"
+ },
+ "runoff": {
+  "title": "Surface runoff",
+  "heads": [
+   "Size",
+   "Status",
+   "In the manual"
+  ],
+  "text": "Helper layer · rest of the system\n\nRain and snowmelt running downhill; the ditch splits it at its high point and sends it around both sides of the site.\n\nCentre on it\nShown\nSIZE\n\nAnimated in the model. Not a size.\n\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nHelper layer, not a numbered part. Published rule: runoff is never led toward the spring. On a shallow V swale, runoff runs straight at the spring unless the ditch catches it.\n\nIN THE MANUAL\nHow a hillside spring system works\nStage 2, step 2\n\nSources named: NC State, Shasta County."
+ }
+}

@@ -1,0 +1,113 @@
+Build steps
+
+Showing
+
+Finished system
+
+Step through the build in the manual’s order: Stage 1 (Prepare) first, then Stages 2 to 7.
+
+Start: Stage 1 · Prepare
+Stage 1 · Prepare
+•
+Prepare
+Stage 2 · Divert surface water first
+1
+Mark the ditch
+2
+Direction
+3
+Dig
+4
+Limits
+5
+Finish
+Judgment
+6
+Temporary channel
+Stage 3 · Open the spring
+1
+Follow the water
+2
+How far back
+3
+Find the eye
+4
+How far down
+5
+How to recognize it
+Judgment
+6
+Stop on it
+Judgment
+7
+Clean the cut
+Stage 4 · Build the wall and the gravel bed
+1
+Key trench
+2
+Key depth
+Judgment
+3
+Wall
+4
+Pipe through the wall
+5
+Collector
+6
+Gravel
+7
+Never dam the spring
+8
+Membrane
+9
+Clay cap
+10
+Second membrane
+11
+Backfill
+Stage 5 · Set the spring box
+1
+Place it
+2
+Base
+Judgment
+3
+Inlet
+4
+Overflow
+5
+Supply outlet
+6
+Drain
+7
+Vent
+Judgment
+8
+Lid
+9
+Grade
+10
+Frost
+Judgment
+Stage 6 · Run the supply line
+1
+Trench
+2
+Pipe
+Judgment
+3
+Grade
+4
+Bedding
+Judgment
+5
+Raw water tap
+Stage 7 · Finish
+1
+Protect
+2
+Record
+Judgment
+3
+Disinfect and test
+Finished system

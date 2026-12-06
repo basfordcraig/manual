@@ -1,0 +1,121 @@
+{
+ "tightLayer": {
+  "lengthcut": 13036,
+  "nocut": 74
+ },
+ "eye": {
+  "lengthcut": 4290,
+  "nocut": 0,
+  "lengthcut+dims": 7786,
+  "step3-3": 9699
+ },
+ "cut": {
+  "lengthcut": 2423,
+  "nocut": 0,
+  "lengthcut+dims": 24860,
+  "step3-3": 7780
+ },
+ "keyTrench": {
+  "lengthcut": 0,
+  "nocut": 0,
+  "lengthcut+dims": 0,
+  "step4-1": 0
+ },
+ "cutoffWall": {
+  "lengthcut": 665,
+  "nocut": 0
+ },
+ "solidPipe": {
+  "lengthcut": 243,
+  "nocut": 0
+ },
+ "collectorPipe": {
+  "lengthcut": 2286,
+  "nocut": 0
+ },
+ "gravelBed": {
+  "lengthcut": 5654,
+  "nocut": 0
+ },
+ "membrane": {
+  "lengthcut": 53,
+  "nocut": 0
+ },
+ "clayCap": {
+  "lengthcut": 1706,
+  "nocut": 0
+ },
+ "secondMembrane": {
+  "lengthcut": 203,
+  "nocut": 0
+ },
+ "soilCover": {
+  "lengthcut": 8456,
+  "nocut": 18417
+ },
+ "groundwater": {
+  "lengthcut": 239,
+  "nocut": 0,
+  "step3-3": 6624
+ },
+ "tempChannel": {
+  "lengthcut": 0,
+  "nocut": 0,
+  "step2-6": 3861,
+  "step3-3": 5366
+ },
+ "diversionDitch": {
+  "lengthcut": 7283,
+  "nocut": 22527
+ },
+ "springBox": {
+  "lengthcut": 8161,
+  "nocut": 13430
+ },
+ "boxFrostHeight": {
+  "lengthcut": 4132,
+  "nocut": 6921,
+  "lengthcut+dims": 11288
+ },
+ "lid": {
+  "lengthcut": 20859,
+  "nocut": 32776
+ },
+ "inlet": {
+  "lengthcut": 528,
+  "nocut": 0
+ },
+ "overflow": {
+  "lengthcut": 0,
+  "nocut": 11961
+ },
+ "supplyOutlet": {
+  "lengthcut": 175,
+  "nocut": 0
+ },
+ "drain": {
+  "lengthcut": 9033,
+  "nocut": 9193
+ },
+ "vent": {
+  "lengthcut": 2993,
+  "nocut": 2993
+ },
+ "supplyLine": {
+  "lengthcut": 2510,
+  "nocut": 0
+ },
+ "keepClear": {
+  "lengthcut": 3266,
+  "nocut": 4139,
+  "lengthcut+dims": 3217
+ },
+ "nativeSoil": {
+  "lengthcut": 127377,
+  "nocut": 239184
+ },
+ "runoff": {
+  "lengthcut": 0,
+  "nocut": 0
+ }
+}

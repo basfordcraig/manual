@@ -18,7 +18,14 @@ export function createStepsPanel(app) {
   const backBtn = h('button', { class: 'btn', type: 'button', onclick: () => app.prevStep() }, icon(ICONS.back, 18), 'Back');
   const listBtn = h('button', { class: 'btn', type: 'button', 'aria-expanded': 'false', onclick: () => toggleList() }, icon(ICONS.list, 18), 'Step list');
   const nextBtn = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => app.nextStep() }, 'Next', icon(ICONS.next, 18));
-  const nav = h('div', { class: 'step-nav' }, backBtn, listBtn, nextBtn);
+  // the way out of the steps, always in reach: back to the finished system, as it was before
+  const doneBtn = h('button', { class: 'btn step-exit', type: 'button', 'aria-label': 'Leave the steps and show the finished system', onclick: () => leave() }, 'Finished system');
+  const nav = h('div', { class: 'step-nav' }, backBtn, listBtn, doneBtn, nextBtn);
+  function leave() {
+    listOpen = false;
+    listBtn.setAttribute('aria-expanded', 'false');
+    app.showFinished();
+  }
   const card = h('div', { class: 'step-card' });
   const list = h('div', { class: 'step-list' });
   const fixed = h('div', { class: 'panel-fixed' }, nav);
@@ -95,6 +102,15 @@ export function createStepsPanel(app) {
 
   function renderList(current) {
     const kids = [];
+    // first in the list, so leaving the steps never needs a scroll to the end
+    kids.push(
+      h(
+        'button',
+        { class: 'step-item step-finished', type: 'button', 'aria-current': current ? null : 'step', onclick: () => leave() },
+        h('span', { class: 'step-num' }, icon(ICONS.pass, 16)),
+        h('span', { class: 'step-item-name' }, 'Finished system', current ? h('span', { class: 'fine block' }, 'Leave the steps') : null),
+      ),
+    );
     for (const g of stages) {
       kids.push(h('h4', { class: 'list-head' }, `Stage ${g.stage} · ${g.name}`));
       kids.push(
@@ -126,23 +142,6 @@ export function createStepsPanel(app) {
         ),
       );
     }
-    kids.push(
-      h(
-        'button',
-        {
-          class: 'step-item step-finished',
-          type: 'button',
-          'aria-current': current ? null : 'step',
-          onclick: () => {
-            listOpen = false;
-            listBtn.setAttribute('aria-expanded', 'false');
-            app.goStep(null);
-          },
-        },
-        h('span', { class: 'step-num' }, icon(ICONS.pass, 16)),
-        h('span', { class: 'step-item-name' }, 'Finished system'),
-      ),
-    );
     setKids(list, kids);
   }
 

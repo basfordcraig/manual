@@ -1,0 +1,156 @@
+My site
+Defaults (placeholders)
+New site
+Rename
+Duplicate
+Delete
+Compare
+Site sheet
+0 of 15 measured
+
+Placeholder defaults, not measurements. Change a value and it is saved as a new site; the defaults stay as they are.
+
+SITE VALUES
+Cut width at the eye (uphill end)
+4 ft 6 in
+Craig's description
+Measured
+
+This model draws 4 ft to 5 ft.
+
+From the manual
+Cut width at the downhill end
+7 ft 6 in
+Craig's description
+Measured
+
+This model draws 7 ft to 8 ft.
+
+Reading not confirmed by Craig: read as the width where the spring's water runs off.
+
+From the manual
+Hillside slope above the spring
+25%
+Placeholder
+Measured
+
+This model draws 8% to 50%.
+
+Hillside slope below the flat spot
+25%
+Placeholder
+Measured
+
+This model draws 0% to 50%.
+
+Added by the model. The site description gives no slope below the flat spot. Starts equal to the slope above.
+
+Flat spot, length (up and down the hill)
+10 ft
+Placeholder
+Measured
+
+This model draws 4 ft to 30 ft.
+
+Flat spot, width (across the hill)
+8 ft
+Placeholder
+Measured
+
+This model draws 4 ft to 20 ft.
+
+Shallow V dip (swale), depth
+1 ft 6 in
+Placeholder
+Measured
+
+This model draws 0 in to 4 ft.
+
+Shallow V dip (swale), width
+20 ft
+Placeholder
+Measured
+
+This model draws 10 ft to 40 ft.
+
+Depth from original ground to the tight layer at the eye
+4 ft
+Placeholder
+Measured
+
+This model draws 2 ft to 10 ft. Manual minimum: 3 ft.
+
+From the manual
+The cut ends on rock
+Placeholder
+Checked on site
+From the manual
+Slope of the tight layer (downhill)
+8%
+Placeholder
+Measured
+
+This model draws 0% to 20%.
+
+Length of the cut, old outlet back to the eye
+12 ft
+Placeholder
+Measured
+
+This model draws 6 ft to 25 ft.
+
+From the manual
+Distance from the eye down to the point of the wall
+8 ft
+Placeholder
+Measured
+
+This model draws 4 ft to 20 ft.
+
+Kept at least 1 ft shorter than the cut.
+
+Distance from the wall to the spring box
+15 ft
+Placeholder
+Measured
+
+This model draws 8 ft to 40 ft.
+
+From the manual
+Fall from the wall to the spring box
+3 ft
+Placeholder
+Measured
+
+This model draws 6 in to 8 ft.
+
+From the manual
+Soil cover over the gravel
+5 ft
+Published
+
+This model draws 3 ft to 8 ft. Manual minimum: 5 ft.
+
+From the manual
+Spring box height
+6 ft
+Judgment
+
+This model draws 4 ft to 8 ft. Manual minimum: 4 ft.
+
+From the manual
+Frost depth
+4 ft 6 in
+Published
+
+This model draws 2 ft to 7 ft. Manual: 4 ft 6 in.
+
+From the manual
+Reset to defaults
+NOTE FOR THIS SITE
+Sizes the manual gives no number for
+11 sizes, all at the default
+Site questions that would change the plan
+0 of 10 answered
+Share and back up
+No server: phone to laptop by file or text

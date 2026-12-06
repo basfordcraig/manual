@@ -1,0 +1,607 @@
+{
+ "before": {
+  "demo": "none",
+  "stepId": null,
+  "fails": [],
+  "modelDemo": "none",
+  "pipeOpen": true,
+  "bodies": [
+   "waterBox",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "box",
+   "overflow"
+  ],
+  "section": "corner",
+  "uiSection": "corner",
+  "overlays": "runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "",
+  "cam": "0 1.76 3.21 90.52 -1.2 0.85",
+  "badge": "",
+  "summary": "All 15 checks pass",
+  "failTexts": [],
+  "labels": [
+   "Frost depth4 ft 6 inPublished",
+   "Original outlet",
+   "Point downhill"
+  ]
+ },
+ "ditchWrong": {
+  "demo": "ditchWrong",
+  "stepId": null,
+  "fails": [
+   {
+    "id": 14,
+    "reasons": [
+     "highPointNotTopCentre",
+     "armEndPonds",
+     "armTowardSpring",
+     "armEndsTooHigh",
+     "runoffReachesSpring"
+    ],
+    "lines": [
+     "The high point of the ditch is not at the top center. It must be: high point at the top center.",
+     "An arm of the ditch ends in a pocket where water would stand {endPocket} deep. Its floor does not run out to the ground surface. Leave no low spots where water ponds.",
+     "An arm of the ditch runs toward the spring. Both arms run downhill, away from the spring. Runoff is never led toward the spring.",
+     "An arm of the ditch ends too high (now {endBelow} below the spring box). Both arms end below the level of the spring box.",
+     "Runoff from uphill still reaches the spring. Runoff is never led toward the spring."
+    ]
+   }
+  ],
+  "modelDemo": "ditchWrong",
+  "pipeOpen": true,
+  "bodies": [
+   "waterBox",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 26,
+   "caught": 22
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "box",
+   "overflow"
+  ],
+  "section": "none",
+  "uiSection": "corner",
+  "overlays": "runoff,runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "diversionDitch",
+  "cam": "0 7.1 -12.75 579.33 0 0",
+  "badge": "1",
+  "summary": "1 of 15 checks fail",
+  "failTexts": [
+   "14. The ditch carries runoff away from the spring / The high point of the ditch is not at the top center. It must be: high point at the top center. / An arm of the ditch ends in a pocket where water would stand 8 in deep. Its floor does not run out to the ground surface. Leave no low spots where water ponds. / An arm of the ditch runs toward the spring. Both arms run downhill, away from the spring. Runoff is never led toward the spring. / An arm of the ditch ends too high (now minus 11 ft 4 in below the spring box). Both arms end below the level of the spring box. / Runoff from uphill still reaches the spring. Runoff is never led toward the spring."
+  ],
+  "labels": [
+   "Frost depth4 ft 6 inPublished",
+   "Arm leads toward the spring",
+   "Diversion ditch and berm"
+  ]
+ },
+ "ditchWrongAfterSlider": {
+  "demo": "ditchWrong",
+  "stepId": null,
+  "fails": [
+   {
+    "id": 9,
+    "reasons": [
+     "outletAboveWater"
+    ],
+    "lines": [
+     "The water would stand below the supply outlet: the overflow is {waterShort} too low. The water stands at the overflow level, and the supply outlet leaves from below it. In the model, use less fall to the box or a taller box."
+    ]
+   },
+   {
+    "id": 14,
+    "reasons": [
+     "highPointNotTopCentre",
+     "armEndPonds",
+     "armTowardSpring",
+     "armEndsTooHigh",
+     "runoffReachesSpring"
+    ],
+    "lines": [
+     "The high point of the ditch is not at the top center. It must be: high point at the top center.",
+     "An arm of the ditch ends in a pocket where water would stand {endPocket} deep. Its floor does not run out to the ground surface. Leave no low spots where water ponds.",
+     "An arm of the ditch runs toward the spring. Both arms run downhill, away from the spring. Runoff is never led toward the spring.",
+     "An arm of the ditch ends too high (now {endBelow} below the spring box). Both arms end below the level of the spring box.",
+     "Runoff from uphill still reaches the spring. Runoff is never led toward the spring."
+    ]
+   },
+   {
+    "id": 15,
+    "reasons": [
+     "outletAboveWater"
+    ],
+    "lines": [
+     "The pipe from the wall arrives too low for this box: the water would stand below the supply outlet (the overflow is {waterShort} too low). This is not a lack of fall. In the model, use less fall to the box or a taller box."
+    ]
+   }
+  ],
+  "modelDemo": "ditchWrong",
+  "pipeOpen": true,
+  "bodies": [
+   "waterBox",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 26,
+   "caught": 22
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "box",
+   "overflow"
+  ],
+  "section": "none",
+  "uiSection": "corner",
+  "overlays": "runoff,runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "diversionDitch",
+  "cam": "0 7.1 -12.75 579.33 0 0",
+  "badge": "3",
+  "summary": "3 of 15 checks fail",
+  "failTexts": [
+   "9. Box inlet and overflow sit below the collector pipeThe water would stand below the supply outlet: the overflow is 1 1/2 in too low. The water stands at the overflow level, and the supply outlet leaves from below it. In the model, use less fall to the box or a taller box.",
+   "14. The ditch carries runoff away from the springThe high point of the ditch is not at the top center. It must be: high point at the top center.An arm of the ditch ends in a pocket where water would stand 8 in deep. Its floor does not run out to the ground surface. Leave no low spots where water ponds.An arm of the ditch runs toward the spring. Both arms run downhill, away from the spring. Runoff is never led toward the spring.An arm of the ditch ends too high (now minus 11 ft 6 1/2 in below the spring box). Both arms end below the level of the spring box.Runoff from uphill still reaches the spring. Runoff is never led toward the spring.",
+   "15. Enough fall for the box and the overflowThe pipe from the wall arrives too low for this box: the water would stand below the supply outlet (the overflow is 1 1/2 in too low). This is not a lack of fall. In the model, use less fall to the box or a taller box."
+  ],
+  "labels": [
+   "Screened outfall, to daylight",
+   "Frost depth4 ft 6 inPublished",
+   "Arm leads toward the spring",
+   "Screened end, rock apron",
+   "Diversion ditch and berm"
+  ]
+ },
+ "ditchWrongOff": {
+  "demo": "none",
+  "stepId": null,
+  "fails": [],
+  "modelDemo": "none",
+  "pipeOpen": true,
+  "bodies": [
+   "waterBox",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "box",
+   "overflow"
+  ],
+  "section": "corner",
+  "uiSection": "corner",
+  "overlays": "runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "",
+  "cam": "0 1.76 3.21 90.52 -1.2 0.85",
+  "badge": "",
+  "summary": "All 15 checks pass",
+  "failTexts": [],
+  "labels": [
+   "Frost depth4 ft 6 inPublished",
+   "Original outlet",
+   "Point downhill"
+  ]
+ },
+ "pipeBlocked": {
+  "demo": "pipeBlocked",
+  "stepId": null,
+  "fails": [
+   {
+    "id": 6,
+    "reasons": [
+     "pipeBlocked"
+    ],
+    "lines": [
+     "The pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out."
+    ]
+   }
+  ],
+  "modelDemo": "pipeBlocked",
+  "pipeOpen": false,
+  "bodies": [
+   "waterBackedUp",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "backup"
+  ],
+  "section": "length",
+  "uiSection": "corner",
+  "overlays": "water,runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "solidPipe,cutoffWall",
+  "cam": "3.52 1.76 3.21 95.53 -1.01 1.15",
+  "badge": "1",
+  "summary": "1 of 15 checks fail",
+  "failTexts": [
+   "6. Never dam the spring: the pipe stays open / The pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out."
+  ],
+  "labels": [
+   "The eye: water enters here",
+   "Capped end",
+   "Solid pipe through the wall",
+   "Cutoff wall (dam)"
+  ]
+ },
+ "pipeBlockedAfterSlider": {
+  "demo": "pipeBlocked",
+  "stepId": null,
+  "fails": [
+   {
+    "id": 6,
+    "reasons": [
+     "pipeBlocked"
+    ],
+    "lines": [
+     "The pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out."
+    ]
+   },
+   {
+    "id": 9,
+    "reasons": [
+     "outletAboveWater"
+    ],
+    "lines": [
+     "The water would stand below the supply outlet: the overflow is {waterShort} too low. The water stands at the overflow level, and the supply outlet leaves from below it. In the model, use less fall to the box or a taller box."
+    ]
+   },
+   {
+    "id": 15,
+    "reasons": [
+     "outletAboveWater"
+    ],
+    "lines": [
+     "The pipe from the wall arrives too low for this box: the water would stand below the supply outlet (the overflow is {waterShort} too low). This is not a lack of fall. In the model, use less fall to the box or a taller box."
+    ]
+   }
+  ],
+  "modelDemo": "pipeBlocked",
+  "pipeOpen": false,
+  "bodies": [
+   "waterBackedUp",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "backup"
+  ],
+  "section": "length",
+  "uiSection": "corner",
+  "overlays": "water,runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "solidPipe,cutoffWall",
+  "cam": "3.52 1.76 3.21 95.53 -1.01 1.15",
+  "badge": "3",
+  "summary": "3 of 15 checks fail",
+  "failTexts": [
+   "6. Never dam the spring: the pipe stays openThe pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.",
+   "9. Box inlet and overflow sit below the collector pipeThe water would stand below the supply outlet: the overflow is 1 1/2 in too low. The water stands at the overflow level, and the supply outlet leaves from below it. In the model, use less fall to the box or a taller box.",
+   "15. Enough fall for the box and the overflowThe pipe from the wall arrives too low for this box: the water would stand below the supply outlet (the overflow is 1 1/2 in too low). This is not a lack of fall. In the model, use less fall to the box or a taller box."
+  ],
+  "labels": [
+   "Frost depth4 ft 6 inPublished",
+   "The eye: water enters here",
+   "Capped end",
+   "Solid pipe through the wall",
+   "Cutoff wall (dam)"
+  ]
+ },
+ "pipeBlockedOff": {
+  "demo": "none",
+  "stepId": null,
+  "fails": [],
+  "modelDemo": "none",
+  "pipeOpen": true,
+  "bodies": [
+   "waterBox",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "box",
+   "overflow"
+  ],
+  "section": "corner",
+  "uiSection": "corner",
+  "overlays": "runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "",
+  "cam": "0 1.76 3.21 90.52 -1.2 0.85",
+  "badge": "",
+  "summary": "All 15 checks pass",
+  "failTexts": [],
+  "labels": [
+   "Frost depth4 ft 6 inPublished",
+   "Original outlet",
+   "Point downhill"
+  ]
+ },
+ "direct": {
+  "demo": "pipeBlocked",
+  "stepId": null,
+  "fails": [
+   {
+    "id": 6,
+    "reasons": [
+     "pipeBlocked"
+    ],
+    "lines": [
+     "The pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out."
+    ]
+   }
+  ],
+  "modelDemo": "pipeBlocked",
+  "pipeOpen": false,
+  "bodies": [
+   "waterBackedUp",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "backup"
+  ],
+  "section": "length",
+  "uiSection": "corner",
+  "overlays": "water,runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "solidPipe,cutoffWall",
+  "cam": "3.52 1.76 3.21 95.53 -1.01 1.15",
+  "badge": "1",
+  "summary": "1 of 15 checks fail",
+  "failTexts": [
+   "6. Never dam the spring: the pipe stays open / The pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out."
+  ],
+  "labels": [
+   "The eye: water enters here",
+   "Capped end",
+   "Solid pipe through the wall",
+   "Cutoff wall (dam)"
+  ]
+ },
+ "stepFromDemo": {
+  "demo": "none",
+  "stepId": "4-6",
+  "fails": [],
+  "modelDemo": "none",
+  "pipeOpen": true,
+  "bodies": [
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "channel"
+  ],
+  "section": "length",
+  "uiSection": "corner",
+  "overlays": "dimensions,runoffDitch,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "gravelBed",
+  "cam": "3.52 -0.28 3.21 72.24 -1.01 1.15",
+  "badge": "",
+  "summary": "All 15 checks pass",
+  "failTexts": [],
+  "labels": [
+   "Original outlet",
+   "Point downhill",
+   "Cut width, downhill end7 ft 6 inCraig's description",
+   "Gravel around pipeat least 10 inPublished",
+   "Gravel around pipeat least 10 inPublished",
+   "Gravel bed"
+  ]
+ },
+ "backToFinished": {
+  "demo": "none",
+  "stepId": null,
+  "fails": [],
+  "modelDemo": "none",
+  "pipeOpen": true,
+  "bodies": [
+   "waterBox",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "box",
+   "overflow"
+  ],
+  "section": "corner",
+  "uiSection": "corner",
+  "overlays": "runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "",
+  "cam": "0 1.76 3.21 101.26 -0.73 1.08",
+  "badge": "",
+  "summary": "All 15 checks pass",
+  "failTexts": [],
+  "labels": [
+   "Original outlet",
+   "Frost depth4 ft 6 inPublished"
+  ]
+ },
+ "afterReload": {
+  "demo": "none",
+  "stepId": null,
+  "fails": [],
+  "modelDemo": "none",
+  "pipeOpen": true,
+  "bodies": [
+   "waterBox",
+   "waterInPipes"
+  ],
+  "runoff": {
+   "n": 33,
+   "reach": 0,
+   "caught": 31
+  },
+  "gw": [
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "tight",
+   "gravel",
+   "gravel",
+   "gravel",
+   "pipe",
+   "box",
+   "overflow"
+  ],
+  "section": "corner",
+  "uiSection": "corner",
+  "overlays": "runoffDitch,frost,labels",
+  "uiOverlays": "{\"dimensions\":false,\"water\":false,\"runoff\":false,\"frost\":true}",
+  "runoffDitch": true,
+  "highlight": "",
+  "cam": "3.52 1.76 3.21 95.53 -1.01 1.15",
+  "badge": "",
+  "summary": "All 15 checks pass",
+  "failTexts": [],
+  "labels": [
+   "Frost depth4 ft 6 inPublished",
+   "Original outlet"
+  ]
+ },
+ "log": [
+  "console.warning: [.WebGL-0xcdc003baa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0xcdc003baa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0xcdc003baa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "console.warning: [.WebGL-0xcdc003baa00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ]
+}
