@@ -26,36 +26,6 @@ const norm3 = (a) => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 
-/** Thin a 3D polyline: drop points that lie on the line between their neighbours. */
-function simplify(points, tol = 0.01) {
-  if (points.length <= 2) return points.slice();
-  const keep = [points[0]];
-  let anchor = 0;
-  for (let i = 1; i < points.length - 1; i++) {
-    const a = points[anchor];
-    const c = points[i + 1];
-    let ok = true;
-    for (let j = anchor + 1; j <= i; j++) {
-      const b = points[j];
-      const ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-      const l = Math.hypot(ac[0], ac[1], ac[2]) || 1;
-      const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-      const t = (ab[0] * ac[0] + ab[1] * ac[1] + ab[2] * ac[2]) / (l * l);
-      const d = Math.hypot(ab[0] - ac[0] * t, ab[1] - ac[1] * t, ab[2] - ac[2] * t);
-      if (d > tol) {
-        ok = false;
-        break;
-      }
-    }
-    if (!ok) {
-      keep.push(points[i]);
-      anchor = i;
-    }
-  }
-  keep.push(points[points.length - 1]);
-  return keep;
-}
-
 /**
  * @param {object} L layout
  * @returns {Array<object>} body descriptors with `mesh` ({positions, index})
@@ -68,9 +38,17 @@ export function buildSolidBodies(L) {
     out.push({ id, partId, material, kind: 'solid', mesh, capPriority, stateFlag, explodeRank, ...extra });
   };
   const pw = W.pipeWallDrawn;
+  // Water in the pipes is drawn as one rod per unbroken run of pipe (no end
+  // discs inside a run): collector + pipe to the box + inlet; supply outlet +
+  // supply line; overflow.
   const waterRods = [];
   const waterR = (r) => r * 0.93;
+  const runIn = []; // from the collector to the inside of the box
+  const runSupply = [];
   const blocked = state.demo === 'pipeBlocked' || state.pipeOpen === false;
+  // Water runs to the house only when it stands above the bottom of the supply
+  // outlet (it stands at the overflow level, or at the rim with no overflow).
+  const waterToSupply = state.inlet && state.solidPipe && !blocked && Math.min(L.box.waterLevel, L.box.rim) > L.box.supplyInvert + 1e-6;
 
   // ----------------------------------------------------------- cutoff wall
   if (state.wall) {
@@ -117,14 +95,14 @@ export function buildSolidBodies(L) {
       }
     }
     add('collectorSlots', 'collectorPipe', 'pipeSlotted', mergeMeshes(slots), CAP.pipe, 'collector', RANK.bedPipes, { detail: 'slots', dark: true });
-    waterRods.push(tube([p0, p1], waterR(c.radius), 0, 10));
+    runIn.push(p0, p1);
   }
 
   // ------------------------------------------- solid pipe through the wall
   if (state.solidPipe) {
     const s = L.solidPipe;
     add('solidPipe', 'solidPipe', 'pipeWater', tube(s.points, s.radius + pw, s.radius, 16), CAP.pipe, 'solidPipe', RANK.bedPipes);
-    if (!blocked) waterRods.push(tube(s.points, waterR(s.radius), 0, 10));
+    if (!blocked) runIn.push(...s.points);
   }
 
   // ------------------------------------------------------------ spring box
@@ -203,7 +181,7 @@ export function buildSolidBodies(L) {
     const path = [[vx, lidTop - 0.02, vz], ...arcPoints([vx + br, yStraight, vz], [-1, 0, 0], [0, 1, 0], br, Math.PI, 8)];
     const endX = vx + 2 * br;
     path.push([endX, yStraight - br * 0.8, vz]);
-    add('vent', 'vent', 'pipeWater', tube(path, rV + pw, rV, 12), CAP.pipe, 'vent', RANK.site);
+    add('vent', 'vent', 'lid', tube(path, rV + pw, rV, 12), CAP.pipe, 'vent', RANK.site);
     const sT = W.screenDrawn;
     add('ventScreen', 'vent', 'steel', tube([[endX, yStraight - br * 0.8 + 0.002, vz], [endX, yStraight - br * 0.8 - sT, vz]], rV + pw + 0.004, 0, 12), CAP.pipe, 'vent', RANK.site, { detail: 'screen' });
   }
@@ -219,7 +197,7 @@ export function buildSolidBodies(L) {
     const stub = tube([p0, p1], rO, ip.radius, 16);
     const collar = tube([[p0[0] - t[0] * col, p0[1] - t[1] * col, p0[2] - t[2] * col], [p0[0] + t[0] * 0.002, p0[1] + t[1] * 0.002, p0[2] + t[2] * 0.002]], rO + col / 2, rO + 0.003, 16);
     add('inlet', 'inlet', 'pipeWater', mergeMeshes([stub, collar]), CAP.pipe, 'inlet', RANK.site);
-    if (state.solidPipe && !blocked) waterRods.push(tube([p0, p1], waterR(ip.radius), 0, 10));
+    if (state.solidPipe && !blocked) runIn.push(p0, p1);
   }
 
   // overflow: screened end onto a rock apron
@@ -264,13 +242,13 @@ export function buildSolidBodies(L) {
     const p = so.points[0];
     const sT = W.screenDrawn;
     add('supplyScreen', 'supplyOutlet', 'steel', tube([[p[0], p[1], p[2] + 0.002], [p[0], p[1], p[2] - sT]], so.radius + pw + 0.012, 0, 10), CAP.pipe, 'supply', RANK.site, { detail: 'screen' });
-    if (state.inlet && state.solidPipe && !blocked) waterRods.push(tube(so.points, waterR(so.radius), 0, 8));
+    if (waterToSupply) runSupply.push(...so.points);
   }
   if (state.supplyLine) {
     const sl = L.supplyLine;
-    const pts = simplify(sl.points, 0.008);
-    add('supplyLine', 'supplyLine', 'pipeWater', tube(pts, sl.radius + pw, sl.radius, 10), CAP.pipe, 'supplyLine', RANK.site);
-    if (state.supply && boxUp && state.inlet && state.solidPipe && !blocked) waterRods.push(tube(pts, waterR(sl.radius), 0, 8));
+    // the layout's own points: the frost cover is worked out for exactly this line
+    add('supplyLine', 'supplyLine', 'pipeWater', tube(sl.points, sl.radius + pw, sl.radius, 10), CAP.pipe, 'supplyLine', RANK.site);
+    if (state.supply && boxUp && waterToSupply) runSupply.push(...sl.points);
   }
 
   // drain: at the floor, valve outside the box, screened outfall
@@ -291,6 +269,8 @@ export function buildSolidBodies(L) {
     add('drainScreen', 'drain', 'steel', tube([[e[0] - t[0] * 0.002, e[1] - t[1] * 0.002, e[2] - t[2] * 0.002], [e[0] + t[0] * sT, e[1] + t[1] * sT, e[2] + t[2] * sT]], dr.radius + pw + 0.004, 0, 12), CAP.pipe, 'drain', RANK.site, { detail: 'screen' });
   }
 
+  if (runIn.length >= 2) waterRods.push(tube(runIn, waterR(L.solidPipe.radius), 0, 10));
+  if (runSupply.length >= 2) waterRods.push(tube(runSupply, waterR(L.supplyOutlet.radius), 0, 8));
   if (waterRods.length) {
     add('waterInPipes', 'groundwater', 'water', mergeMeshes(waterRods), CAP.water, 'solidPipe', RANK.bedPipes, { detail: 'pipeWater' });
   }

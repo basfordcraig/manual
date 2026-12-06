@@ -1,0 +1,12 @@
+[
+ {"name":"final-top-ortho","state":"final","ortho":16,"eye":[0,200,6],"target":[0,0,6],"up":[0,0,-1],"w":1100,"h":1100,"edges":false},
+ {"name":"final-box","state":"final","eye":[10,7,36],"target":[0,-0.5,25],"fov":30},
+ {"name":"4-9-clay","state":"4-9","eye":[8,9,-9],"target":[0,1,2],"fov":32},
+ {"name":"4-9-clay-wingend","state":"4-9","eye":[11,6,6],"target":[5,1.2,2.6],"fov":22,"wire":["clayCap"]},
+ {"name":"4-10-fillLower","state":"4-10","eye":[14,14,24],"target":[0,2,6],"fov":32},
+ {"name":"5-2-channel","state":"5-2","eye":[-12,9,34],"target":[0,-1,20],"fov":34},
+ {"name":"final-ditch-end","state":"final","eye":[52,10,52],"target":[34,-5,38],"fov":30},
+ {"name":"final-ditch-apex","state":"final","eye":[14,26,-30],"target":[0,14,-50],"fov":34},
+ {"name":"final-cut-x0","state":"final","eye":[-22,6,6],"target":[0,0.5,6],"fov":28,"clip":[[1,0,0,0]],"doubleSide":true},
+ {"name":"final-cut-x0-box","state":"final","eye":[-16,2,25],"target":[0,-2,25],"fov":28,"clip":[[1,0,0,0]],"doubleSide":true}
+]

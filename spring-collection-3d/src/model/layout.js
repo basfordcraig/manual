@@ -20,8 +20,113 @@ import {
 } from './geom2d.js';
 import { traceRunoff } from './flows.js';
 
+/** Thin a 3D polyline: drop points that lie within `tol` of the line between the points kept. */
+/**
+ * Fill the hollows of a height grid: every cell is raised to the level water
+ * would stand at before it spills to the edge of the grid (priority flood).
+ * @param {Float64Array} hgt nx * nz heights, row by row
+ * @returns {Float64Array} filled heights
+ */
+export function fillHollows(hgt, nx, nz) {
+  const out = new Float64Array(hgt.length).fill(Infinity);
+  const heapH = [];
+  const heapC = [];
+  const less = (a, b) => heapH[a] < heapH[b] || (heapH[a] === heapH[b] && heapC[a] < heapC[b]);
+  const swap = (a, b) => {
+    const th = heapH[a];
+    const tc = heapC[a];
+    heapH[a] = heapH[b];
+    heapC[a] = heapC[b];
+    heapH[b] = th;
+    heapC[b] = tc;
+  };
+  const push = (v, c) => {
+    let i = heapH.length;
+    heapH.push(v);
+    heapC.push(c);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!less(i, p)) break;
+      swap(i, p);
+      i = p;
+    }
+  };
+  const pop = () => {
+    const c = heapC[0];
+    const n = heapH.length - 1;
+    swap(0, n);
+    heapH.pop();
+    heapC.pop();
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1;
+      const r = l + 1;
+      let m = i;
+      if (l < n && less(l, m)) m = l;
+      if (r < n && less(r, m)) m = r;
+      if (m === i) break;
+      swap(i, m);
+      i = m;
+    }
+    return c;
+  };
+  for (let k = 0; k < nz; k++) {
+    for (let i = 0; i < nx; i++) {
+      if (i === 0 || k === 0 || i === nx - 1 || k === nz - 1) {
+        out[k * nx + i] = hgt[k * nx + i];
+        push(hgt[k * nx + i], k * nx + i);
+      }
+    }
+  }
+  while (heapH.length) {
+    const c = pop();
+    const i = c % nx;
+    const k = (c - i) / nx;
+    for (let dk = -1; dk <= 1; dk++) {
+      for (let di = -1; di <= 1; di++) {
+        if (!di && !dk) continue;
+        const ii = i + di;
+        const kk = k + dk;
+        if (ii < 0 || kk < 0 || ii >= nx || kk >= nz) continue;
+        const cc = kk * nx + ii;
+        if (out[cc] !== Infinity) continue;
+        out[cc] = hgt[cc] > out[c] ? hgt[cc] : out[c];
+        push(out[cc], cc);
+      }
+    }
+  }
+  return out;
+}
+
+export function simplifyPolyline(points, tol = 0.01) {
+  if (points.length <= 2) return points.slice();
+  const keep = [points[0]];
+  let anchor = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = points[anchor];
+    const c = points[i + 1];
+    const ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const l2 = ac[0] * ac[0] + ac[1] * ac[1] + ac[2] * ac[2] || 1;
+    let ok = true;
+    for (let j = anchor + 1; j <= i; j++) {
+      const b = points[j];
+      const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const t = (ab[0] * ac[0] + ab[1] * ac[1] + ab[2] * ac[2]) / l2;
+      if (Math.hypot(ab[0] - ac[0] * t, ab[1] - ac[1] * t, ab[2] - ac[2] * t) > tol) {
+        ok = false;
+        break;
+      }
+    }
+    if (!ok) {
+      keep.push(points[i]);
+      anchor = i;
+    }
+  }
+  keep.push(points[points.length - 1]);
+  return keep;
+}
+
 // Algorithm constants (not sizes of any part).
-const FILL_FACE_STEEPNESS = 4; // temporary fill face where fill meets a still-open trench
 const EPS = 1e-9;
 
 /**
@@ -217,14 +322,32 @@ export function buildLayout(spec, siteIn, stateIn) {
   let xu = 0;
   for (const p of m1Poly) if (Math.abs(p[1] - zU) < 1e-6) xu = Math.max(xu, Math.abs(p[0]));
   if (xu < 0.5) xu = Math.max(0.5, wE / 2);
+  // The mound is a low ridge: level along its edge (Ecrest), crowned toward its
+  // middle. The strip up the centre line carries the ridge back to the point
+  // where the original ground on the centre line is as high as the ridge. From
+  // that point the ridge runs level and the hollows on both sides of it fall
+  // downhill, so runoff coming down the swale splits to both sides and nothing
+  // ponds behind the mound. (A crown that dropped to zero across the uphill end
+  // of the strip would leave a closed low spot there.)
+  const ms = Math.max(0.25, D.moundSideSlope);
+  const crown = W.moundCrown;
+  const crownR = Math.max(1, xu);
+  const crownAt = (din) => {
+    const u = Math.min(1, Math.max(0, din) / crownR);
+    return crown * (1 - (1 - u) * (1 - u));
+  };
+  const Eridge = Ecrest + crownAt(xu); // ridge level on the centre line of the strip
   const zTieLimit = -(W.siteUphill - 10);
   let zTie = zU;
-  if (O(0, zU) < Ecrest) {
-    const g = (z) => O(0, z) - Ecrest;
-    zTie = g(zTieLimit) < 0 ? zTieLimit : bisect(g, zTieLimit, zU, 50);
+  let tied = true; // does the ridge meet ground that is as high as itself?
+  if (O(0, zU) < Eridge) {
+    const g = (z) => O(0, z) - Eridge;
+    tied = g(zTieLimit) >= 0;
+    zTie = tied ? bisect(g, zTieLimit, zU, 50) : zTieLimit;
   }
   // spine region: the membrane footprint plus a strip up the centre line
   let spine = m1Poly.slice();
+  let spineCrown = null; // the same outline with the strip carried on uphill: the crown is measured from this one
   if (zTie < zU - 0.05 && m1Poly.length >= 3) {
     let start = 0;
     let best = Infinity;
@@ -235,9 +358,10 @@ export function buildLayout(spec, siteIn, stateIn) {
         start = i;
       }
     });
-    spine = [];
-    for (let k = 0; k < m1Poly.length; k++) spine.push(m1Poly[(start + k) % m1Poly.length]);
-    spine.push([-xu, zTie], [xu, zTie]);
+    const ring = [];
+    for (let k = 0; k < m1Poly.length; k++) ring.push(m1Poly[(start + k) % m1Poly.length]);
+    spine = [...ring, [-xu, zTie], [xu, zTie]];
+    if (tied) spineCrown = [...ring, [-xu, zTie - 4 * crownR], [xu, zTie - 4 * crownR]];
   }
   const spineBox = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
   for (const p of spine) {
@@ -246,9 +370,6 @@ export function buildLayout(spec, siteIn, stateIn) {
     spineBox.z0 = Math.min(spineBox.z0, p[1]);
     spineBox.z1 = Math.max(spineBox.z1, p[1]);
   }
-  const ms = Math.max(0.25, D.moundSideSlope);
-  const crown = W.moundCrown;
-  const crownR = Math.max(1, xu);
   /** Mound surface (or -Infinity where it cannot be above ground level `o`). */
   const moundAt = (x, z, o) => {
     if (spine.length < 3) return -Infinity;
@@ -256,10 +377,15 @@ export function buildLayout(spec, siteIn, stateIn) {
     if (reach <= 0) return -Infinity;
     if (x < spineBox.x0 - reach || x > spineBox.x1 + reach || z < spineBox.z0 - reach || z > spineBox.z1 + reach)
       return -Infinity;
+    return moundFull(x, z);
+  };
+  /** The mound surface carried on down its side slope, however far below the ground it is. */
+  const moundFull = (x, z) => {
     const sd = signedDistPolygon(x, z, spine);
     if (sd <= 0) {
-      const u = Math.min(1, -sd / crownR);
-      return Ecrest + crown * (1 - (1 - u) * (1 - u));
+      // along the strip the uphill end does not count as an edge: the ridge stays level up to the tie-in
+      const din = spineCrown && z < zU + crownR ? -signedDistPolygon(x, z, spineCrown) : -sd;
+      return Ecrest + crownAt(din);
     }
     return Ecrest - sd / ms;
   };
@@ -281,10 +407,24 @@ export function buildLayout(spec, siteIn, stateIn) {
     ],
     0.25,
   );
+  // Soil is banked around the box so the ground falls away from the box wall on
+  // every side: level Gpad at the wall, falling padFall across the pad width.
+  const padW = W.boxPadWidth;
+  const padFall = Math.max(0, W.boxPadFall || 0);
   let Gpad = -Infinity;
   for (const p of boxRectPts) {
     const o = O(p[0], p[1]);
     Gpad = Math.max(Gpad, o, moundAt(p[0], p[1], o));
+  }
+  if (padFall > 0) {
+    for (let x = bx0 - padW; x <= bx1 + padW + 1e-9; x += 0.25) {
+      for (let z = zBox0 - padW; z <= zBox1 + padW + 1e-9; z += 0.25) {
+        const d = distToRect(x, z, bx0, bx1, zBox0, zBox1);
+        if (d > padW) continue;
+        const o = O(x, z);
+        Gpad = Math.max(Gpad, Math.max(o, moundAt(x, z, o)) + padFall * d);
+      }
+    }
   }
   const rim = Gpad + D.boxTopAboveGround;
   const boxFloor = rim - S.boxHeight;
@@ -297,8 +437,18 @@ export function buildLayout(spec, siteIn, stateIn) {
   const waterDepth = Math.max(0, Math.min(waterLevel, rim) - boxFloor);
   const gallons = bL * bWd * waterDepth * D.gallonsPerCubicFoot;
   const inBoxOuter = (x, z) => x > bx0 && x < bx1 && z > zBox0 && z < zBox1;
-  const padW = W.boxPadWidth;
-  const padAt = (x, z) => Gpad - Math.max(0, distToRect(x, z, bx0, bx1, zBox0, zBox1) - padW) / ms;
+  const padProfile = (d) => Gpad - padFall * Math.min(d, padW) - Math.max(0, d - padW) / ms;
+  // The banked soil also fills any hollow it would otherwise leave against the
+  // ground beside it (padHollow, worked out below once the ditch is known).
+  let padHollow = null;
+  const padAt = (x, z) => {
+    const p = padProfile(distToRect(x, z, bx0, bx1, zBox0, zBox1));
+    if (padHollow) {
+      const h = padHollow(x, z);
+      if (h > p) return h;
+    }
+    return p;
+  };
 
   // ------------------------------------------------------------------ ditch
   const ditchDepth = D.ditchDepth;
@@ -313,12 +463,12 @@ export function buildLayout(spec, siteIn, stateIn) {
     const half = W.ditchHalfSpan;
     const a0 = clamp(W.ditchArmAngle, 0, 1.2);
     const step = 1.5;
-    const zMax = W.siteDownhill - 12;
+    const zMax = W.siteDownhill - 2 * W.siteEdgeMargin;
     const arms = [];
     for (const sgn of [1, -1]) {
       const pts = [];
       if (!wrong) {
-        const R = half * 0.45;
+        const R = half * W.ditchCornerShare;
         const c = Math.cos(a0);
         const s = Math.sin(a0);
         const xArc0 = Math.max(0, half - R * (1 - s));
@@ -340,26 +490,59 @@ export function buildLayout(spec, siteIn, stateIn) {
         for (let k = 1; k <= nS; k++) pts.push([half, zA + ((zMax - zA) * k) / nS]);
       } else {
         // The mistake: arms that lead downhill toward the centre line, aimed at the spring.
-        const zAim = Math.min(zTie, zU) - 3;
+        const zAim = Math.min(zTie, zU) - W.wrongDitchAimBack;
         const from = [half, -dd];
         const to = [1.5, zAim];
         const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
         const n = Math.max(2, Math.ceil(len / step));
         for (let k = 0; k <= n; k++) pts.push([from[0] + ((to[0] - from[0]) * k) / n, from[1] + ((to[1] - from[1]) * k) / n]);
       }
-      // floor: always falls, never ponds
-      const floor = [O(sgn * pts[0][0], pts[0][1]) - ditchDepth];
-      let end = pts.length - 1;
+      // Floor: always falls, never ponds. Once an arm is below the spring box it
+      // runs out to grade: the floor keeps its minimum fall while the ground
+      // drops away faster, so the ditch gets shallower until its floor meets
+      // the ground and the water runs out onto the hillside. (An arm that
+      // simply stopped while still a full depth below the ground would end in a
+      // blind pocket where the diverted runoff ponds.)
+      const P = [[sgn * pts[0][0], pts[0][1]]];
+      const F = [O(P[0][0], P[0][1]) - ditchDepth];
+      let outfall = false;
       for (let k = 1; k < pts.length; k++) {
-        const dl = Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
-        floor.push(Math.min(O(sgn * pts[k][0], pts[k][1]) - ditchDepth, floor[k - 1] - W.ditchMinGrade * dl));
-        if (!wrong && floor[k] < boxBottom - 0.05 && pts[k][1] > zBox1 + 2) {
-          end = k;
+        const q = [sgn * pts[k][0], pts[k][1]];
+        const a = P[P.length - 1];
+        const dl = Math.hypot(q[0] - a[0], q[1] - a[1]);
+        const f = Math.min(O(q[0], q[1]) - ditchDepth, F[F.length - 1] - W.ditchMinGrade * dl);
+        P.push(q);
+        F.push(f);
+        if (!wrong && f < boxBottom - W.ditchEndBelowBox && q[1] > zBox1 + W.ditchEndPastBox) {
+          outfall = true;
           break;
         }
       }
-      const P = pts.slice(0, end + 1).map((p) => [sgn * p[0], p[1]]);
-      const F = floor.slice(0, end + 1);
+      let daylight = false;
+      if (outfall) {
+        const a = P[P.length - 2];
+        const e = P[P.length - 1];
+        const fe = F[F.length - 1];
+        const len = Math.hypot(e[0] - a[0], e[1] - a[1]) || 1;
+        const ux = (e[0] - a[0]) / len;
+        const uz = (e[1] - a[1]) / len;
+        const sMax = uz > 1e-6 ? Math.max(0, (zMax - e[1]) / uz) : 0;
+        const g = (t) => fe - W.ditchMinGrade * t - O(e[0] + ux * t, e[1] + uz * t); // >= 0: the floor has met the ground
+        let sEnd = sMax;
+        let t0 = 0;
+        for (let t = 0.5; t <= sMax + 1e-9; t += 0.5) {
+          if (g(t) >= 0) {
+            sEnd = bisect(g, t0, t, 30);
+            daylight = true;
+            break;
+          }
+          t0 = t;
+        }
+        if (sEnd > 0.05) {
+          P.push([e[0] + ux * sEnd, e[1] + uz * sEnd]);
+          F.push(fe - W.ditchMinGrade * sEnd);
+        }
+      }
       const line = new Polyline(P, F);
       const dx0 = P[1][0] - P[0][0];
       arms.push({
@@ -370,12 +553,48 @@ export function buildLayout(spec, siteIn, stateIn) {
         endY: F[F.length - 1],
         end: [P[P.length - 1][0], F[F.length - 1], P[P.length - 1][1]],
         bermSide: dx0 >= 0 ? 1 : -1,
+        daylight,
+        endPocket: 0,
       });
+    }
+    // How deep water would stand at the end of each arm before it spills: from
+    // the end, look out in every direction ahead and to the sides for the
+    // lowest place where the groove meets the ground.
+    for (const arm of arms) {
+      const n = arm.points.length;
+      const e = arm.points[n - 1];
+      const a = arm.points[n - 2];
+      const depth = O(e[0], e[2]) - e[1];
+      if (!(depth > 1e-3)) continue;
+      const len = Math.hypot(e[0] - a[0], e[2] - a[2]) || 1;
+      const ux = (e[0] - a[0]) / len;
+      const uz = (e[2] - a[2]) / len;
+      const rMax = dbw / 2 + depth * dss + 6;
+      let spill = Infinity;
+      for (let i = -8; i <= 8; i++) {
+        const ang = (i * Math.PI) / 16; // -90 to +90 degrees off the direction of the arm
+        const c = Math.cos(ang);
+        const sn = Math.sin(ang);
+        const rx = ux * c - uz * sn;
+        const rz = uz * c + ux * sn;
+        const groove = (r) => e[1] + Math.max(0, r - dbw / 2) / dss;
+        const g = (r) => groove(r) - O(e[0] + rx * r, e[2] + rz * r); // >= 0: out of the groove
+        let r0 = 0;
+        for (let r = 0.1; r <= rMax; r += 0.1) {
+          if (g(r) >= 0) {
+            const rr = bisect(g, r0, r, 20);
+            spill = Math.min(spill, Math.max(e[1], groove(rr)));
+            break;
+          }
+          r0 = r;
+        }
+      }
+      arm.endPocket = Number.isFinite(spill) ? Math.max(0, spill - e[1]) : depth;
     }
     const right = arms[0];
     const left = arms[1];
     const path = wrong
-      ? [...right.line.pts.map((p) => p.slice())]
+      ? [...right.line.pts, ...left.line.pts.slice().reverse()].map((p) => p.slice())
       : [...left.line.pts.slice(1).reverse(), ...right.line.pts].map((p) => p.slice());
     const high = wrong ? null : [0, right.floorY[0], -dd];
     return { arms, path, wrong, highPoint: high, apex: [0, -dd] };
@@ -393,7 +612,7 @@ export function buildLayout(spec, siteIn, stateIn) {
       const g = r.val + Math.max(0, r.d - dbw / 2) / dss;
       if (g < groove) groove = g;
       if (bermH > 0 && r.side === arm.bermSide && r.s > 0 && r.s < arm.line.length) {
-        const taper = Math.min(1, (arm.line.length - r.s) / 3, r.s / 0.5 + 0.0);
+        const taper = Math.min(1, (arm.line.length - r.s) / W.bermEndTaper);
         const hgt = bermH * Math.max(0, 1 - Math.abs(r.d - bermC) / bermHalf) * Math.max(0, taper);
         if (hgt > berm) berm = hgt;
       }
@@ -410,6 +629,53 @@ export function buildLayout(spec, siteIn, stateIn) {
     const o = O(x, z);
     return Math.max(o, moundAt(x, z, o));
   };
+  // Soil banked around the box must not leave a low spot where water ponds
+  // ("slope the ground away from the box on every side"). Where the banked soil
+  // would shut in a hollow against the ground beside it, the hollow is filled
+  // level with the place it would spill from. Worked out on a grid: fill the
+  // hollows of the ground with and without the banked soil, and keep the ones
+  // that are there only because of the banked soil.
+  {
+    const h = W.padHollowGrid;
+    const reach = padW + W.padHollowReach;
+    const gx0 = bx0 - reach;
+    const gz0 = zBox0 - reach;
+    const nx = Math.ceil((bx1 + reach - gx0) / h) + 1;
+    const nz = Math.ceil((zBox1 + reach - gz0) / h) + 1;
+    const bare = new Float64Array(nx * nz);
+    const banked = new Float64Array(nx * nz);
+    for (let k = 0; k < nz; k++) {
+      for (let i = 0; i < nx; i++) {
+        const x = gx0 + i * h;
+        const z = gz0 + k * h;
+        const d = ditchAt(x, z);
+        const o = O(x, z);
+        const od = o < d.groove ? o : d.groove;
+        const m = Math.max(od, moundAt(x, z, od));
+        bare[k * nx + i] = m + d.berm;
+        banked[k * nx + i] = (inBoxOuter(x, z) ? Math.max(m, Gpad) : Math.max(m, padProfile(distToRect(x, z, bx0, bx1, zBox0, zBox1)))) + d.berm;
+      }
+    }
+    const fBare = fillHollows(bare, nx, nz);
+    const fBanked = fillHollows(banked, nx, nz);
+    const level = new Float64Array(nx * nz).fill(-Infinity);
+    let any = false;
+    for (let c = 0; c < level.length; c++) {
+      if (fBanked[c] > banked[c] + W.padHollowTolerance && fBanked[c] > fBare[c] + W.padHollowTolerance) {
+        level[c] = fBanked[c];
+        any = true;
+      }
+    }
+    if (any) {
+      padHollow = (x, z) => {
+        const i = Math.floor((x - gx0) / h);
+        const k = Math.floor((z - gz0) / h);
+        if (i < 0 || k < 0 || i >= nx - 1 || k >= nz - 1) return -Infinity;
+        const c = k * nx + i;
+        return Math.max(level[c], level[c + 1], level[c + nx], level[c + nx + 1]);
+      };
+    }
+  }
   /** Finished ground of the finished system. Inside the box outline: the pad level. */
   const Ffinal = (x, z) => {
     if (inBoxOuter(x, z)) return Gpad;
@@ -428,9 +694,9 @@ export function buildLayout(spec, siteIn, stateIn) {
   const sMaxSite = (x0, z0, dx, dz) => {
     // farthest run that stays inside the ground shown
     let s = W.daylightSearch;
-    if (dz > 0) s = Math.min(s, (W.siteDownhill - 6 - z0) / dz);
-    if (dx > 0) s = Math.min(s, (W.siteHalfWidth - 6 - x0) / dx);
-    if (dx < 0) s = Math.min(s, (-W.siteHalfWidth + 6 - x0) / dx);
+    if (dz > 0) s = Math.min(s, (W.siteDownhill - W.siteEdgeMargin - z0) / dz);
+    if (dx > 0) s = Math.min(s, (W.siteHalfWidth - W.siteEdgeMargin - x0) / dx);
+    if (dx < 0) s = Math.min(s, (-W.siteHalfWidth + W.siteEdgeMargin - x0) / dx);
     return Math.max(1, s);
   };
   function runToDaylight(x0, z0, inv0, dirx, dirz, clearance) {
@@ -470,7 +736,8 @@ export function buildLayout(spec, siteIn, stateIn) {
     end: ovPt(ovEndS),
     length: lead + ovEndS,
   };
-  overflow.apron = [overflow.end[0] + ovDir[0] * 0.5, Ffinal(overflow.end[0] + ovDir[0] * 0.5, overflow.end[2] + ovDir[1] * 0.5), overflow.end[2] + ovDir[1] * 0.5];
+  const apOff = W.rockApronSize / 6;
+  overflow.apron = [overflow.end[0] + ovDir[0] * apOff, Ffinal(overflow.end[0] + ovDir[0] * apOff, overflow.end[2] + ovDir[1] * apOff), overflow.end[2] + ovDir[1] * apOff];
   // drain: right of centre, at the floor, valve outside the box, outfall above ground
   const rDr = W.drainPipeDrawn / 2;
   const xDr = bWd / 4;
@@ -494,26 +761,48 @@ export function buildLayout(spec, siteIn, stateIn) {
   // supply line: from the outlet, downhill, below frost depth, steady fall
   const rSu = D.supplyPipeDiameter / 2;
   const frost = S.frostDepth;
-  const supplyPts = [];
+  let supplyPts = [];
   let minCover = Infinity;
   let outletCover = 0;
   {
-    const run = Math.max(2, Math.min(W.supplyRunShown, W.siteDownhill - 6 - zBox1));
-    const n = Math.max(2, Math.ceil(run / 1));
+    // The pipe is drawn as straight runs between stations, so each station is
+    // set no higher than the frost line anywhere in the two runs that meet at
+    // it. Then every straight run stays below frost depth, also where the
+    // ground has a kink (the edge and the toe of the soil banked round the box).
+    const run = Math.max(2, Math.min(W.supplyRunShown, W.siteDownhill - W.siteEdgeMargin - zBox1));
+    const dzS = 0.25;
+    const n = Math.max(2, Math.ceil(run / dzS));
+    const sub = 5;
+    const line = (z) => Ffinal(0, z) - frost - W.supplyCoverAllowance; // the pipe invert stays at or below this
+    const zAt = (k) => zBox1 + (run * k) / n;
+    const low = new Float64Array(n + 1).fill(Infinity); // lowest point of the frost line within one run either side
+    for (let k = 0; k < n; k++) {
+      let m = Infinity;
+      for (let j = 0; j <= sub; j++) m = Math.min(m, line(zAt(k) + ((zAt(k + 1) - zAt(k)) * j) / sub));
+      if (m < low[k]) low[k] = m;
+      if (m < low[k + 1]) low[k + 1] = m;
+    }
     let inv = supplyInvert;
-    let prevZ = zBox1;
-    outletCover = Ffinal(0, zBox1 + 0.02) - supplyInvert;
-    for (let k = 0; k <= n; k++) {
-      const z = zBox1 + (run * k) / n;
-      if (k > 0) {
-        const dz = z - prevZ;
-        const want = Math.min(inv - fall * dz, Ffinal(0, z) - frost);
-        inv = Math.max(want, inv - dz); // never steeper than 1 to 1
+    outletCover = Ffinal(0, zBox1) - supplyInvert;
+    const pts = [[0, inv + rSu, zBox1]];
+    for (let k = 1; k <= n; k++) {
+      const dz = zAt(k) - zAt(k - 1);
+      const want = Math.min(inv - fall * dz, low[k]);
+      inv = Math.max(want, inv - dz); // never steeper than 1 to 1
+      pts.push([0, inv + rSu, zAt(k)]);
+    }
+    supplyPts = simplifyPolyline(pts, 0.004);
+    // cover as drawn: least depth of the pipe invert below finished ground along the straight runs
+    for (let i = 0; i + 1 < supplyPts.length; i++) {
+      const a = supplyPts[i];
+      const c = supplyPts[i + 1];
+      const m = Math.max(1, Math.ceil((c[2] - a[2]) / 0.05));
+      for (let j = 0; j <= m; j++) {
+        const t = j / m;
+        const z = a[2] + (c[2] - a[2]) * t;
+        const cover = Ffinal(0, z) - (a[1] + (c[1] - a[1]) * t - rSu);
+        if (cover < minCover) minCover = cover;
       }
-      const cover = Ffinal(0, k === 0 ? z + 0.02 : z) - inv;
-      if (cover < minCover) minCover = cover;
-      supplyPts.push([0, inv + rSu, z]);
-      prevZ = z;
     }
   }
   const supplyLine = {
@@ -531,44 +820,52 @@ export function buildLayout(spec, siteIn, stateIn) {
   const solidInvAt = (z) => invW - solidGrade * (z - zW);
   function buildChannel(mode) {
     if (mode === 'none') return null;
-    const segs = [];
     const grade = W.channelGrade;
-    let zStart;
-    let fStart;
-    let fJoin;
     const zJoin = zBox0 - cbw;
-    if (mode === 'B') {
-      zStart = zW;
-      const under = pipeWall + 0.02;
-      fStart = solidInvAt(zStart) - under;
-      const fEnd = solidInvAt(zBox0) - under;
-      segs.push({ ax: 0, az: zStart, bx: 0, bz: zBox0, fa: fStart, fb: fEnd });
-      fJoin = fEnd;
-    } else {
-      zStart = zOut;
-      fStart = state.cutProgress > 0 ? Tplane(zOut) : O(0, zOut) - W.channelStartDepth;
-      fJoin = fStart - grade * Math.max(0, zJoin - zStart);
-      if (zJoin > zStart) segs.push({ ax: 0, az: zStart, bx: 0, bz: zJoin, fa: fStart, fb: fJoin });
-    }
-    const zJ = Math.max(zStart, zJoin);
-    const depthAtBox = Math.max(0.5, O(0, zBox0) - fJoin);
-    const xs = -(bx1 + cbw + depthAtBox * css + 0.5);
-    const p2 = [xs, zJ + 0.4 * Math.abs(xs)];
-    const l2 = Math.hypot(p2[0], p2[1] - zJ);
-    const f2 = fJoin - grade * l2;
-    segs.push({ ax: 0, az: zJ, bx: p2[0], bz: p2[1], fa: fJoin, fb: f2 });
-    // on downhill to daylight
-    const lMax = Math.max(2, Math.min(W.daylightSearch, W.siteDownhill - 8 - p2[1]));
-    let lEnd = lMax;
-    let daylight = false;
-    for (let l = 0.5; l <= lMax; l += 0.5) {
-      if (f2 - grade * l >= O(xs, p2[1] + l) - 0.02) {
-        lEnd = l;
-        daylight = true;
-        break;
+    const under = pipeWall + 0.02;
+    // Floor levels where each stage of the channel starts.
+    // 'A' (before the pipe is laid): from the cut floor at the old outlet.
+    // 'B' (the pipe is laid): the trench the solid pipe lies in, down to its open end.
+    const fA0 = state.cutProgress > 0 ? Tplane(zOut) : O(0, zOut) - W.channelStartDepth;
+    const zJA = Math.max(zOut, zJoin);
+    const fAJ = fA0 - grade * (zJA - zOut);
+    const fBEnd = solidInvAt(zBox0) - under;
+    // One plan route for both stages: it swings clear of the box pit and of the
+    // deeper trench the pipe will need, so stage B only deepens what stage A dug.
+    const depthAtBox = Math.max(0.5, O(0, zBox0) - Math.min(fAJ, fBEnd));
+    const xs = -(bx1 + cbw + depthAtBox * css + W.channelClearBox);
+    /** Swing aside from (0, zJ) at level fJ, then on downhill to daylight. */
+    const tail = (zJ, fJ, out) => {
+      const p2 = [xs, zJ + W.channelSwingRun * Math.abs(xs)];
+      const l2 = Math.hypot(p2[0], p2[1] - zJ);
+      const f2 = fJ - grade * l2;
+      out.push({ ax: 0, az: zJ, bx: p2[0], bz: p2[1], fa: fJ, fb: f2 });
+      const lMax = Math.max(2, Math.min(W.daylightSearch, W.siteDownhill - W.siteEdgeMargin - p2[1]));
+      let lEnd = lMax;
+      let daylight = false;
+      for (let l = 0.5; l <= lMax; l += 0.5) {
+        if (f2 - grade * l >= O(xs, p2[1] + l) - 0.02) {
+          lEnd = l;
+          daylight = true;
+          break;
+        }
       }
+      out.push({ ax: xs, az: p2[1], bx: xs, bz: p2[1] + lEnd, fa: f2, fb: f2 - grade * lEnd });
+      return daylight;
+    };
+    const segsA = [];
+    if (zJA > zOut) segsA.push({ ax: 0, az: zOut, bx: 0, bz: zJA, fa: fA0, fb: fAJ });
+    const dayA = tail(zJA, fAJ, segsA);
+    let own = segsA; // the segments the water runs in at this stage
+    let segs = segsA;
+    let daylight = dayA;
+    if (mode === 'B') {
+      const segsB = [{ ax: 0, az: zW, bx: 0, bz: zBox0, fa: solidInvAt(zW) - under, fb: fBEnd }];
+      daylight = tail(Math.max(zW, zJoin), fBEnd, segsB);
+      own = segsB;
+      // what stage A dug stays dug: the ground is the lower of the two
+      segs = [...segsB, ...segsA];
     }
-    segs.push({ ax: xs, az: p2[1], bx: xs, bz: p2[1] + lEnd, fa: f2, fb: f2 - grade * lEnd });
     let x0 = Infinity;
     let x1 = -Infinity;
     let z0 = Infinity;
@@ -598,7 +895,7 @@ export function buildLayout(spec, siteIn, stateIn) {
       return best;
     };
     const points = [];
-    for (const s of segs) {
+    for (const s of own) {
       if (!points.length) points.push([s.ax, s.fa, s.az]);
       points.push([s.bx, s.fb, s.bz]);
     }
@@ -629,17 +926,17 @@ export function buildLayout(spec, siteIn, stateIn) {
   const hasKey = state.keyTrench || state.wall;
   const d2 = D.secondMembraneDepth;
   const blocked = state.demo === 'pipeBlocked' || state.pipeOpen === false;
-  const openChannel = state.channel !== 'none';
   /**
    * Fill `st` with every layer interface at (x, z) for this build state.
    * Layers are stacked in build order; each one's top is at least its bottom.
-   * @param {boolean} useDitch false = the same ground with no ditch and no berm
+   * @param {boolean|string} useDitch false = the same ground with no ditch and no berm;
+   *   'force' = with the ditch and berm even in a state where they are not dug yet
    */
   function stackAt(x, z, st, useDitch = true) {
     const o = O(x, z);
     let od = o;
     let berm = 0;
-    if (useDitch && state.ditch) {
+    if (useDitch && (state.ditch || useDitch === 'force')) {
       const d = ditchAt(x, z);
       if (d.groove < od) od = d.groove;
       berm = d.berm;
@@ -651,10 +948,12 @@ export function buildLayout(spec, siteIn, stateIn) {
       const c = cutS.surf(x, z);
       if (c < nat) nat = c;
     }
+    let atChannel = false; // inside the open temporary channel (below the ground beside it)
     if (channel) {
       const b = channel.box;
       if (x > b.x0 - 12 && x < b.x1 + 12 && z > b.z0 - 12 && z < b.z1 + 12) {
         const c = channel.surf(x, z);
+        if (c < od - 1e-9) atChannel = true;
         if (c < nat) nat = c;
       }
     }
@@ -675,39 +974,49 @@ export function buildLayout(spec, siteIn, stateIn) {
 
     let s = nat;
     if (state.wall && inW && gT > s) s = gT;
-    // gravel bed (and water backed up behind a blocked wall, same region)
-    st.gLo = s;
-    st.wLo = s;
-    st.wHi = s;
+    // gravel bed (and water backed up behind a blocked wall, same region).
+    // Where there is none, the layer closes at its own top level and not up on
+    // the bank: so the edge of the gravel never stands higher than the gravel.
+    const wT = gT - 0.02;
+    st.gLo = s < gT ? s : gT;
+    st.wLo = st.wHi = s < wT ? s : wT;
     const bankD = cutD.surf(x, z);
     const behU = z + Math.abs(x) * cot < zW;
     const behD = z + Math.abs(x) * cot < zWd;
     const inG = behU && bankD <= gT + EPS;
-    if (inG && blocked && state.wall && gT - 0.02 > s) st.wHi = gT - 0.02;
+    if (inG && blocked && state.wall && wT > s) st.wHi = wT;
     if (state.gravel && inG && gT > s) s = gT;
-    st.gHi = s;
+    st.gHi = s < gT ? s : gT;
     // membrane over the gravel and the wall top
     const m1 = inM1(x, z);
     st.m1Lo = gT;
     st.m1Hi = gT;
+    st.overM1 = gT; // the bank above the top of the membrane (not a body: used for the mesh)
     if (state.membrane1 && m1) {
       st.m1Hi = gT + tM;
+      st.overM1 = s > gT + tM ? s : gT + tM;
       if (gT + tM > s) s = gT + tM;
     }
     // clay cap
-    if (state.clayCap && behD && bankD <= clayTop(x, z) + EPS) {
+    const ct = clayTop(x, z);
+    if (state.clayCap && behD && bankD <= ct + EPS) {
       st.cLo = s;
-      const ct = clayTop(x, z);
       if (ct > s) s = ct;
       st.cHi = s;
     } else {
-      st.cLo = st.cHi = behD ? s : Math.max(gT + tM, Math.min(s, gT + tM));
+      // no clay here: it closes at its own top where the bank stands higher
+      st.cLo = st.cHi = behD ? (s < ct ? s : ct) : state.membrane1 ? gT + tM : gT;
     }
     // fill target
     const mo = moundAt(x, z, od);
     let ft;
-    if (!openChannel) ft = mo > od ? mo : od;
-    else ft = mo >= od ? mo : od - FILL_FACE_STEEPNESS * (od - mo);
+    // The fill comes up to the mound, or to the old ground where a hole was dug.
+    // Only the temporary channel stays open beyond the toe of the mound: there
+    // the fill ends in a steep temporary face.
+    if (mo >= od) ft = mo;
+    else if (atChannel) ft = od - W.fillFaceSteepness * (od - (mo === -Infinity && spine.length >= 3 ? moundFull(x, z) : mo));
+    else ft = od;
+    st.mTop = mo > od ? mo : od; // the mound over the ground beside it (not a body: used for the mesh)
     // lower fill
     st.flLo = s;
     if (state.fillLower && !inPit) {
@@ -786,18 +1095,29 @@ export function buildLayout(spec, siteIn, stateIn) {
     const n = 48;
     for (let k = 0; k <= n; k++) {
       const a = Math.PI + (Math.PI * k) / n; // around the eye (uphill half)
-      keepOutline.push([keepR * Math.cos(a) * -1, keepR * Math.sin(a)]);
+      keepOutline.push([keepR * Math.cos(a), keepR * Math.sin(a)]);
     }
     for (let k = 0; k <= n; k++) {
       const a = (Math.PI * k) / n; // around the box (downhill half)
-      keepOutline.push([keepR * Math.cos(a) * -1, zBoxMid + keepR * Math.sin(a)]);
+      keepOutline.push([keepR * Math.cos(a), zBoxMid + keepR * Math.sin(a)]);
     }
+    keepOutline.push(keepOutline[0].slice());
   }
 
   // ---------------------------------------------------------------- extents
+  // the whole site: every body lies inside this box (the tight layer is the lowest thing drawn)
+  let siteLow = Math.min(boxBottom, supplyLine.end[1] - rSu - pipeWall, overflow.end[1] - rOv - pipeWall, drain.end[1] - rDr - pipeWall);
+  let siteHigh = Math.max(Ecrest + crown, rim + W.lidDrawnThickness + W.ventRiseDrawn);
+  for (const x of [-W.siteHalfWidth, 0, W.siteHalfWidth]) {
+    for (const z of [-W.siteUphill, W.siteDownhill]) {
+      const o = O(x, z);
+      siteLow = Math.min(siteLow, Math.min(Tplane(z), o) - tightThick);
+      siteHigh = Math.max(siteHigh, o + bermH);
+    }
+  }
   const siteExt = {
-    min: [-W.siteHalfWidth, Math.min(T0 - tightThick, boxBottom) - 2, -W.siteUphill],
-    max: [W.siteHalfWidth, Math.max(Ecrest + crown, O(W.siteHalfWidth, -W.siteUphill)) + 2, W.siteDownhill],
+    min: [-W.siteHalfWidth, siteLow - 2, -W.siteUphill],
+    max: [W.siteHalfWidth, siteHigh + 2, W.siteDownhill],
   };
   const worksExt = {
     min: [Math.min(spineBox.x0, bx0) - 4, Math.min(wallBottomAt(zWd), boxBottom) - 1, Math.min(zTie, zU) - 3],
@@ -890,6 +1210,8 @@ export function buildLayout(spec, siteIn, stateIn) {
       bottom: boxBottom,
       Gpad,
       padWidth: padW,
+      padFall,
+      padProfile,
       padAt,
       inletInvert,
       overflowInvert,

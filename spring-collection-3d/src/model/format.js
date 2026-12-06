@@ -5,6 +5,7 @@
  * @param {number} ft
  */
 export function formatFeetInches(ft) {
+  if (typeof ft === 'string') return ft; // already text
   if (typeof ft !== 'number' || !Number.isFinite(ft)) return '';
   const neg = ft < 0;
   const halfInches = Math.round(Math.abs(ft) * 24); // number of half inches

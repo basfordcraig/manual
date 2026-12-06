@@ -4,11 +4,12 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAudit, collectQuotes, normalise } from '../scripts/build-audit.mjs';
+import { buildAudit, collectQuotes, feetInches, locateRef, normalise, quoteIsAtRef } from '../scripts/build-audit.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const specText = fs.readFileSync(path.join(ROOT, 'spec/model-spec.json'), 'utf8');
 const manualText = fs.readFileSync(path.join(ROOT, 'spec/manual.md'), 'utf8');
+const drawingsText = fs.readFileSync(path.join(ROOT, 'spec/manual-drawings.md'), 'utf8');
 const spec = JSON.parse(specText);
 const manual = normalise(manualText);
 
@@ -30,6 +31,67 @@ const VIEW_PRESETS = ['site', 'works', 'box', 'ditch', 'bed', 'supply'];
 const VIEW_DIRS = ['3d', 'top', 'side', 'front'];
 const VIEW_SECTIONS = ['none', 'length', 'cross', 'level', 'corner'];
 const OVERLAY_KEYS = ['water', 'runoff', 'frost', 'dimensions'];
+
+// Pinned: [default, status, unit]. Statuses are from the brief's tables and the manual. Changing a number or a status
+// here is a decision for the owner, not a side effect of an edit.
+const SITE_PINNED = {
+  cutWidthEye: [4.5, 'craig', 'ft'], cutWidthDownhill: [7.5, 'craig', 'ft'], hillSlope: [25, 'placeholder', 'pct'], slopeBelowBench: [25, 'placeholder', 'pct'],
+  benchLength: [10, 'placeholder', 'ft'], benchWidth: [8, 'placeholder', 'ft'], swaleDepth: [1.5, 'placeholder', 'ft'], swaleWidth: [20, 'placeholder', 'ft'],
+  depthToTightAtEye: [4, 'placeholder', 'ft'], tightIsRock: [false, 'placeholder', undefined], tightSlope: [8, 'placeholder', 'pct'], cutLength: [12, 'placeholder', 'ft'],
+  eyeToWall: [8, 'placeholder', 'ft'], boxDistance: [15, 'placeholder', 'ft'], boxFall: [3, 'placeholder', 'ft'],
+  coverDepth: [5, 'published', 'ft'], boxHeight: [6, 'judgment', 'ft'], frostDepth: [4.5, 'published', 'ft'],
+};
+const SITE_RANGES = {
+  cutWidthEye: [4, 5, 0.25], cutWidthDownhill: [7, 8, 0.25], hillSlope: [8, 50, 1], slopeBelowBench: [0, 50, 1], benchLength: [4, 30, 0.5], benchWidth: [4, 20, 0.5],
+  swaleDepth: [0, 4, 0.25], swaleWidth: [10, 40, 1], depthToTightAtEye: [2, 10, 0.25], tightSlope: [0, 20, 0.5], cutLength: [6, 25, 0.5], eyeToWall: [4, 20, 0.5],
+  boxDistance: [8, 40, 0.5], boxFall: [0.5, 8, 0.25], coverDepth: [3, 8, 0.25], boxHeight: [4, 8, 0.25], frostDepth: [2, 7, 0.25],
+};
+// [value, status, unit, bound]
+const DIMS_PINNED = {
+  minWaterEntryDepth: [3, 'published', 'ft', 'min'], keyDepth: [12, 'judgment', 'in', 'about'], wallThickness: [6, 'published', 'in', 'range'],
+  wingAngle: [45, 'noNumber', 'deg', 'default'], wingEmbed: [12, 'noNumber', 'in', 'default'], pipeDiameter: [4, 'published', 'in', 'exact'],
+  gravelAroundPipe: [10, 'published', 'in', 'min'], gravelStoneMin: [1, 'published', 'in', 'range'], gravelStoneMax: [2, 'published', 'in', 'range'],
+  collectorFall: [2, 'noNumber', 'pct', 'default'], pipeFallMin: [2, 'noNumber', 'pct', 'default'], membraneTuck: [12, 'noNumber', 'in', 'default'],
+  clayCapThickness: [12, 'noNumber', 'in', 'default'], clayMinFines: [20, 'published', 'pct', 'min'], secondMembraneDepth: [15, 'published', 'in', 'range'],
+  coverMin: [5, 'published', 'ft', 'min'], cutSideSlope: [1, 'noNumber', 'ratio', 'default'], moundSideSlope: [2, 'noNumber', 'ratio', 'default'],
+  steepCutLimit: [5, 'judgment', 'ft', 'max'], ditchDistance: [50, 'published', 'ft', 'min'], ditchDepth: [12, 'published', 'in', 'about'],
+  boxInsideLength: [3, 'published', 'ft', 'min'], boxInsideWidth: [3, 'published', 'ft', 'min'], boxMinHeight: [4, 'published', 'ft', 'min'],
+  boxTopAboveGround: [1, 'published', 'ft', 'min'], lidOverlap: [2, 'published', 'in', 'min'], overflowBelowInlet: [4, 'noNumber', 'in', 'default'],
+  supplyOutletAboveFloor: [6, 'published', 'in', 'min'], drainOutfallAboveGround: [6, 'published', 'in', 'exact'], supplyPipeDiameter: [1.25, 'published', 'in', 'min'],
+  gallonsPerCubicFoot: [7.5, 'published', 'gal/ft3', 'exact'], keepClear: [100, 'published', 'ft', 'min'],
+};
+const DRAWN_PINNED = {
+  membraneDrawnThickness: 0.75, pipeWallDrawn: 0.25, boxWallDrawn: 3, lidDrawnThickness: 2, tightLayerDrawnThickness: 4, ditchBottomWidth: 1, ditchSideSlope: 1,
+  bermHeight: 1, ditchHalfSpan: 34, ditchMinGrade: 1, channelBottomWidth: 1, channelSideSlope: 0.75, channelGrade: 2, swaleFadeUphill: 90, swaleFadeDownhill: 15,
+  terrainRounding: 1.5, moundCrown: 4, clayCapEdgeThickness: 6, boxPadWidth: 2, rockApronSize: 3, pipeStubOut: 1, supplyRunShown: 60, daylightSearch: 100,
+  overflowPipeDrawn: 4, drainPipeDrawn: 2, ventPipeDrawn: 2, channelStartDepth: 6, benchEase: 3, ditchArmAngle: 20, pipeSideAngle: 15, personHeight: 6,
+  shovelLength: 5, gridSpacing: 1, siteHalfWidth: 115, siteUphill: 115, siteDownhill: 150,
+};
+// The brief's "Status" column for the 25 parts.
+const PART_STATUS_PINNED = {
+  tightLayer: 'published', eye: 'published', cut: 'published', keyTrench: 'judgment', cutoffWall: 'published', solidPipe: 'published', collectorPipe: 'published',
+  gravelBed: 'published', membrane: 'published', clayCap: 'published', secondMembrane: 'published', soilCover: 'published', groundwater: 'published',
+  tempChannel: 'published', diversionDitch: 'published', springBox: 'published', boxFrostHeight: 'judgment', lid: 'published', inlet: 'published',
+  overflow: 'published', supplyOutlet: 'published', drain: 'published', vent: 'judgment', supplyLine: 'published', keepClear: 'published',
+};
+// Every way each check can fail, from the build contract (section 7). Each needs its own true sentence in the spec.
+const FAIL_REASONS = {
+  1: ['tooShallow'],
+  2: ['notOnTight', 'cutsIntoTight', 'noKey', 'keyThrough'],
+  3: ['pointNotDownhill', 'notKeyed', 'topNotLevel'],
+  4: ['tooLittleGravel'],
+  5: ['collectorNotFalling', 'solidNotFalling'],
+  6: ['pipeMissingAtStep', 'pipeBlocked', 'boxWithoutOverflow'],
+  7: ['notCovered', 'edgeNotInSoil'],
+  8: ['coverTooThin', 'secondMembraneDepth'],
+  9: ['inletNotBelowCollector', 'overflowNotBelowInlet', 'overflowNotBelowCollector', 'inletBelowFloor', 'inletAboveRim'],
+  10: ['outletTooLow', 'drainNotAtFloor'],
+  11: ['topTooLow', 'lidOverlapTooSmall'],
+  12: ['outletAboveFrost', 'lineAboveFrost'],
+  13: ['overflowNoDaylight', 'drainNoDaylight', 'outfallHeight'],
+  14: ['highPointTooClose', 'highPointNotTopCentre', 'lowSpot', 'armTowardSpring', 'armEndsTooHigh', 'bermWrongSide', 'groundwater', 'runoffReachesSpring'],
+  15: ['tooLittleFall', 'overflowNoDaylight', 'inletBelowFloor', 'inletAboveRim'],
+};
 
 /** The manual's numbered steps: [{ stage, stageName, step, name, judgment, body }] */
 function parseManualSteps() {
@@ -53,12 +115,14 @@ function parseManualSteps() {
 const manualSteps = parseManualSteps();
 const manualHeadings = manualText.split('\n').filter((l) => l.startsWith('### ')).map((l) => l.slice(4).trim());
 
-/** "Stage 4, step 6" must be a real step; anything else must start with one of the manual's section headings. */
+/**
+ * A reference must name a place the manual really has: a numbered step, a section, a named row, bullet,
+ * block or drawing inside a section, or a label on one of the manual's drawings. See locateRef.
+ */
 function refResolves(ref) {
   const m = ref.match(/^Stage (\d+), step (\d+)$/);
-  if (m) return manualSteps.some((s) => s.stage === Number(m[1]) && s.step === Number(m[2]));
-  if (/^Stage \d/.test(ref)) return false;
-  return manualHeadings.some((h) => ref === h || ref.startsWith(h + ', '));
+  if (m && !manualSteps.some((s) => s.stage === Number(m[1]) && s.step === Number(m[2]))) return false;
+  return locateRef(manualText, ref, drawingsText) !== null;
 }
 
 function walk(node, fn, trail = 'spec') {
@@ -72,7 +136,7 @@ function walk(node, fn, trail = 'spec') {
 describe('spec file', () => {
   it('parses as JSON and has every section', () => {
     expect(() => JSON.parse(specText)).not.toThrow();
-    for (const key of ['meta', 'statuses', 'site', 'dims', 'drawn', 'sources', 'materialsLook', 'parts', 'steps', 'checks', 'advisories', 'about']) {
+    for (const key of ['meta', 'statuses', 'site', 'dims', 'drawn', 'sources', 'materialsLook', 'parts', 'steps', 'checks', 'advisories', 'glossary', 'about']) {
       expect(spec, `missing section ${key}`).toHaveProperty(key);
     }
   });
@@ -81,6 +145,130 @@ describe('spec file', () => {
     const ids = [...spec.site, ...spec.dims, ...spec.drawn].map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const e of [...spec.site, ...spec.dims, ...spec.drawn]) expect(e.value, e.id).not.toBeUndefined();
+  });
+
+  it('keeps every pinned site value: id, default, status, unit and slider range', () => {
+    expect(spec.site.map((e) => e.id)).toEqual(Object.keys(SITE_PINNED));
+    for (const e of spec.site) {
+      expect([e.value, e.status, e.unit], e.id).toEqual(SITE_PINNED[e.id]);
+      if (SITE_RANGES[e.id]) expect([e.min, e.max, e.step], `${e.id} range`).toEqual(SITE_RANGES[e.id]);
+      else expect(e.type, e.id).toBe('toggle');
+    }
+  });
+
+  it('keeps every pinned build size: id, value, status, unit and bound', () => {
+    expect(spec.dims.map((e) => e.id)).toEqual(Object.keys(DIMS_PINNED));
+    for (const e of spec.dims) expect([e.value, e.status, e.unit, e.bound], e.id).toEqual(DIMS_PINNED[e.id]);
+    // the three sizes the manual marks Judgment, and no others
+    expect([...spec.site, ...spec.dims].filter((e) => e.status === 'judgment').map((e) => e.id).sort()).toEqual(['boxHeight', 'keyDepth', 'steepCutLimit']);
+    // the two published ranges keep both ends
+    expect([spec.dims.find((d) => d.id === 'wallThickness').rangeMin, spec.dims.find((d) => d.id === 'wallThickness').rangeMax]).toEqual([4, 6]);
+    expect([spec.dims.find((d) => d.id === 'secondMembraneDepth').rangeMin, spec.dims.find((d) => d.id === 'secondMembraneDepth').rangeMax]).toEqual([12, 18]);
+  });
+
+  it('keeps every pinned drawn size, and explains any drawn size added since', () => {
+    const byId = Object.fromEntries(spec.drawn.map((d) => [d.id, d]));
+    for (const [id, value] of Object.entries(DRAWN_PINNED)) expect(byId[id]?.value, id).toBe(value);
+    for (const d of spec.drawn) {
+      expect(d.note.length, `${d.id} note`).toBeGreaterThan(10);
+      expect(['ft', 'in', 'pct', 'deg', 'ratio'], `${d.id} unit`).toContain(d.unit);
+    }
+  });
+
+  it('gives every site value and build size a short label for dimension lines and slider rows', () => {
+    for (const e of [...spec.site, ...spec.dims]) {
+      expect(typeof e.shortLabel, e.id).toBe('string');
+      expect(e.shortLabel.length, `${e.id} shortLabel "${e.shortLabel}"`).toBeGreaterThan(3);
+      expect(e.shortLabel.length, `${e.id} shortLabel "${e.shortLabel}"`).toBeLessThanOrEqual(28);
+      expect(e.label.length, `${e.id} label "${e.label}"`).toBeLessThanOrEqual(64);
+      expect(e.label.length, e.id).toBeGreaterThanOrEqual(e.shortLabel.length);
+    }
+    const shorts = spec.site.map((e) => e.shortLabel);
+    expect(new Set(shorts).size, 'site short labels are all different').toBe(shorts.length);
+  });
+
+  it('tags a slider Published or Judgment only at the manual\'s own number, and says what to show once it is moved', () => {
+    for (const e of spec.site) {
+      if (e.status === 'published' || e.status === 'judgment') {
+        expect(e.manualValue, `${e.id}.manualValue`).toBe(e.value);
+        expect(e.changedLabel, `${e.id}.changedLabel`).toMatch(/^Your setting\. /);
+        expect(e.changedLabel, `${e.id}.changedLabel names the manual's number`).toContain(feetInches(e.manualValue));
+        expect(e.manual, `${e.id}.manual`).toBeTruthy();
+      } else {
+        expect(e.manualValue, `${e.id} is not from the manual, so it has no manualValue`).toBeUndefined();
+      }
+    }
+    expect(spec.meta.statusText).toContain('manualValue');
+  });
+
+  it('gives every model default a clamped slider range that holds the default, so it can be made adjustable', () => {
+    for (const d of spec.dims) {
+      if (d.status === 'noNumber') {
+        expect(d.slider, `${d.id}.slider`).toBeTruthy();
+        expect(d.slider.from, d.id).toBe('model');
+      }
+      if (d.rangeMin !== undefined) {
+        // a published range may be moved only inside the range the manual gives
+        expect(d.slider, `${d.id}.slider`).toEqual({ min: d.rangeMin, max: d.rangeMax, step: d.slider.step, from: 'manual' });
+      }
+      if (!d.slider) continue;
+      expect(['noNumber', 'published'], `${d.id}: only a model default or a published range gets a slider`).toContain(d.status);
+      if (d.status === 'published') expect(d.rangeMin, `${d.id}: a published size is adjustable only if the manual gives a range`).not.toBeUndefined();
+      expect(d.slider.min, d.id).toBeLessThan(d.slider.max);
+      expect(d.value, d.id).toBeGreaterThanOrEqual(d.slider.min);
+      expect(d.value, d.id).toBeLessThanOrEqual(d.slider.max);
+      expect(d.slider.step, d.id).toBeGreaterThan(0);
+      const stepsFromMin = (d.value - d.slider.min) / d.slider.step;
+      expect(Math.abs(stepsFromMin - Math.round(stepsFromMin)), `${d.id}: the default sits on a slider step`).toBeLessThan(1e-9);
+      if (d.unit === 'pct' || d.unit === 'ratio') expect(d.slider.min, `${d.id}: a fall or slope slider never reaches zero`).toBeGreaterThan(0);
+    }
+    expect(spec.statuses.noNumber.description).toContain('can be changed');
+    expect(spec.statuses.noNumber.description).toContain('not from the manual');
+  });
+
+  it('does not let a drawn default read as a safe or exact number', () => {
+    const cut = spec.dims.find((d) => d.id === 'cutSideSlope');
+    expect(cut.label).toContain('as drawn');
+    expect(cut.shortLabel).toContain('as drawn');
+    expect(cut.caution).toContain('The manual gives no safe slope');
+    // the collector is drawn at the larger of its default and the slope of the tight layer: the label must not promise the default
+    const fall = spec.dims.find((d) => d.id === 'collectorFall');
+    expect(fall.label).toContain('least drawn');
+    expect(fall.note).toContain('follows the tight layer when that is steeper');
+    expect(spec.parts.find((p) => p.id === 'collectorPipe').statusNote).toContain('follows the tight layer when that is steeper');
+    // the mound's side slope is a model default in dims, so the soil cover card must not call it "drawn for illustration"
+    const cover = spec.parts.find((p) => p.id === 'soilCover');
+    expect(cover.dims).toContain('moundSideSlope');
+    expect(cover.statusNote).toMatch(/No published number: the side slope of the mound/);
+    expect(cover.statusNote).not.toMatch(/side slope[^.]*drawn for illustration/);
+  });
+
+  it('keeps the one in-between dig share in drawn, so no number lives only inside a build step', () => {
+    const d = spec.drawn.find((x) => x.id === 'cutProgressFirstStep');
+    expect(d.unit).toBe('pct');
+    const shares = [...new Set(spec.steps.map((s) => s.state.cutProgress))].sort((a, b) => a - b);
+    expect(shares).toEqual([0, d.value / 100, 1]);
+  });
+
+  it('explains the jargon it uses in one line each', () => {
+    const terms = spec.glossary.map((g) => g.term.toLowerCase());
+    for (const t of ['swale', 'daylight', 'outfall', 'berm', 'eye', 'tight layer', 'key trench', 'underflow', 'rock apron']) expect(terms, t).toContain(t);
+    for (const g of spec.glossary) {
+      expect(g.text, g.term).toMatch(/^[A-Z].*\.$/);
+      expect(g.text.length, g.term).toBeLessThanOrEqual(90);
+      expect(g.from.length, g.term).toBeGreaterThan(0);
+      const quoted = g.from.match(/^The manual: "(.+)"$/);
+      if (quoted) expect(manual, `glossary ${g.term}`).toContain(normalise(quoted[1]));
+    }
+    // the words Craig would not know are explained where the user first meets them
+    for (const id of ['swaleDepth', 'swaleWidth']) expect(spec.site.find((e) => e.id === id).label, id).toMatch(/^Shallow V dip \(swale\)/);
+    const c13 = spec.checks.find((c) => c.id === 13);
+    for (const text of [c13.pass, c13.fail]) {
+      expect(text).toContain('daylight (come out at the ground surface)');
+      expect(text).toContain('outfall (its open end)');
+    }
+    expect(spec.parts.find((p) => p.id === 'drain').size).toContain('outfall (the open end of the pipe)');
+    expect(spec.parts.find((p) => p.id === 'keyTrench').does).toContain('underflow (water passing under the wall)');
   });
 });
 
@@ -113,9 +301,39 @@ describe('parts', () => {
     expect(numbered.slice(14).every((p) => p.group === 'system')).toBe(true);
   });
 
-  it('uses only valid statuses', () => {
+  it('uses only valid statuses, and gives each numbered part the status in the brief\'s table', () => {
     for (const p of spec.parts) expect(PART_STATUSES, `${p.id}.status`).toContain(p.status);
     for (const e of [...spec.site, ...spec.dims]) expect(Object.keys(spec.statuses), `${e.id}.status`).toContain(e.status);
+    expect(Object.fromEntries(numbered.map((p) => [p.id, p.status]))).toEqual(PART_STATUS_PINNED);
+  });
+
+  it('keeps the first line of each status note short, with the rest under "statusMore"', () => {
+    for (const p of spec.parts) {
+      expect(p.statusNote.length, `${p.id}.statusNote`).toBeGreaterThan(0);
+      expect(p.statusNote.length, `${p.id}.statusNote is ${p.statusNote.length} characters`).toBeLessThanOrEqual(240);
+      if (p.statusMore !== undefined) {
+        expect(p.statusMore.length, `${p.id}.statusMore`).toBeGreaterThan(0);
+        expect(p.statusMore.length, `${p.id}.statusMore is ${p.statusMore.length} characters`).toBeLessThanOrEqual(300);
+      }
+      expect(p.size.length, `${p.id}.size is ${p.size.length} characters`).toBeLessThanOrEqual(210);
+    }
+  });
+
+  it('names the manual\'s own part numbers as the numbers on its drawings, never as bare "part N"', () => {
+    // The model numbers 25 parts; the manual's drawings number 13 parts differently. A bare "part 5" would be read as model part 5.
+    const expected = {
+      diversionDitch: 1, soilCover: 2, membrane: 3, clayCap: 3, gravelBed: 4, tightLayer: 5, cutoffWall: 6, solidPipe: 7, collectorPipe: 7,
+      springBox: 8, lid: 9, overflow: 10, supplyOutlet: 11, drain: 12, keepClear: 13,
+    };
+    const found = {};
+    for (const p of spec.parts) {
+      for (const ref of p.manualRefs) {
+        expect(ref, `${p.id}: "${ref}"`).not.toMatch(/\bpart \d+$/);
+        const m = ref.match(/, No\. (\d+) in the manual's drawings$/);
+        if (m) found[p.id] = Number(m[1]);
+      }
+    }
+    expect(found).toEqual(expected);
   });
 
   it('says what each part does in ONE sentence', () => {
@@ -166,6 +384,53 @@ describe('parts', () => {
     }
   });
 
+  it('marks a material row Judgment exactly where the manual\'s "Judgment rows" line names it', () => {
+    expect(manual).toContain('**Judgment rows:** Collector pipe, pipe joints, screens, sealants and bleach type are my reasoning from the certification rule.');
+    const judgmentRows = ['Slotted collector pipe', 'Pipe joints', 'Screens', 'Lid gasket and sealant'];
+    for (const p of spec.parts) for (const r of p.materialRows ?? []) expect(r.judgment, `${p.id}: ${r.row}`).toBe(judgmentRows.includes(r.row));
+  });
+
+  it('does not give the second membrane a material the manual does not give it', () => {
+    // The manual gives a material row for the cover over the gravel, and only a depth for the second membrane.
+    const p = spec.parts.find((x) => x.id === 'secondMembrane');
+    expect(manual).toContain('**Second membrane:** 12 to 18 inches below the finished surface. Shasta County.');
+    expect(p.materialNote).toMatch(/^The manual names no material for the second membrane\. Its row for the cover over the gravel says: /);
+    expect(p.materialRows.map((r) => r.row)).toEqual(['Cover over the gravel']);
+    expect(p.materialRows[0].note).toContain('for reference only');
+    expect(p.statusNote).toContain('The manual names no material for it');
+    // the membrane over the gravel is the part that row belongs to, with no such caveat
+    expect(spec.parts.find((x) => x.id === 'membrane').materialNote).toMatch(/^Use: /);
+  });
+
+  it('carries the manual\'s other material notes word for word, each at its place in the materials section', () => {
+    const M = 'Materials that are safe for drinking water';
+    let count = 0;
+    for (const p of spec.parts) {
+      for (const m of p.materialMore ?? []) {
+        count += 1;
+        expect(m.label.length, `${p.id} materialMore label`).toBeGreaterThan(0);
+        expect(typeof m.judgment, `${p.id}: ${m.label}`).toBe('boolean');
+        expect(m.manual.ref.startsWith(`${M}, `), `${p.id}: ${m.manual.ref}`).toBe(true);
+        expect(m.manual.quote, `${p.id}: ${m.label}`).toBe(m.text);
+        expect(quoteIsAtRef(manualText, m.manual.ref, m.text), `${p.id}: "${m.text}" is not under "${m.manual.ref}"`).toBe(true);
+        // Judgment exactly where the manual's own heading for the line says judgment
+        expect(m.judgment, `${p.id}: ${m.manual.ref}`).toBe(/judgment/i.test(m.manual.ref.slice(M.length)));
+      }
+    }
+    expect(count).toBeGreaterThan(10);
+    // the wall is drawn as concrete, so its card carries what "plain concrete" means for drinking water
+    const wall = spec.parts.find((p) => p.id === 'cutoffWall').materialMore.map((m) => m.text);
+    expect(wall).toContain('Any site-poured concrete uses portland cement, washed sand, washed stone and clean water only.');
+    expect(wall).toContain('No admixtures. No form oil; line the forms with new polyethylene. Keep it wet while curing. Wait 28 days if the schedule allows. Flush before use.');
+    expect(wall).toContain('Plain concrete or compacted clay for the wall.');
+    expect(spec.parts.find((p) => p.id === 'springBox').materialMore.map((m) => m.text)).toContain('Certified tank for the box.');
+    // every part that carries the "NSF-pw" row also explains the mark
+    for (const p of spec.parts) {
+      if (!/NSF-pw/.test(p.materialNote)) continue;
+      expect((p.materialMore ?? []).some((m) => m.text.includes('"NSF-pw"')), `${p.id} uses NSF-pw without explaining it`).toBe(true);
+    }
+  });
+
   it('keeps the numbers in each "size" text in step with the spec numbers the part points to', () => {
     // If this fails after you changed a number in site/dims, update the part's "size" text to match.
     const byId = Object.fromEntries([...spec.dims, ...spec.site].map((e) => [e.id, e]));
@@ -202,6 +467,36 @@ describe('manual quotes', () => {
     const quotes = collectQuotes(spec);
     expect(quotes.length).toBeGreaterThan(spec.dims.length);
     for (const q of quotes) expect(manual.includes(normalise(q.quote)), `${q.path}: "${q.quote}"`).toBe(true);
+  });
+
+  it('EVERY manual quote sits at the place its ref names, not just somewhere in the manual', () => {
+    const quotes = collectQuotes(spec);
+    for (const q of quotes) {
+      const place = locateRef(manualText, q.ref, drawingsText);
+      expect(place, `${q.path}: the manual has no place called "${q.ref}"`).not.toBeNull();
+      expect(place.includes(normalise(q.quote)), `${q.path}: "${q.quote}" is not at "${q.ref}"`).toBe(true);
+    }
+  });
+
+  it('can tell a right ref from a wrong one (so the test above means something)', () => {
+    const gravel = 'At least 10 inches around the pipe on every side.';
+    expect(quoteIsAtRef(manualText, 'Stage 4, step 6', gravel)).toBe(true);
+    expect(quoteIsAtRef(manualText, 'Stage 4, step 5', gravel)).toBe(false);
+    expect(quoteIsAtRef(manualText, 'Stage 5, step 6', gravel)).toBe(false);
+    expect(quoteIsAtRef(manualText, 'Dimensions at a glance, Gravel around the pipe', 'At least 10 in on every side')).toBe(true);
+    expect(quoteIsAtRef(manualText, 'Dimensions at a glance, Gravel', 'At least 10 in on every side')).toBe(false);
+    expect(quoteIsAtRef(manualText, 'Before you dig, 5. Lay of the site', 'The spring box inlet must sit lower than the collector pipe.')).toBe(true);
+    expect(quoteIsAtRef(manualText, 'Before you dig, 4. The land uphill', 'The spring box inlet must sit lower than the collector pipe.')).toBe(false);
+    expect(quoteIsAtRef(manualText, 'How a hillside spring system works, When Layout B wins', 'the site has too little slope to place a box below the collector')).toBe(true);
+    expect(quoteIsAtRef(manualText, 'How a hillside spring system works, One way in', 'the site has too little slope to place a box below the collector')).toBe(false);
+    expect(locateRef(manualText, "How a hillside spring system works, No. 5 in the manual's drawings")).toContain('**Tight layer:**');
+    expect(locateRef(manualText, "How a hillside spring system works, No. 14 in the manual's drawings")).toBeNull();
+    expect(locateRef(manualText, 'Dimensions at a glance, No such row')).toBeNull();
+    expect(locateRef(manualText, 'No such section')).toBeNull();
+    expect(locateRef(manualText, 'Stage 4, step 12')).toBeNull();
+    expect(locateRef(manualText, 'Stage 5 drawings, label "To daylight downhill"', drawingsText)).not.toBeNull();
+    expect(locateRef(manualText, 'Stage 4 drawings, label "To daylight downhill"', drawingsText)).toBeNull();
+    for (const h of manualHeadings) expect(locateRef(manualText, h), h).not.toBeNull();
   });
 
   it('every quote names a place in the manual that exists, and a source id that exists (or null)', () => {
@@ -307,6 +602,32 @@ describe('build steps', () => {
     for (const item of first.approval.items) expect(manual.includes(normalise(`**${item.name}:** ${item.text}`)), `approval: ${item.name}`).toBe(true);
   });
 
+  it('keeps the Judgment safety points of the Stage 1 card apart from its published points', () => {
+    const first = steps[0];
+    const safety = manualSteps.find((m) => m.stage === 1 && m.name === 'Safety');
+    expect(safety.judgment).toBe(true);
+    expect(first.judgment).toBe(false);
+    expect(first.judgmentPart).toBe('part');
+    // the whole of the manual's safety step is on the card, tagged Judgment, and none of it is in the untagged summary
+    expect(manual).toContain(`**Safety (Judgment):** ${safety.body}`);
+    expect(normalise(first.judgmentNote)).toBe(`Safety (Judgment): ${safety.body}`);
+    for (const sentence of safety.body.split(/(?<=\.)\s+/)) expect(first.text, `"${sentence}" is Judgment`).not.toContain(sentence);
+    expect(first.items.find((i) => i.name === 'Safety').judgment).toBe(true);
+  });
+
+  it('names the sources of each approval point as the manual does', () => {
+    const items = Object.fromEntries(steps[0].approval.items.map((i) => [i.name, i]));
+    expect(items['State position'].sources).toEqual(['nysdohFs5']);
+    expect(items.Approval.sources).toEqual(['nysdohFs5']); // "Same fact sheet."
+    // "The fact sheet says ..." is the fact sheet of the line above (5: "approvals, installer"); the link on the line is Fact Sheet 6
+    expect(manual).toContain('Springs as a last resort, approvals, installer.');
+    expect(items.Installer.sources).toEqual(['nysdohFs5', 'nysdohFs6']);
+    expect(items.Installer.sourceNote.length).toBeGreaterThan(0);
+    expect(items['Self-install'].sources).toEqual(['decFactSheet']);
+    expect(items['Open question'].sources).toEqual([]);
+    for (const i of steps[0].approval.items) expect(i.source, i.name).toBe(i.sources.length ? i.sources.map((id) => spec.sources[id].name).join(', ') : null);
+  });
+
   it('covers EVERY numbered step of Stages 2 to 7, in the manual\'s order, with the manual\'s step names', () => {
     expect(expected.length).toBe(42);
     expect(built.map((s) => s.id)).toEqual(expected.map((m) => `${m.stage}-${m.step}`));
@@ -320,6 +641,48 @@ describe('build steps', () => {
 
   it('tags a step Judgment exactly where the manual marks the step Judgment', () => {
     built.forEach((s, i) => expect(s.judgment, `${s.id} ${s.name}`).toBe(expected[i].judgment));
+  });
+
+  it('says how much of each step is Judgment, and what a named source backs', () => {
+    built.forEach((s, i) => {
+      const body = expected[i].body;
+      const named = s.sources.length > 0;
+      const judgmentInside = /(^|\s)Judgment:/.test(body);
+      // all = the manual tags the step Judgment and names no source in it; none = no Judgment in the step
+      const want = s.judgment ? (named ? 'part' : 'all') : (judgmentInside ? 'part' : 'none');
+      expect(s.judgmentPart, `${s.id} ${s.name}`).toBe(want);
+      if (want === 'part') {
+        // a UI that shows "Judgment" beside a source name must also be able to say what the source backs
+        expect(typeof s.sourceFor, `${s.id}.sourceFor`).toBe('string');
+        expect(s.sourceFor, `${s.id}.sourceFor`).toMatch(/Judgment/);
+      } else {
+        expect(s.sourceFor, `${s.id}.sourceFor`).toBeUndefined();
+      }
+      if (!s.judgment && judgmentInside) {
+        // the Judgment sentence is carried once, on its own, word for word, under the manual's own label
+        expect(body, `${s.id}.judgmentNote`).toContain(normalise(s.judgmentNote));
+        expect(s.judgmentNote).toMatch(/^Judgment:/);
+        // the manual's order: the step's words, then the source names, then the Judgment sentence
+        const at = body.indexOf(normalise(s.text));
+        expect(at, `${s.id}.text is the manual's words`).toBe(0);
+        expect(body.indexOf(normalise(s.judgmentNote)), `${s.id}: the Judgment sentence comes after the text`).toBeGreaterThanOrEqual(normalise(s.text).length);
+        expect(body.endsWith(normalise(s.judgmentNote)), `${s.id}: the Judgment sentence ends the step`).toBe(true);
+      } else {
+        expect(s.judgmentNote, `${s.id}.judgmentNote`).toBeUndefined();
+      }
+      // a step the manual does not tag Judgment never carries a Judgment sentence in its untagged text
+      if (!s.judgment) expect(`${s.text} ${s.more ?? ''}`, `${s.id}.text`).not.toMatch(/Judgment/);
+    });
+    expect(built.filter((s) => s.judgmentPart === 'part').map((s) => s.id)).toEqual(['3-6', '4-4', '5-10']);
+    expect(spec.meta.stepText).toContain('judgmentPart');
+  });
+
+  it('gives each step a list label with its stage, so two steps with the same name can be told apart', () => {
+    for (const s of steps) expect(s.listLabel, s.id).toBe(`Stage ${s.stage} · ${s.name}`);
+    const names = built.map((s) => s.name);
+    expect(names.filter((n) => n === 'Grade').length, 'the manual has two steps named Grade').toBe(2);
+    const labels = steps.map((s) => s.listLabel);
+    expect(new Set(labels).size, 'list labels are all different').toBe(labels.length);
   });
 
   it("uses the manual's own words: every sentence of every step text is in that manual step", () => {
@@ -372,13 +735,38 @@ describe('build steps', () => {
     for (const s of steps) expect(s.state.pipeOpen, s.id).toBe(true);
   });
 
+  it('never dams the spring at the box either: the pipe never runs into the box before the overflow is in', () => {
+    // The overflow sets the water level. A sealed box with an inlet and no overflow would fill and back water up into the bed.
+    expect(manual).toContain('the spring is never dammed at any point');
+    expect(manual).toContain('The overflow must sit lower than the collector pipe, so water never backs up into the spring.');
+    for (const s of steps) if (s.state.inlet) expect(s.state.overflow, `${s.id}: inlet without overflow`).toBe(true);
+    for (const s of steps) if (s.state.inlet) expect(s.state.box, `${s.id}: inlet without a box`).toBe(true);
+    const firstInlet = steps.find((s) => s.state.inlet);
+    expect(firstInlet.id).toBe('5-3');
+    expect(firstInlet.focus).toContain('overflow');
+    expect(firstInlet.modelNote).toContain('the overflow goes in with the inlet');
+    // the manual's own step for the overflow still has its card, and says why nothing new appears
+    const overflowStep = steps.find((s) => s.id === '5-4');
+    expect(overflowStep.focus).toEqual(['overflow']);
+    expect(overflowStep.modelNote).toContain('the overflow went in with the inlet');
+    // until the pipe is piped into the box, its open end drains to the temporary channel
+    for (const s of steps) if (s.state.solidPipe && !s.state.inlet) expect(s.state.channel, `${s.id}: open pipe end needs the channel`).toBe('B');
+    // a step that shows water running must have somewhere for it to go
+    for (const s of steps) {
+      if (!(s.overlays ?? {}).water) continue;
+      const wayOut = s.state.inlet ? s.state.overflow : s.state.channel !== 'none' || (!s.state.wall && s.state.cutProgress === 0);
+      expect(wayOut, `${s.id}: water shown with no way out`).toBe(true);
+    }
+  });
+
   it('follows the agreed step-to-state mapping, and states only ever add', () => {
     const patch = {
       '2-1': { ditchMarked: true }, '2-3': { ditch: true }, '2-6': { channel: 'A' },
       '3-1': { cutProgress: 0.4 }, '3-2': { cutProgress: 1 },
       '4-1': { keyTrench: true }, '4-3': { wall: true, solidPipe: true, channel: 'B' }, '4-5': { collector: true }, '4-6': { gravel: true },
       '4-8': { membrane1: true }, '4-9': { clayCap: true }, '4-10': { fillLower: true, membrane2: true }, '4-11': { fillTop: true },
-      '5-1': { box: true }, '5-3': { inlet: true }, '5-4': { overflow: true }, '5-5': { supply: true }, '5-6': { drain: true },
+      // 5-3: the overflow goes in with the inlet (as the pipe goes in with the wall at 4-3), so the spring is never dammed
+      '5-1': { box: true }, '5-3': { inlet: true, overflow: true }, '5-5': { supply: true }, '5-6': { drain: true },
       '5-7': { vent: true }, '5-8': { lid: true }, '5-9': { pad: true, channel: 'none' },
       '6-1': { supplyLine: true }, '7-1': { keepClear: true },
     };
@@ -429,9 +817,79 @@ describe('checks', () => {
     }
   });
 
+  it('gives every way a check can fail its own sentence (the failure conditions of the build contract, section 7)', () => {
+    for (const c of spec.checks) {
+      expect(c.failReasons.map((r) => r.id), `check ${c.id} failReasons`).toEqual(FAIL_REASONS[c.id]);
+      for (const r of c.failReasons) {
+        expect(r.when, `check ${c.id} ${r.id}.when`).toMatch(/^[A-Z].*\.$/);
+        expect(r.text, `check ${c.id} ${r.id}.text`).toMatch(/^[A-Z].*\.$/);
+        expect(r.text.length, `check ${c.id} ${r.id}.text is ${r.text.length} characters`).toBeLessThanOrEqual(260);
+        expect(r.text, `check ${c.id} ${r.id}`).not.toBe(c.pass);
+      }
+      const texts = c.failReasons.map((r) => r.text);
+      expect(new Set(texts).size, `check ${c.id}: each reason has its own sentence`).toBe(texts.length);
+    }
+    expect(spec.meta.checkText).toContain('failReasons');
+  });
+
+  it('never tells the user the box is "not low enough" when the pipe arrives below the floor or above the top', () => {
+    // Both happen inside the slider ranges: boxFall 8 ft puts the inlet below the floor of even an 8 ft box;
+    // boxDistance 40 ft with boxFall 0.5 ft puts the pipe above the box top.
+    const fall = spec.site.find((e) => e.id === 'boxFall');
+    expect(fall.max).toBeGreaterThan(spec.site.find((e) => e.id === 'boxHeight').max - spec.dims.find((d) => d.id === 'boxTopAboveGround').value);
+    for (const id of [9, 15]) {
+      const c = spec.checks.find((x) => x.id === id);
+      const reason = Object.fromEntries(c.failReasons.map((r) => [r.id, r.text]));
+      expect(reason.inletBelowFloor, `check ${id}`).toContain('arrives too low for this box');
+      expect(reason.inletBelowFloor, `check ${id}`).toContain('below the box floor');
+      expect(reason.inletBelowFloor, `check ${id}`).toContain('less fall');
+      expect(reason.inletAboveRim, `check ${id}`).toContain('arrives above the box top');
+      expect(reason.inletAboveRim, `check ${id}`).toContain('more fall');
+      for (const text of [reason.inletBelowFloor, reason.inletAboveRim]) {
+        expect(text, `check ${id}`).not.toMatch(/not low enough|[Nn]ot enough fall|cannot sit below|Layout B/);
+        expect(text, `check ${id}: no number that would read the wrong way round`).not.toMatch(/\{/);
+      }
+      // the catch-all text is true for every way the check can fail
+      expect(c.fail, `check ${id}.fail`).not.toMatch(/is not low enough|^Not enough fall/);
+      expect(c.fail, `check ${id}.fail`).toMatch(/floor/);
+      expect(c.fail, `check ${id}.fail`).toMatch(/top/);
+    }
+  });
+
+  it('check 2 claims only what it tests: the works from the eye to the wall', () => {
+    const c = spec.checks.find((x) => x.id === 2);
+    expect(c.title).toBe('The collection works sit on the tight layer');
+    expect(c.pass).toMatch(/^From the eye to the wall, /);
+    expect(c.fail).toMatch(/^From the eye to the wall, /);
+    // at the default numbers the box pit and the pipe trench are below the top of the tight layer downhill of the wall,
+    // so a passing check must not say "everything" or "nothing breaks through"
+    expect(`${c.title} ${c.pass}`).not.toMatch(/[Ee]verything|nothing breaks through|[Nn]othing cuts/);
+    expect(c.scope).toContain('From the eye to the wall');
+    expect(c.advisory).toBe('tightUnderBox');
+    const a = spec.advisories.find((x) => x.id === 'tightUnderBox');
+    expect(a.check).toBe(2);
+    expect(a.level).toBe('warning');
+    expect(a.showWhen.length).toBeGreaterThan(0);
+    // the warning gives the reason in the manual's words, says the depth is a placeholder, and puts the open point as a question
+    expect(a.text).toContain('"Do not break through. The water can drop away below and be lost."');
+    expect(a.more).toContain('placeholder: measure on site');
+    expect(a.more).toContain('The manual does not say what to do where the box pit meets the tight layer.');
+    expect(a.text.length, 'the first lines of a warning stay short').toBeLessThanOrEqual(260);
+    expect(a.question).toMatch(/\?/);
+    expect(quoteIsAtRef(manualText, 'Stage 3, step 6', 'Do not break through. The water can drop away below and be lost.')).toBe(true);
+  });
+
+  it('gives every check and advisory manual references that name real places', () => {
+    for (const c of [...spec.checks, ...spec.advisories]) {
+      for (const ref of c.manualRef.split('; ')) expect(refResolves(ref), `check/advisory ${c.id}: "${ref}"`).toBe(true);
+      expect(c.manual, `check/advisory ${c.id}.manual`).toBeTruthy();
+    }
+    for (const a of spec.advisories) expect(['warning', 'note'], a.id).toContain(a.level);
+  });
+
   it('documents every {placeholder} it uses, so the kernel knows which values to send', () => {
     for (const c of [...spec.checks, ...spec.advisories]) {
-      const text = c.text ?? `${c.pass} ${c.fail}`;
+      const text = c.text !== undefined ? `${c.text} ${c.more ?? ''}` : [c.pass, c.fail, ...c.failReasons.map((r) => r.text)].join(' ');
       const used = new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
       expect([...used].sort(), `check/advisory ${c.id}`).toEqual(Object.keys(c.values).sort());
       expect(text, `check/advisory ${c.id} has a stray brace`).not.toMatch(/\{[^\w}]|\{\w+[^\w}]/);
@@ -443,12 +901,25 @@ describe('checks', () => {
     expect(c.title).toContain('Never dam the spring');
     expect(c.pass).toContain('Cutoff wall (dam)'.toLowerCase());
     expect(c.fail).toContain('Keep the pipe open the whole time.');
+    for (const r of c.failReasons) expect(r.text, r.id).toMatch(/Keep the pipe open the whole time\.|The spring is never dammed at any point\./);
   });
 
   it("check 14 uses the manual's words for the ditch", () => {
     const c = spec.checks.find((x) => x.id === 14);
     expect(c.pass).toContain('Runoff is never led toward the spring.');
     expect(c.fail).toContain('Runoff is never led toward the spring.');
+    // the ditch can also fail on groundwater or a low spot: the manual's "Limits" step, word for word
+    const limits = manualSteps.find((m) => m.stage === 2 && m.name === 'Limits').body;
+    for (const sentence of ['Do not dig deep enough to uncover flowing groundwater.', 'Leave no low spots where water ponds.']) {
+      expect(limits).toContain(sentence);
+      expect(c.fail).toContain(sentence);
+    }
+    const reason = Object.fromEntries(c.failReasons.map((r) => [r.id, r.text]));
+    expect(reason.groundwater).toContain('Do not dig deep enough to uncover flowing groundwater.');
+    expect(reason.lowSpot).toContain('Leave no low spots where water ponds.');
+    expect(reason.armTowardSpring).toContain('Runoff is never led toward the spring.');
+    expect(reason.runoffReachesSpring).toContain('Runoff is never led toward the spring.');
+    expect(reason.bermWrongSide).toContain('Pile the soil on the downhill edge as a berm.');
   });
 
   it('check 15 points to the manual\'s "When Layout B wins" note in the manual\'s words', () => {
@@ -458,14 +929,41 @@ describe('checks', () => {
     expect(c.fail).toContain(clause);
     expect(manual).toContain(clause);
     expect(manual).toContain('**When Layout B wins:**');
+    // the pointer is shown where the trouble is too little fall, and only there
+    for (const r of c.failReasons) {
+      const lackOfFall = ['tooLittleFall', 'overflowNoDaylight'].includes(r.id);
+      expect(r.text.includes('When Layout B wins') && r.text.includes(clause), `check 15 ${r.id}`).toBe(lackOfFall);
+    }
   });
 
-  it('has the three advisories, each with a text and parts', () => {
-    expect(spec.advisories.map((a) => a.id)).toEqual(['tightUnderBox', 'moundHeight', 'tightAtOutlet']);
+  it('has the three advisories of the build contract, then the ditch and storage notes, each with a text and parts', () => {
+    expect(spec.advisories.map((a) => a.id)).toEqual(['tightUnderBox', 'moundHeight', 'tightAtOutlet', 'ditchTightBelowBox', 'storage']);
     for (const a of spec.advisories) {
       expect(a.text.length).toBeGreaterThan(0);
+      expect(a.parts.length, a.id).toBeGreaterThan(0);
       for (const p of a.parts) expect(partIds.has(p), `advisory ${a.id}: ${p}`).toBe(true);
+      // a warning belongs to a check, and that check points back to it
+      if (a.level === 'warning') {
+        expect(spec.checks.find((c) => c.id === a.check).advisory, a.id).toBe(a.id);
+        expect(a.showWhen.length, a.id).toBeGreaterThan(0);
+        expect(`${a.text} ${a.more}`, `${a.id} says its numbers are placeholders`).toMatch(/placeholders?: measure on site/);
+        expect(a.text.length, `${a.id}.text`).toBeLessThanOrEqual(260);
+        expect(a.question, a.id).toMatch(/\?$|\? /);
+      }
     }
+    for (const c of spec.checks) if (c.advisory) expect(spec.advisories.find((a) => a.id === c.advisory).check, `check ${c.id}`).toBe(c.id);
+  });
+
+  it('the ditch note covers where the tight layer comes to the surface below the box, in the manual\'s words', () => {
+    // With the default placeholder slopes (tight layer 8%, ground below the flat spot 25%) the tight layer reaches the
+    // surface about 16 ft below the flat spot, and the ditch arms must run past there to end below the box.
+    const d = (id) => spec.site.find((e) => e.id === id).value;
+    const outcropBelowBench = (d('depthToTightAtEye') - d('cutLength') * d('hillSlope') / 100 + d('tightSlope') / 100 * (d('cutLength') + d('benchLength'))) / ((d('slopeBelowBench') - d('tightSlope')) / 100);
+    expect(outcropBelowBench).toBeGreaterThan(0);
+    expect(outcropBelowBench).toBeLessThan(spec.drawn.find((x) => x.id === 'siteDownhill').value);
+    const a = spec.advisories.find((x) => x.id === 'ditchTightBelowBox');
+    expect(a.text).toContain('"Do not dig deep enough to uncover flowing groundwater."');
+    expect(spec.checks.find((c) => c.id === 14).scope).toContain('ditchTightBelowBox');
   });
 });
 
@@ -505,7 +1003,7 @@ describe('about card', () => {
 
 describe('dimension audit', () => {
   it('finds no problems and qa/dimension-audit.md is up to date (if this fails, run: npm run audit)', () => {
-    const { markdown, problems } = buildAudit(spec, manualText);
+    const { markdown, problems } = buildAudit(spec, manualText, drawingsText);
     expect(problems).toEqual([]);
     const file = path.join(ROOT, 'qa/dimension-audit.md');
     expect(fs.existsSync(file), 'qa/dimension-audit.md is missing: run npm run audit').toBe(true);
@@ -513,8 +1011,46 @@ describe('dimension audit', () => {
   });
 
   it('lists every site, dims and drawn id', () => {
-    const { markdown } = buildAudit(spec, manualText);
+    const { markdown } = buildAudit(spec, manualText, drawingsText);
     for (const e of [...spec.site, ...spec.dims, ...spec.drawn]) expect(markdown, e.id).toContain('`' + e.id + '`');
     expect(markdown).toContain('Drawn for illustration: not a build size');
+  });
+
+  it('never shows a published source beside a number that source did not give', () => {
+    const { markdown } = buildAudit(spec, manualText, drawingsText);
+    const rows = markdown.split('\n').filter((l) => l.startsWith('| '));
+    const rowFor = (id) => rows.find((l) => l.includes('`' + id + '`'));
+    const lastCell = (id) => rowFor(id).split(/(?<!\\)\|/).slice(-2)[0].trim();
+    // Craig's two widths are his description, not the manual's Judgment
+    for (const id of ['cutWidthEye', 'cutWidthDownhill']) expect(lastCell(id), id).toBe("Craig's description (not from the manual)");
+    for (const e of [...spec.site, ...spec.dims]) {
+      const cellText = lastCell(e.id);
+      if (e.status === 'placeholder') expect(cellText, e.id).toMatch(/Number: placeholder, not measured$/);
+      if (e.status === 'noNumber') expect(cellText, e.id).toMatch(/^Rule: .+\. Number: model default, not from the manual$/);
+      if (e.status === 'judgment') expect(cellText, e.id).toMatch(/^The manual's Judgment/);
+      if (e.status === 'craig' || e.status === 'placeholder' || e.status === 'noNumber') {
+        // a source name may appear only after "Rule:", never alone
+        for (const src of Object.values(spec.sources)) if (cellText.includes(src.name)) expect(cellText, e.id).toMatch(/^Rule: /);
+      }
+    }
+  });
+
+  it('accounts for every number in the spec, and flags a number it does not know', () => {
+    const { markdown } = buildAudit(spec, manualText, drawingsText);
+    expect(markdown).toContain('## 4. Other numbers in the file: not sizes');
+    expect(markdown).toContain('`cutProgressFirstStep`');
+    // a number hidden in a build step, or a new numeric field, is reported instead of slipping through
+    const stray = JSON.parse(specText);
+    stray.steps.find((s) => s.id === '3-1').state.cutProgress = 0.55;
+    expect(buildAudit(stray, manualText, drawingsText).problems.join('\n')).toContain('steps.3-1.state.cutProgress = 0.55');
+    const extra = JSON.parse(specText);
+    extra.parts[0].thickness = 9;
+    expect(buildAudit(extra, manualText, drawingsText).problems.join('\n')).toContain('parts[].thickness = 9');
+    const moved = JSON.parse(specText);
+    moved.dims.find((d) => d.id === 'gravelAroundPipe').manual.ref = 'Stage 4, step 5';
+    expect(buildAudit(moved, manualText, drawingsText).problems.join('\n')).toContain('not at the place its ref names ("Stage 4, step 5")');
+    const untagged = JSON.parse(specText);
+    delete untagged.site.find((e) => e.id === 'frostDepth').manualValue;
+    expect(buildAudit(untagged, manualText, drawingsText).problems.join('\n')).toContain('site.frostDepth is a slider tagged published with no manualValue');
   });
 });

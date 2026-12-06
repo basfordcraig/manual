@@ -7,6 +7,33 @@
 //  - the site boundary is closed with a skirt.
 // Pure.
 
+/** A layer thinner than this (about 1/16 in) is not drawn: its top and bottom share one vertex. */
+export const SLAB_TOL = 0.005;
+
+/**
+ * The layers that are there in a build state, as [lower, upper] names of
+ * layout.stackAt. Used to make the plan mesh follow the edge of each layer.
+ * The others are not bodies: where the ditch is dug, where anything is dug
+ * below the ground (rims of the cut and the channel), and the toe of the mound.
+ */
+export function activeLayers(st) {
+  const out = [['nLo', 'nHi']];
+  if (st.gravel) out.push(['gLo', 'gHi']);
+  if (st.wall && (st.demo === 'pipeBlocked' || st.pipeOpen === false)) out.push(['wLo', 'wHi']);
+  if (st.clayCap) out.push(['cLo', 'cHi']);
+  if (st.fillLower) out.push(['flLo', 'flHi']);
+  if (st.membrane2) out.push(['m2Lo', 'm2Hi']);
+  if (st.fillTop) out.push(['ftLo', 'ftHi']);
+  if (st.pad && st.box) out.push(['pLo', 'pHi']);
+  if (st.ditch) out.push(['bLo', 'bHi'], ['od', 'o']);
+  out.push(['nat', 'od']);
+  // where the bank comes up through the top of the first membrane (the layers above start there)
+  if (st.membrane1 && (st.clayCap || st.fillLower)) out.push(['m1Hi', 'overM1']);
+  // the crest of the temporary face of the fill, where the fill stops at the open channel
+  if ((st.fillLower || st.fillTop) && st.channel && st.channel !== 'none') out.push(['od', 'mTop']);
+  return out;
+}
+
 /**
  * @param {object} mesh from buildPlanMesh
  * @param {Float64Array} lo lower height per plan vertex
@@ -14,7 +41,7 @@
  * @param {number} [tol] thickness below this counts as zero
  * @returns {{positions:Float32Array, index:Uint32Array}|null}
  */
-export function buildSlab(mesh, lo, hi, tol = 2e-4) {
+export function buildSlab(mesh, lo, hi, tol = SLAB_TOL) {
   const { tris, halfedges, px, pz, flip, n } = mesh;
   const nT = tris.length / 3;
   const thick = new Uint8Array(n);
@@ -26,19 +53,9 @@ export function buildSlab(mesh, lo, hi, tol = 2e-4) {
     }
   }
   if (!any) return null;
-  const emitted = new Uint8Array(nT);
-  let nEm = 0;
-  for (let t = 0; t < nT; t++) {
-    if (thick[tris[3 * t]] || thick[tris[3 * t + 1]] || thick[tris[3 * t + 2]]) {
-      emitted[t] = 1;
-      nEm++;
-    }
-  }
   const next = (e) => (e % 3 === 2 ? e - 2 : e + 1);
-
-  // union-find over triangle corners, used only for pinched vertices
+  const emitted = new Uint8Array(nT);
   const parent = new Int32Array(tris.length);
-  for (let i = 0; i < parent.length; i++) parent[i] = i;
   const find = (i) => {
     while (parent[i] !== i) {
       parent[i] = parent[parent[i]];
@@ -51,16 +68,51 @@ export function buildSlab(mesh, lo, hi, tol = 2e-4) {
     const rb = find(b);
     if (ra !== rb) parent[rb] = ra;
   };
-  for (let e = 0; e < tris.length; e++) {
-    const o = halfedges[e];
-    if (o < e) continue; // hull (-1) or already handled
-    if (!emitted[(e / 3) | 0] || !emitted[(o / 3) | 0]) continue;
-    const a = tris[e];
-    const b = tris[next(e)];
-    // corner of a in this triangle: e; in the opposite triangle: next(o)
-    if (!thick[a] && thick[b]) union(e, next(o));
-    if (!thick[b] && thick[a]) union(next(e), o);
+  // A lone edge where the slab pinches to nothing while it is thick all round
+  // would be shared by four faces. Such an edge gets a hair of thickness at one
+  // end (bumped), and the grouping is done again.
+  let bumped = null;
+  let nEm = 0;
+  for (let pass = 0; pass < 12; pass++) {
+    emitted.fill(0);
+    nEm = 0;
+    for (let t = 0; t < nT; t++) {
+      if (thick[tris[3 * t]] || thick[tris[3 * t + 1]] || thick[tris[3 * t + 2]]) {
+        emitted[t] = 1;
+        nEm++;
+      }
+    }
+    // union-find over triangle corners, used only for pinched vertices
+    for (let i = 0; i < parent.length; i++) parent[i] = i;
+    for (let e = 0; e < tris.length; e++) {
+      const o = halfedges[e];
+      if (o < e) continue; // hull (-1) or already handled
+      if (!emitted[(e / 3) | 0] || !emitted[(o / 3) | 0]) continue;
+      const a = tris[e];
+      const b = tris[next(e)];
+      // corner of a in this triangle: e; in the opposite triangle: next(o)
+      if (!thick[a] && thick[b]) union(e, next(o));
+      if (!thick[b] && thick[a]) union(next(e), o);
+    }
+    let conflicts = 0;
+    for (let e = 0; e < tris.length; e++) {
+      const o = halfedges[e];
+      if (o < e) continue;
+      if (!emitted[(e / 3) | 0] || !emitted[(o / 3) | 0]) continue;
+      const a = tris[e];
+      const b = tris[next(e)];
+      if (thick[a] || thick[b]) continue;
+      if (find(e) === find(next(o)) && find(next(e)) === find(o)) {
+        if (!bumped) bumped = new Uint8Array(n);
+        bumped[a] = 1;
+        thick[a] = 1;
+        conflicts++;
+      }
+    }
+    if (!conflicts) break;
   }
+  const BUMP = 5 * tol;
+  const hiAt = (v) => (bumped && bumped[v] ? lo[v] + BUMP : hi[v]);
 
   const topId = new Int32Array(n).fill(-1);
   const botId = new Int32Array(n).fill(-1);
@@ -75,7 +127,7 @@ export function buildSlab(mesh, lo, hi, tol = 2e-4) {
     const v = tris[e];
     if (thick[v]) {
       if (topId[v] < 0) {
-        topId[v] = alloc(v, hi[v]);
+        topId[v] = alloc(v, hiAt(v));
         botId[v] = alloc(v, lo[v]);
       }
       return [topId[v], botId[v]];

@@ -1,0 +1,7 @@
+[
+ {"name":"final-works","state":"final","eye":[22,16,30],"target":[0,1,8]},
+ {"name":"4-6-gravel","state":"4-6","eye":[9,10,18],"target":[0,0,4],"fov":30},
+ {"name":"4-6-gravel-wire","state":"4-6","eye":[7,7,5],"target":[4,0.5,2],"fov":25,"wire":true},
+ {"name":"3-7-cut","state":"3-7","eye":[10,11,22],"target":[0,0,5],"fov":30},
+ {"name":"3-7-cut-wire","state":"3-7","eye":[10,11,22],"target":[0,0,5],"fov":30,"wire":true}
+]
