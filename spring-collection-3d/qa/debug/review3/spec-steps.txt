@@ -1,0 +1,1209 @@
+{
+ "id": "1-0",
+ "stage": 1,
+ "step": 0,
+ "stageName": "Prepare",
+ "name": "Prepare",
+ "listLabel": "Stage 1 · Prepare",
+ "text": "New York rule check comes before digging. Have the written reply from the NYSDOH Canton office and the town code officer in hand. Call 811. Build at the driest time of year. Wash the gravel. Cap pipe ends.",
+ "source": null,
+ "sources": [],
+ "judgment": false,
+ "judgmentPart": "part",
+ "approval": {
+  "title": "New York rule check comes before digging",
+  "items": [
+   {
+    "name": "State position",
+    "text": "NYSDOH calls a spring a \"susceptible\" source and says a drilled well should be considered first.",
+    "source": "NYSDOH Fact Sheet 5",
+    "sources": [
+     "nysdohFs5"
+    ]
+   },
+   {
+    "name": "Approval",
+    "text": "In most cases a spring needs health department approval as a waiver, plus an engineering report.",
+    "source": "NYSDOH Fact Sheet 5",
+    "sources": [
+     "nysdohFs5"
+    ]
+   },
+   {
+    "name": "Installer",
+    "text": "The fact sheet says a DEC-registered water well contractor installs it. NYSDOH counts springs as water well contracting.",
+    "source": "NYSDOH Fact Sheet 5, NYSDOH Fact Sheet 6",
+    "sources": [
+     "nysdohFs5",
+     "nysdohFs6"
+    ],
+    "sourceNote": "The first sentence is from the fact sheet named in the line above (NYSDOH Fact Sheet 5). The link in this line is NYSDOH Fact Sheet 6."
+   },
+   {
+    "name": "Self-install",
+    "text": "DEC's consumer sheet answers \"Can I drill my own well?\" with no, citing the building code. It does not mention springs.",
+    "source": "DEC fact sheet",
+    "sources": [
+     "decFactSheet"
+    ]
+   },
+   {
+    "name": "Open question",
+    "text": "Whether an owner-built spring will be accepted, above all for a new house that needs a certificate of occupancy. Ask in writing before buying materials.",
+    "source": null,
+    "sources": []
+   }
+  ]
+ },
+ "items": [
+  {
+   "name": "Rule answer",
+   "text": "Have the written reply from the NYSDOH Canton office and the town code officer in hand.",
+   "source": null,
+   "judgment": false,
+   "sources": []
+  },
+  {
+   "name": "Utilities",
+   "text": "Call 811.",
+   "source": null,
+   "judgment": false,
+   "sources": []
+  },
+  {
+   "name": "Season",
+   "text": "Build at the driest time of year. Flow is lowest and the ground is firmest.",
+   "source": "Hart",
+   "judgment": false,
+   "sources": [
+    "hart"
+   ]
+  },
+  {
+   "name": "Clean materials",
+   "text": "Wash the gravel. Cap pipe ends. Keep everything up off the mud.",
+   "source": "Shasta County",
+   "judgment": false,
+   "sources": [
+    "shasta"
+   ]
+  },
+  {
+   "name": "Safety",
+   "text": "A cut into a wet hillside can collapse. Slope the sides back or shore them. Nobody stands in a steep-sided cut deeper than 5 feet. Never work alone.",
+   "source": null,
+   "judgment": true,
+   "sources": []
+  }
+ ],
+ "focus": [],
+ "view": {
+  "preset": "site",
+  "dir": "3d",
+  "section": "none"
+ },
+ "judgmentNote": "Safety (Judgment): A cut into a wet hillside can collapse. Slope the sides back or shore them. Nobody stands in a steep-sided cut deeper than 5 feet. Never work alone.",
+ "modelNote": "Nothing is dug yet. The model shows the hillside as Craig described it."
+}
+ STATE: pipeOpen
+{
+ "id": "2-1",
+ "stage": 2,
+ "step": 1,
+ "stageName": "Divert surface water first",
+ "name": "Mark the ditch",
+ "listLabel": "Stage 2 · Mark the ditch",
+ "text": "A horseshoe around the uphill side of the site, at least 50 feet above the spring.",
+ "source": "NC State",
+ "sources": [
+  "ncState"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "diversionDitch"
+ ],
+ "view": {
+  "preset": "ditch",
+  "dir": "top",
+  "section": "none"
+ },
+ "overlays": {
+  "runoff": true,
+  "dimensions": true
+ },
+ "modelNote": "The ditch is only marked here, not dug. The green arrows show why it is needed: on a shallow V, runoff runs straight at the spring."
+}
+ STATE: ditchMarked,pipeOpen
+{
+ "id": "2-2",
+ "stage": 2,
+ "step": 2,
+ "stageName": "Divert surface water first",
+ "name": "Direction",
+ "listLabel": "Stage 2 · Direction",
+ "text": "High point at the top center. Both arms run downhill, away from the spring, and end below the level of the spring box. Runoff is never led toward the spring.",
+ "source": null,
+ "sources": [],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "diversionDitch"
+ ],
+ "view": {
+  "preset": "ditch",
+  "dir": "3d",
+  "section": "none"
+ },
+ "sourceNote": "The manual names no source in this step. Its table of calls says: \"Published guides have it carry runoff away from and below the spring\"."
+}
+ STATE: ditchMarked,pipeOpen
+{
+ "id": "2-3",
+ "stage": 2,
+ "step": 3,
+ "stageName": "Divert surface water first",
+ "name": "Dig",
+ "listLabel": "Stage 2 · Dig",
+ "text": "About 12 inches deep. Pile the soil on the downhill edge as a berm.",
+ "source": "Shasta County, NC State",
+ "sources": [
+  "shasta",
+  "ncState"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "diversionDitch"
+ ],
+ "view": {
+  "preset": "ditch",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,pipeOpen
+{
+ "id": "2-4",
+ "stage": 2,
+ "step": 4,
+ "stageName": "Divert surface water first",
+ "name": "Limits",
+ "listLabel": "Stage 2 · Limits",
+ "text": "Do not dig deep enough to uncover flowing groundwater. Leave no low spots where water ponds.",
+ "source": "NC State",
+ "sources": [
+  "ncState"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "diversionDitch",
+  "groundwater"
+ ],
+ "view": {
+  "preset": "ditch",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "runoff": true,
+  "water": true
+ }
+}
+ STATE: ditchMarked,ditch,pipeOpen
+{
+ "id": "2-5",
+ "stage": 2,
+ "step": 5,
+ "stageName": "Divert surface water first",
+ "name": "Finish",
+ "listLabel": "Stage 2 · Finish",
+ "text": "Seed the ditch or line it with stone so it does not erode.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [
+  "diversionDitch"
+ ],
+ "view": {
+  "preset": "site",
+  "dir": "3d",
+  "section": "none"
+ },
+ "overlays": {
+  "runoff": true
+ }
+}
+ STATE: ditchMarked,ditch,pipeOpen
+{
+ "id": "2-6",
+ "stage": 2,
+ "step": 6,
+ "stageName": "Divert surface water first",
+ "name": "Temporary channel",
+ "listLabel": "Stage 2 · Temporary channel",
+ "text": "Lead the spring's own flow away from the work area while you dig.",
+ "source": "Hart",
+ "sources": [
+  "hart"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "tempChannel"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "3d",
+  "section": "none"
+ },
+ "overlays": {
+  "water": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,pipeOpen
+{
+ "id": "3-1",
+ "stage": 3,
+ "step": 1,
+ "stageName": "Open the spring",
+ "name": "Follow the water",
+ "listLabel": "Stage 3 · Follow the water",
+ "text": "Start at the outlet and dig back into the hill. Dig by hand near the source.",
+ "source": "Shasta County",
+ "sources": [
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "cut"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "3d",
+  "section": "none"
+ },
+ "overlays": {
+  "water": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=0.4,pipeOpen
+{
+ "id": "3-2",
+ "stage": 3,
+ "step": 2,
+ "stageName": "Open the spring",
+ "name": "How far back",
+ "listLabel": "Stage 3 · How far back",
+ "text": "Until water enters the cut at least 3 feet below the original ground, or you reach rock.",
+ "source": "NC State",
+ "sources": [
+  "ncState"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "cut",
+  "eye"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true,
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,pipeOpen
+{
+ "id": "3-3",
+ "stage": 3,
+ "step": 3,
+ "stageName": "Open the spring",
+ "name": "Find the eye",
+ "listLabel": "Stage 3 · Find the eye",
+ "text": "Keep going until the flow gathers into one main opening. Side trickles fade as the main one grows.",
+ "source": "Hart",
+ "sources": [
+  "hart"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "eye"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "none"
+ },
+ "overlays": {
+  "water": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,pipeOpen
+{
+ "id": "3-4",
+ "stage": 3,
+ "step": 4,
+ "stageName": "Open the spring",
+ "name": "How far down",
+ "listLabel": "Stage 3 · How far down",
+ "text": "To the tight layer the water is running on.",
+ "source": "EPA manual, NRCS handbook",
+ "sources": [
+  "epaManual",
+  "nrcsHandbook"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "tightLayer",
+  "cut"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,pipeOpen
+{
+ "id": "3-5",
+ "stage": 3,
+ "step": 5,
+ "stageName": "Open the spring",
+ "name": "How to recognize it",
+ "listLabel": "Stage 3 · How to recognize it",
+ "text": "Digging turns hard. The soil changes to dense gray or blue clay, hard-packed stony till, or ledge. Water runs out along its top instead of soaking in.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [
+  "tightLayer"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,pipeOpen
+{
+ "id": "3-6",
+ "stage": 3,
+ "step": 6,
+ "stageName": "Open the spring",
+ "name": "Stop on it",
+ "listLabel": "Stage 3 · Stop on it",
+ "text": "Do not break through. The water can drop away below and be lost. No blasting; the NRCS handbook advises against explosives.",
+ "source": "NRCS handbook",
+ "sources": [
+  "nrcsHandbook"
+ ],
+ "sourceFor": "The no-blasting advice only. The rest of the step is Judgment.",
+ "judgment": true,
+ "judgmentPart": "part",
+ "focus": [
+  "tightLayer"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "side",
+  "section": "length"
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,pipeOpen
+{
+ "id": "3-7",
+ "stage": 3,
+ "step": 7,
+ "stageName": "Open the spring",
+ "name": "Clean the cut",
+ "listLabel": "Stage 3 · Clean the cut",
+ "text": "Remove mud, roots, topsoil and loose rock from the collection area.",
+ "source": "NRCS 574",
+ "sources": [
+  "nrcs574"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "cut"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "top",
+  "section": "none"
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,pipeOpen
+{
+ "id": "4-1",
+ "stage": 4,
+ "step": 1,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Key trench",
+ "listLabel": "Stage 4 · Key trench",
+ "text": "Cut a slot into the tight layer along a V. Point downhill, wings angled back into the hill past the wet zone.",
+ "source": "NRCS handbook",
+ "sources": [
+  "nrcsHandbook"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "keyTrench"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "top",
+  "section": "none"
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,keyTrench,pipeOpen
+{
+ "id": "4-2",
+ "stage": 4,
+ "step": 2,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Key depth",
+ "listLabel": "Stage 4 · Key depth",
+ "text": "About 12 inches into the tight layer. Sources say only that it must go deep enough to prevent underflow.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [
+  "keyTrench"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=A,cutProgress=1,keyTrench,pipeOpen
+{
+ "id": "4-3",
+ "stage": 4,
+ "step": 3,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Wall",
+ "listLabel": "Stage 4 · Wall",
+ "text": "Concrete 4 to 6 inches thick, or compacted clay, or heavy liner backed by compacted soil. Top of wall level with the top of the gravel.",
+ "source": null,
+ "sources": [],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "cutoffWall"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "none"
+ },
+ "overlays": {
+  "water": true
+ },
+ "sourceNote": "The manual names no source in this step. Dimensions at a glance names the NRCS handbook for the wall's shape and its concrete thickness.",
+ "modelNote": "In the model the pipe goes in as the wall goes up, so the spring is never dammed. The wall is what Craig calls the dam. Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,pipeOpen
+{
+ "id": "4-4",
+ "stage": 4,
+ "step": 4,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Pipe through the wall",
+ "listLabel": "Stage 4 · Pipe through the wall",
+ "text": "A solid 4 inch pipe, set low in the wall and sealed tight all around.",
+ "source": "Penn State, NC State",
+ "sources": [
+  "pennState",
+  "ncState"
+ ],
+ "sourceFor": "The solid 4 inch pipe, set low in the wall and sealed. What \"low\" means is Judgment.",
+ "judgment": false,
+ "judgmentPart": "part",
+ "focus": [
+  "solidPipe"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true
+ },
+ "judgmentNote": "Judgment: low means resting on the 10 inches of gravel in step 6, and no higher.",
+ "modelNote": "Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,pipeOpen
+{
+ "id": "4-5",
+ "stage": 4,
+ "step": 5,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Collector",
+ "listLabel": "Stage 4 · Collector",
+ "text": "Slotted 4 inch pipe from the wall back toward the eye. Steady fall toward the wall, no dips. Cap the uphill end.",
+ "source": null,
+ "sources": [],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "collectorPipe"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "length"
+ },
+ "sourceNote": "The manual names no source in this step. Dimensions at a glance names NC State for the 4 in collector pipe.",
+ "modelNote": "Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,pipeOpen
+{
+ "id": "4-6",
+ "stage": 4,
+ "step": 6,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Gravel",
+ "listLabel": "Stage 4 · Gravel",
+ "text": "At least 10 inches around the pipe on every side. Fill the bed to the top of the wall. Place it by hand near the eye.",
+ "source": "Shasta County",
+ "sources": [
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "gravelBed"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ },
+ "modelNote": "Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,pipeOpen
+{
+ "id": "4-7",
+ "stage": 4,
+ "step": 7,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Never dam the spring",
+ "listLabel": "Stage 4 · Never dam the spring",
+ "text": "Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.",
+ "source": "Penn State, Shasta County",
+ "sources": [
+  "pennState",
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "solidPipe",
+  "cutoffWall"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true
+ },
+ "modelNote": "Nothing new is built in this step. It is a rule for the whole build: the pipe through the wall stays open, so the water keeps running. Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,pipeOpen
+{
+ "id": "4-8",
+ "stage": 4,
+ "step": 8,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Membrane",
+ "listLabel": "Stage 4 · Membrane",
+ "text": "Lay it over the gravel and the top of the wall. Tuck its edges into undisturbed soil at the sides and the uphill end.",
+ "source": "Shasta County",
+ "sources": [
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "membrane"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "none"
+ },
+ "modelNote": "Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,pipeOpen
+{
+ "id": "4-9",
+ "stage": 4,
+ "step": 9,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Clay cap",
+ "listLabel": "Stage 4 · Clay cap",
+ "text": "Compact clayey fill over the membrane, shaped to shed water. At least 20% clay and silt.",
+ "source": "Shasta County",
+ "sources": [
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "clayCap"
+ ],
+ "view": {
+  "preset": "bed",
+  "dir": "3d",
+  "section": "length"
+ },
+ "modelNote": "Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,pipeOpen
+{
+ "id": "4-10",
+ "stage": 4,
+ "step": 10,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Second membrane",
+ "listLabel": "Stage 4 · Second membrane",
+ "text": "12 to 18 inches below the finished surface.",
+ "source": "Shasta County",
+ "sources": [
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "secondMembrane"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,pipeOpen
+{
+ "id": "4-11",
+ "stage": 4,
+ "step": 11,
+ "stageName": "Build the wall and the gravel bed",
+ "name": "Backfill",
+ "listLabel": "Stage 4 · Backfill",
+ "text": "5 feet or more of cover, mounded so rain runs off. Seed with grass. No trees or shrubs.",
+ "source": "Shasta County",
+ "sources": [
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "soilCover"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,pipeOpen
+{
+ "id": "5-1",
+ "stage": 5,
+ "step": 1,
+ "stageName": "Set the spring box",
+ "name": "Place it",
+ "listLabel": "Stage 5 · Place it",
+ "text": "Downhill of the wall, low enough that the inlet sits below the collector pipe.",
+ "source": "NC State",
+ "sources": [
+  "ncState"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "springBox"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "side",
+  "section": "length"
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,pipeOpen
+{
+ "id": "5-2",
+ "stage": 5,
+ "step": 2,
+ "stageName": "Set the spring box",
+ "name": "Base",
+ "listLabel": "Stage 5 · Base",
+ "text": "Level, firm ground or compacted washed stone. Follow the tank maker's burial instructions.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [
+  "springBox"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "3d",
+  "section": "length"
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,pipeOpen
+{
+ "id": "5-3",
+ "stage": 5,
+ "step": 3,
+ "stageName": "Set the spring box",
+ "name": "Inlet",
+ "listLabel": "Stage 5 · Inlet",
+ "text": "Solid pipe from the wall on a steady downhill grade. Sealed where it enters the box.",
+ "source": null,
+ "sources": [],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "inlet",
+  "solidPipe",
+  "overflow"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true
+ },
+ "sourceNote": "The manual names no source in this step.",
+ "modelNote": "In the model the overflow goes in with the inlet, so the water always has a way out of the box and never backs up into the spring."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,pipeOpen
+{
+ "id": "5-4",
+ "stage": 5,
+ "step": 4,
+ "stageName": "Set the spring box",
+ "name": "Overflow",
+ "listLabel": "Stage 5 · Overflow",
+ "text": "Lower than the inlet and lower than the collector pipe. Sized for the spring's highest flow. Screened end, emptying onto a rock apron.",
+ "source": "NC State, NRCS 574, EPA manual",
+ "sources": [
+  "ncState",
+  "nrcs574",
+  "epaManual"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "overflow"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true,
+  "dimensions": true
+ },
+ "modelNote": "Nothing new is built in this step: in the model the overflow went in with the inlet. The overflow sets the water level."
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,pipeOpen
+{
+ "id": "5-5",
+ "stage": 5,
+ "step": 5,
+ "stageName": "Set the spring box",
+ "name": "Supply outlet",
+ "listLabel": "Stage 5 · Supply outlet",
+ "text": "At least 6 inches above the floor, screened.",
+ "source": "NRCS 574, EPA manual",
+ "sources": [
+  "nrcs574",
+  "epaManual"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "supplyOutlet"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,pipeOpen
+{
+ "id": "5-6",
+ "stage": 5,
+ "step": 6,
+ "stageName": "Set the spring box",
+ "name": "Drain",
+ "listLabel": "Stage 5 · Drain",
+ "text": "At the lowest point, valve outside the box, screened outfall 6 inches above ground. Not into a stream, wetland or septic system.",
+ "source": "EPA manual, King County",
+ "sources": [
+  "epaManual",
+  "kingCounty"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "drain"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,pipeOpen
+{
+ "id": "5-7",
+ "stage": 5,
+ "step": 7,
+ "stageName": "Set the spring box",
+ "name": "Vent",
+ "listLabel": "Stage 5 · Vent",
+ "text": "Screened and turned downward.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [
+  "vent"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "3d",
+  "section": "none"
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,pipeOpen
+{
+ "id": "5-8",
+ "stage": 5,
+ "step": 8,
+ "stageName": "Set the spring box",
+ "name": "Lid",
+ "listLabel": "Stage 5 · Lid",
+ "text": "Overlaps the box edge by 2 inches or more, gasketed and locked. Top at least 1 foot above finished ground.",
+ "source": "EPA manual, Penn State",
+ "sources": [
+  "epaManual",
+  "pennState"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "lid"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "dimensions": true
+ }
+}
+ STATE: ditchMarked,ditch,channel=B,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pipeOpen
+{
+ "id": "5-9",
+ "stage": 5,
+ "step": 9,
+ "stageName": "Set the spring box",
+ "name": "Grade",
+ "listLabel": "Stage 5 · Grade",
+ "text": "Slope the ground away from the box on every side.",
+ "source": null,
+ "sources": [],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "springBox"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "3d",
+  "section": "none"
+ },
+ "sourceNote": "The manual names no source in this step."
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,pipeOpen
+{
+ "id": "5-10",
+ "stage": 5,
+ "step": 10,
+ "stageName": "Set the spring box",
+ "name": "Frost",
+ "listLabel": "Stage 5 · Frost",
+ "text": "A 4 foot box leaves the supply outlet no more than about 2 feet 6 inches below ground, and the Town of Colton permit form prints a frost depth of 4 feet 6 inches. Use a taller box set deeper, about 6 feet or more, so the supply outlet and the drain leave below frost depth. A deep box is a confined space: never enter it alone.",
+ "source": "Town of Colton",
+ "sources": [
+  "townOfColton"
+ ],
+ "sourceFor": "The frost depth only. The rest of the step is Judgment.",
+ "judgment": true,
+ "judgmentPart": "part",
+ "focus": [
+  "boxFrostHeight",
+  "supplyOutlet",
+  "drain"
+ ],
+ "view": {
+  "preset": "box",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "frost": true,
+  "dimensions": true
+ },
+ "more": "If a deeper box is not possible, mound soil over the pipes where they leave the box until they have 4 feet 6 inches of cover. Bank soil against the walls. Keep the lid edge clear of soil. Add an insulated outer cover for winter."
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,pipeOpen
+{
+ "id": "6-1",
+ "stage": 6,
+ "step": 1,
+ "stageName": "Run the supply line",
+ "name": "Trench",
+ "listLabel": "Stage 6 · Trench",
+ "text": "Below frost depth for the whole run. The Town of Colton permit form prints a frost depth of 4 feet 6 inches. Confirm with the code officer that the same depth applies to a water line.",
+ "source": "NRCS handbook, Town of Colton",
+ "sources": [
+  "nrcsHandbook",
+  "townOfColton"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "supplyLine"
+ ],
+ "view": {
+  "preset": "supply",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "frost": true
+ }
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,pipeOpen
+{
+ "id": "6-2",
+ "stage": 6,
+ "step": 2,
+ "stageName": "Run the supply line",
+ "name": "Pipe",
+ "listLabel": "Stage 6 · Pipe",
+ "text": "One continuous length where possible. Fewer joints, fewer leaks.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [
+  "supplyLine"
+ ],
+ "view": {
+  "preset": "supply",
+  "dir": "3d",
+  "section": "length"
+ }
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,pipeOpen
+{
+ "id": "6-3",
+ "stage": 6,
+ "step": 3,
+ "stageName": "Run the supply line",
+ "name": "Grade",
+ "listLabel": "Stage 6 · Grade",
+ "text": "Steady fall. Avoid humps that trap air, or add vents at high points.",
+ "source": "NRCS handbook",
+ "sources": [
+  "nrcsHandbook"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "supplyLine"
+ ],
+ "view": {
+  "preset": "supply",
+  "dir": "side",
+  "section": "length"
+ },
+ "overlays": {
+  "frost": true
+ }
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,pipeOpen
+{
+ "id": "6-4",
+ "stage": 6,
+ "step": 4,
+ "stageName": "Run the supply line",
+ "name": "Bedding",
+ "listLabel": "Stage 6 · Bedding",
+ "text": "Stone-free soil or sand around the pipe. Warning tape above it.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [
+  "supplyLine"
+ ],
+ "view": {
+  "preset": "supply",
+  "dir": "3d",
+  "section": "length"
+ }
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,pipeOpen
+{
+ "id": "6-5",
+ "stage": 6,
+ "step": 5,
+ "stageName": "Run the supply line",
+ "name": "Raw water tap",
+ "listLabel": "Stage 6 · Raw water tap",
+ "text": "A sampling tap ahead of any treatment.",
+ "source": "Shasta County",
+ "sources": [
+  "shasta"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "supplyLine"
+ ],
+ "view": {
+  "preset": "supply",
+  "dir": "3d",
+  "section": "length"
+ },
+ "modelNote": "The tap is at the house, past the end of the supply line shown."
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,pipeOpen
+{
+ "id": "7-1",
+ "stage": 7,
+ "step": 1,
+ "stageName": "Finish",
+ "name": "Protect",
+ "listLabel": "Stage 7 · Protect",
+ "text": "Mark or fence the keep-clear zone. No vehicles over the ground uphill of the spring.",
+ "source": "NC State",
+ "sources": [
+  "ncState"
+ ],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "keepClear"
+ ],
+ "view": {
+  "preset": "site",
+  "dir": "top",
+  "section": "none"
+ }
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,keepClear,pipeOpen
+{
+ "id": "7-2",
+ "stage": 7,
+ "step": 2,
+ "stageName": "Finish",
+ "name": "Record",
+ "listLabel": "Stage 7 · Record",
+ "text": "Photograph every stage before backfilling. Note depths and pipe routes.",
+ "source": null,
+ "sources": [],
+ "judgment": true,
+ "judgmentPart": "all",
+ "focus": [],
+ "view": {
+  "preset": "site",
+  "dir": "3d",
+  "section": "none"
+ }
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,keepClear,pipeOpen
+{
+ "id": "7-3",
+ "stage": 7,
+ "step": 3,
+ "stageName": "Finish",
+ "name": "Disinfect and test",
+ "listLabel": "Stage 7 · Disinfect and test",
+ "text": "Nobody drinks the water until a lab result is back.",
+ "source": null,
+ "sources": [],
+ "judgment": false,
+ "judgmentPart": "none",
+ "focus": [
+  "springBox"
+ ],
+ "view": {
+  "preset": "works",
+  "dir": "3d",
+  "section": "length"
+ },
+ "overlays": {
+  "water": true
+ },
+ "see": "Manual section 7: Disinfect, test and treat."
+}
+ STATE: ditchMarked,ditch,cutProgress=1,keyTrench,wall,solidPipe,collector,gravel,membrane1,clayCap,fillLower,membrane2,fillTop,box,inlet,overflow,supply,drain,vent,lid,pad,supplyLine,keepClear,pipeOpen

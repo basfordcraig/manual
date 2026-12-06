@@ -1,0 +1,1074 @@
+[
+ {
+  "id": 1,
+  "title": "Water enters the cut deep enough",
+  "pass": "Water enters the cut {depth} below original ground (minimum {min}), or the cut ends on rock.",
+  "fail": "Water enters the cut only {depth} below original ground. The manual says at least {min}, or dig until you reach rock.",
+  "failReasons": [
+   {
+    "id": "tooShallow",
+    "when": "Original ground at the eye is less than the minimum above the tight layer, and the cut does not end on rock.",
+    "text": "Water enters the cut only {depth} below original ground. The manual says at least {min}, or dig until you reach rock."
+   }
+  ],
+  "parts": [
+   "cut",
+   "eye",
+   "tightLayer"
+  ],
+  "manualRef": "Stage 3, step 2",
+  "manual": {
+   "ref": "Stage 3, step 2",
+   "quote": "Until water enters the cut at least 3 feet below the original ground, or you reach rock.",
+   "source": "ncState"
+  },
+  "values": {
+   "depth": "Depth from original ground to the tight layer at the eye, in feet and inches.",
+   "min": "The manual minimum (dims minWaterEntryDepth)."
+  }
+ },
+ {
+  "id": 2,
+  "title": "The collection works sit on the tight layer",
+  "pass": "From the eye to the wall, the floor of the cut and the base of the gravel sit on the tight layer. Only the key trench cuts into it ({keyDepth}).",
+  "fail": "From the eye to the wall, the collection works do not sit right on the tight layer. The floor of the cut or the base of the gravel is off it, or something other than the key trench cuts {below} into it, or the key trench ({keyDepth}) is missing or breaks through. Stop on the tight layer: the water can drop away below and be lost.",
+  "failReasons": [
+   {
+    "id": "notOnTight",
+    "when": "The floor of the cut or the base of the gravel does not coincide with the top of the tight layer.",
+    "text": "The floor of the cut or the base of the gravel does not sit on the tight layer. Dig down to the tight layer the water is running on, and stop on it."
+   },
+   {
+    "id": "cutsIntoTight",
+    "when": "From the eye to the wall, something other than the wall key goes below the top of the tight layer.",
+    "text": "Between the eye and the wall, something other than the key trench cuts {below} into the tight layer. Do not break through: the water can drop away below and be lost."
+   },
+   {
+    "id": "noKey",
+    "when": "The key trench depth is zero.",
+    "text": "There is no key trench (now {keyDepth}). The wall must be set into the tight layer, deep enough to prevent underflow (water passing under the wall)."
+   },
+   {
+    "id": "keyThrough",
+    "when": "The key trench is as deep as the tight layer is drawn thick, or deeper.",
+    "text": "The key trench ({keyDepth}) goes through the tight layer as it is drawn. Do not break through: the water can drop away below and be lost."
+   }
+  ],
+  "parts": [
+   "tightLayer",
+   "cut",
+   "gravelBed",
+   "keyTrench"
+  ],
+  "manualRef": "Stage 3, step 4; Stage 3, step 6",
+  "manual": {
+   "ref": "Stage 3, step 4",
+   "quote": "To the tight layer the water is running on.",
+   "source": "epaManual",
+   "sources": [
+    "epaManual",
+    "nrcsHandbook"
+   ],
+   "also": [
+    {
+     "ref": "Stage 3, step 6",
+     "quote": "Do not break through. The water can drop away below and be lost.",
+     "source": null
+    }
+   ]
+  },
+  "values": {
+   "keyDepth": "Key trench depth into the tight layer.",
+   "below": "How far the deepest part of the collection works (other than the wall key) goes below the top of the tight layer."
+  },
+  "scope": "From the eye to the wall. Downhill of the wall, see the note \"tightUnderBox\".",
+  "advisory": "tightUnderBox"
+ },
+ {
+  "id": 3,
+  "title": "The wall is a V, keyed in, level with the gravel",
+  "pass": "The cutoff wall (dam) is a V with its point downhill. It is keyed {keyDepth} into the tight layer, and its top is level with the top of the gravel.",
+  "fail": "The cutoff wall (dam) is not right. Its point must be downhill, it must be keyed into the tight layer (now {keyDepth}), and its top must be level with the top of the gravel (now off by {topGap}).",
+  "failReasons": [
+   {
+    "id": "pointNotDownhill",
+    "when": "The point of the V is not downhill of both wing ends.",
+    "text": "The point of the cutoff wall (dam) is not downhill of both wings. It must be a V seen from above: point downhill, wings into the hill."
+   },
+   {
+    "id": "notKeyed",
+    "when": "The wall bottom is not below the top of the tight layer along its whole footprint.",
+    "text": "The cutoff wall (dam) is not keyed into the tight layer along its whole length (now {keyDepth}). It must go deep enough to prevent underflow (water passing under the wall)."
+   },
+   {
+    "id": "topNotLevel",
+    "when": "The wall top is not at the level of the gravel top.",
+    "text": "The top of the cutoff wall (dam) is not level with the top of the gravel (now off by {topGap})."
+   }
+  ],
+  "parts": [
+   "cutoffWall",
+   "keyTrench",
+   "gravelBed"
+  ],
+  "manualRef": "Stage 4, step 1; Stage 4, step 3",
+  "manual": {
+   "ref": "Dimensions at a glance, Cutoff wall shape",
+   "quote": "A V seen from above: point downhill, wings into the hill",
+   "source": "nrcsHandbook",
+   "also": [
+    {
+     "ref": "Stage 4, step 3",
+     "quote": "Top of wall level with the top of the gravel.",
+     "source": null
+    }
+   ]
+  },
+  "values": {
+   "keyDepth": "How far the wall goes into the tight layer.",
+   "topGap": "Difference between the top of the wall and the top of the gravel."
+  }
+ },
+ {
+  "id": 4,
+  "title": "Enough gravel around the pipe",
+  "pass": "There is at least {min} of gravel around the collector pipe on every side. The least is {have}. Not counted: the spot where the wall's wings close in on the pipe at the wall.",
+  "fail": "There is only {have} of gravel around the collector pipe at one spot. The manual says at least {min} on every side. Not counted: the spot where the wall's wings close in on the pipe at the wall.",
+  "failReasons": [
+   {
+    "id": "tooLittleGravel",
+    "when": "Less than the minimum of gravel below, above, beside or beyond the capped end of the collector pipe.",
+    "text": "There is only {have} of gravel around the collector pipe at one spot. The manual says at least {min} on every side. Not counted: the spot where the wall's wings close in on the pipe at the wall."
+   }
+  ],
+  "parts": [
+   "gravelBed",
+   "collectorPipe"
+  ],
+  "manualRef": "Stage 4, step 6",
+  "manual": {
+   "ref": "Stage 4, step 6",
+   "quote": "At least 10 inches around the pipe on every side.",
+   "source": "shasta"
+  },
+  "values": {
+   "have": "The least gravel found below, above, beside or beyond the capped end of the collector pipe.",
+   "min": "The manual minimum (dims gravelAroundPipe)."
+  }
+ },
+ {
+  "id": 5,
+  "title": "Pipes fall steadily: no dips, no humps",
+  "pass": "The collector pipe falls steadily toward the wall ({collectorFall}). The solid pipe falls steadily from the wall to the box ({solidFall}). No dips, no humps.",
+  "fail": "A pipe does not fall steadily. Collector pipe: {collectorFall} toward the wall. Solid pipe: {solidFall} toward the box. Both need a steady fall with no dips and no humps.",
+  "failReasons": [
+   {
+    "id": "collectorNotFalling",
+    "when": "The collector pipe invert does not fall all the way toward the wall.",
+    "text": "The collector pipe does not fall steadily toward the wall (now {collectorFall}). It needs a steady fall toward the wall, no dips."
+   },
+   {
+    "id": "solidNotFalling",
+    "when": "The solid pipe does not fall all the way from the wall to the box.",
+    "text": "The solid pipe does not fall steadily from the wall to the box (now {solidFall}). It needs a steady downhill grade, with no dips and no humps."
+   }
+  ],
+  "parts": [
+   "collectorPipe",
+   "solidPipe"
+  ],
+  "manualRef": "Stage 4, step 5; Stage 5, step 3",
+  "manual": {
+   "ref": "Stage 4, step 5",
+   "quote": "Steady fall toward the wall, no dips.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Stage 5, step 3",
+     "quote": "Solid pipe from the wall on a steady downhill grade.",
+     "source": null
+    }
+   ]
+  },
+  "values": {
+   "collectorFall": "Fall of the collector pipe toward the wall, as a percent.",
+   "solidFall": "Fall of the solid pipe from the wall to the box, as a percent."
+  }
+ },
+ {
+  "id": 6,
+  "title": "Never dam the spring: the pipe stays open",
+  "pass": "The pipe through the cutoff wall (dam) is open at every build step, so water never backs up behind the wall.",
+  "fail": "The spring would be dammed: the pipe through the cutoff wall (dam) is blocked or missing, or it runs into the spring box before the overflow is in. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.",
+  "failReasons": [
+   {
+    "id": "pipeMissingAtStep",
+    "when": "At a build step the wall is up and the solid pipe is not in or not open.",
+    "text": "At a build step the cutoff wall (dam) is up and the pipe through it is not in. Keep the pipe open the whole time."
+   },
+   {
+    "id": "pipeBlocked",
+    "when": "The pipe through the wall is blocked (the \"blocked pipe\" demo).",
+    "text": "The pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out."
+   },
+   {
+    "id": "boxWithoutOverflow",
+    "when": "At a build step the pipe runs into the spring box and the overflow is not in.",
+    "text": "At a build step the pipe runs into the spring box before the overflow is in, so the water has no way out. The spring is never dammed at any point."
+   }
+  ],
+  "parts": [
+   "solidPipe",
+   "cutoffWall"
+  ],
+  "manualRef": "Stage 4, step 7",
+  "manual": {
+   "ref": "Stage 4, step 7",
+   "quote": "Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.",
+   "source": "pennState",
+   "sources": [
+    "pennState",
+    "shasta"
+   ],
+   "also": [
+    {
+     "ref": "Step-by-step install",
+     "quote": "the spring is never dammed at any point",
+     "source": null
+    }
+   ]
+  },
+  "values": {},
+  "note": "Two ideas, kept apart: the cutoff wall is what Craig calls the dam; \"Never dam the spring\" means the pipe through it stays open the whole time."
+ },
+ {
+  "id": 7,
+  "title": "The membrane covers the gravel and the wall top",
+  "pass": "The membrane covers all of the gravel and the top of the wall. Its edges are tucked {tuck} into undisturbed soil at the sides and the uphill end.",
+  "fail": "The membrane does not cover all of the gravel and the top of the wall, or its edges do not end in undisturbed soil (tuck now {tuck}). Tuck its edges into undisturbed soil at the sides and the uphill end.",
+  "failReasons": [
+   {
+    "id": "notCovered",
+    "when": "Part of the gravel top or the wall top lies outside the membrane.",
+    "text": "The membrane does not cover all of the gravel and the top of the wall. Lay it over the gravel and the top of the wall."
+   },
+   {
+    "id": "edgeNotInSoil",
+    "when": "A side edge or the uphill edge of the membrane does not reach past the bank line into undisturbed soil.",
+    "text": "The membrane edges do not end in undisturbed soil (tuck now {tuck}). Tuck its edges into undisturbed soil at the sides and the uphill end."
+   }
+  ],
+  "parts": [
+   "membrane",
+   "gravelBed",
+   "cutoffWall"
+  ],
+  "manualRef": "Stage 4, step 8",
+  "manual": {
+   "ref": "Stage 4, step 8",
+   "quote": "Lay it over the gravel and the top of the wall. Tuck its edges into undisturbed soil at the sides and the uphill end.",
+   "source": "shasta"
+  },
+  "values": {
+   "tuck": "The least distance the membrane edge reaches into undisturbed soil."
+  }
+ },
+ {
+  "id": 8,
+  "title": "Enough soil cover; second membrane at the right depth",
+  "pass": "There is {cover} of cover over the gravel (minimum {min}). The second membrane is {depth} below the finished surface (the manual says {rangeMin} to {rangeMax}).",
+  "fail": "Cover over the gravel is {cover} at its thinnest; the manual says {min} or more. The second membrane is {depth} below the finished surface; the manual says {rangeMin} to {rangeMax}.",
+  "failReasons": [
+   {
+    "id": "coverTooThin",
+    "when": "The least cover over the gravel is under the minimum.",
+    "text": "Cover over the gravel is {cover} at its thinnest. The manual says {min} or more."
+   },
+   {
+    "id": "secondMembraneDepth",
+    "when": "The second membrane is outside the manual range below the finished surface.",
+    "text": "The second membrane is {depth} below the finished surface. The manual says {rangeMin} to {rangeMax}."
+   }
+  ],
+  "parts": [
+   "soilCover",
+   "secondMembrane",
+   "gravelBed"
+  ],
+  "manualRef": "Stage 4, step 10; Stage 4, step 11",
+  "manual": {
+   "ref": "Stage 4, step 11",
+   "quote": "5 feet or more of cover, mounded so rain runs off.",
+   "source": "shasta",
+   "also": [
+    {
+     "ref": "Stage 4, step 10",
+     "quote": "12 to 18 inches below the finished surface.",
+     "source": "shasta"
+    }
+   ]
+  },
+  "values": {
+   "cover": "The least soil cover found over the gravel.",
+   "min": "The manual minimum (dims coverMin).",
+   "depth": "Depth of the second membrane below the finished surface.",
+   "rangeMin": "Lower end of the manual range (dims secondMembraneDepth).",
+   "rangeMax": "Upper end of the manual range."
+  }
+ },
+ {
+  "id": 9,
+  "title": "Box inlet and overflow sit below the collector pipe",
+  "pass": "The box inlet is {inletBelow} below the collector pipe. The overflow is {overflowBelowInlet} below the inlet and {overflowBelow} below the collector pipe.",
+  "fail": "The box inlet or the overflow is in the wrong place. Inlet: {inletBelow} below the collector pipe. Overflow: {overflowBelowInlet} below the inlet and {overflowBelow} below the collector pipe. Both must sit lower than the collector pipe, so water never backs up into the spring, and the inlet must enter the box between its floor and its top. The water stands at the overflow level, and the supply outlet leaves from below it.",
+  "failReasons": [
+   {
+    "id": "inletNotBelowCollector",
+    "when": "The box inlet is not lower than the lowest point of the collector pipe.",
+    "text": "The box inlet is not below the collector pipe (now {inletBelow} below). The spring box inlet must sit lower than the collector pipe."
+   },
+   {
+    "id": "overflowNotBelowInlet",
+    "when": "The overflow is not lower than the inlet.",
+    "text": "The overflow is not below the inlet (now {overflowBelowInlet} below). It must be lower than the inlet and lower than the collector pipe."
+   },
+   {
+    "id": "overflowNotBelowCollector",
+    "when": "The overflow is not lower than the lowest point of the collector pipe.",
+    "text": "The overflow is not below the collector pipe (now {overflowBelow} below). The overflow must sit lower than the collector pipe, so water never backs up into the spring."
+   },
+   {
+    "id": "inletBelowFloor",
+    "when": "The inlet or the overflow would sit below the inside floor of the box (too much fall for this box).",
+    "text": "The pipe from the wall arrives too low for this box: the inlet or the overflow would be below the box floor. In the model, use less fall to the box or a taller box."
+   },
+   {
+    "id": "inletAboveRim",
+    "when": "The pipe from the wall reaches the box above its top (the ground falls further than the pipe).",
+    "text": "The pipe from the wall arrives above the box top. In the model, give the pipe more fall, or move the box closer to the wall."
+   },
+   {
+    "id": "outletAboveWater",
+    "when": "The overflow, which sets the water level, is not above the top of the supply outlet.",
+    "text": "The water would stand below the supply outlet: the overflow is {waterShort} too low. The water stands at the overflow level, and the supply outlet leaves from below it. In the model, use less fall to the box or a taller box."
+   }
+  ],
+  "parts": [
+   "inlet",
+   "overflow",
+   "collectorPipe",
+   "springBox"
+  ],
+  "manualRef": "Before you dig, 5. Lay of the site; Stage 5, step 1; Stage 5, step 4; Step-by-step install, Stage 5, 3D cutaway",
+  "manual": {
+   "ref": "Before you dig, 5. Lay of the site",
+   "quote": "The overflow must sit lower than the collector pipe, so water never backs up into the spring.",
+   "source": "ncState",
+   "also": [
+    {
+     "ref": "Before you dig, 5. Lay of the site",
+     "quote": "The spring box inlet must sit lower than the collector pipe.",
+     "source": "ncState"
+    },
+    {
+     "ref": "Stage 5, step 4",
+     "quote": "Lower than the inlet and lower than the collector pipe.",
+     "source": "ncState",
+     "sources": [
+      "ncState",
+      "nrcs574",
+      "epaManual"
+     ]
+    },
+    {
+     "ref": "Step-by-step install, Stage 5, 3D cutaway",
+     "quote": "The box cut in half: the water stands at the overflow level, and the supply outlet leaves from below it.",
+     "source": null
+    }
+   ]
+  },
+  "values": {
+   "inletBelow": "How far the box inlet is below the lowest point of the collector pipe.",
+   "overflowBelowInlet": "How far the overflow is below the inlet.",
+   "overflowBelow": "How far the overflow is below the lowest point of the collector pipe.",
+   "waterShort": "How far the overflow is below the top of the supply outlet: how much too low the water level is."
+  },
+  "scope": "This check compares the heights of the pipes at the box. Whether the pipe from the wall stays under the ground on its way to the box is the note \"pipeAboveGround\".",
+  "advisory": "pipeAboveGround"
+ },
+ {
+  "id": 10,
+  "title": "Supply outlet above the floor; drain at the floor",
+  "pass": "The supply outlet is {have} above the box floor (minimum {min}), so sediment stays behind. The drain is at the floor.",
+  "fail": "The supply outlet is {have} above the box floor; the manual says at least {min}. The drain must be at the lowest point.",
+  "failReasons": [
+   {
+    "id": "outletTooLow",
+    "when": "The supply outlet is less than the minimum above the box floor.",
+    "text": "The supply outlet is {have} above the box floor. The manual says at least {min}, so sediment stays behind."
+   },
+   {
+    "id": "drainNotAtFloor",
+    "when": "The drain is not at the box floor.",
+    "text": "The drain is not at the floor. It must be at the lowest point."
+   }
+  ],
+  "parts": [
+   "supplyOutlet",
+   "drain",
+   "springBox"
+  ],
+  "manualRef": "Stage 5, step 5; Stage 5, step 6",
+  "manual": {
+   "ref": "Stage 5, step 5",
+   "quote": "At least 6 inches above the floor, screened.",
+   "source": "nrcs574",
+   "sources": [
+    "nrcs574",
+    "epaManual"
+   ],
+   "also": [
+    {
+     "ref": "Stage 5, step 6",
+     "quote": "At the lowest point, valve outside the box, screened outfall 6 inches above ground.",
+     "source": "epaManual",
+     "sources": [
+      "epaManual",
+      "kingCounty"
+     ]
+    }
+   ]
+  },
+  "values": {
+   "have": "Height of the supply outlet above the box floor.",
+   "min": "The manual minimum (dims supplyOutletAboveFloor)."
+  }
+ },
+ {
+  "id": 11,
+  "title": "Box top above ground; lid overlaps",
+  "pass": "The box top is {have} above finished ground (minimum {min}). The lid overlaps the box edge by {overlap} (minimum {minOverlap}).",
+  "fail": "The box top is {have} above finished ground; the manual says at least {min}. The lid overlaps the box edge by {overlap}; the manual says {minOverlap} or more.",
+  "failReasons": [
+   {
+    "id": "topTooLow",
+    "when": "The box top is less than the minimum above the highest finished ground at the box.",
+    "text": "The box top is {have} above finished ground. The manual says at least {min}."
+   },
+   {
+    "id": "lidOverlapTooSmall",
+    "when": "The lid comes down over the box edge by less than the minimum.",
+    "text": "The lid overlaps the box edge by {overlap}. The manual says {minOverlap} or more."
+   }
+  ],
+  "parts": [
+   "springBox",
+   "lid"
+  ],
+  "manualRef": "Stage 5, step 8",
+  "manual": {
+   "ref": "Stage 5, step 8",
+   "quote": "Overlaps the box edge by 2 inches or more, gasketed and locked. Top at least 1 foot above finished ground.",
+   "source": "epaManual",
+   "sources": [
+    "epaManual",
+    "pennState"
+   ]
+  },
+  "values": {
+   "have": "Height of the box top above the highest finished ground at the box.",
+   "min": "The manual minimum (dims boxTopAboveGround).",
+   "overlap": "How far the lid comes down over the box edge.",
+   "minOverlap": "The manual minimum (dims lidOverlap)."
+  }
+ },
+ {
+  "id": 12,
+  "title": "Supply outlet and supply line below frost depth",
+  "pass": "The supply outlet leaves the box {outletDepth} below ground, and the supply line is never less than {cover} deep. Frost depth is {frost}.",
+  "fail": "Frost depth is {frost}. The supply outlet leaves the box only {outletDepth} below ground, and the supply line is as shallow as {cover}. Use a taller box set deeper. If a deeper box is not possible, mound soil over the pipes where they leave the box.",
+  "failReasons": [
+   {
+    "id": "outletAboveFrost",
+    "when": "The supply outlet leaves the box less than the frost depth below finished ground.",
+    "text": "The supply outlet leaves the box only {outletDepth} below ground. Frost depth is {frost}. Use a taller box set deeper. If a deeper box is not possible, mound soil over the pipes where they leave the box."
+   },
+   {
+    "id": "lineAboveFrost",
+    "when": "Somewhere along the run shown the supply line is less than the frost depth below finished ground.",
+    "text": "The supply line is as shallow as {cover}. Frost depth is {frost}. It must be below frost depth for the whole run."
+   }
+  ],
+  "parts": [
+   "supplyOutlet",
+   "supplyLine",
+   "boxFrostHeight"
+  ],
+  "manualRef": "Stage 5, step 10; Stage 6, step 1",
+  "manual": {
+   "ref": "Stage 6, step 1",
+   "quote": "Below frost depth for the whole run.",
+   "source": "nrcsHandbook",
+   "also": [
+    {
+     "ref": "Stage 5, step 10",
+     "quote": "Use a taller box set deeper, about 6 feet or more, so the supply outlet and the drain leave below frost depth.",
+     "source": null
+    },
+    {
+     "ref": "Stage 5, step 10",
+     "quote": "If a deeper box is not possible, mound soil over the pipes where they leave the box until they have 4 feet 6 inches of cover.",
+     "source": null
+    }
+   ]
+  },
+  "values": {
+   "outletDepth": "Depth of the supply outlet below finished ground where it leaves the box.",
+   "cover": "The least depth of the supply line below finished ground along the run shown.",
+   "frost": "Frost depth (site frostDepth)."
+  }
+ },
+ {
+  "id": 13,
+  "title": "Overflow and drain reach daylight",
+  "pass": "The overflow and the drain both reach daylight (come out at the ground surface) downhill. The drain outfall (its open end) is {outfall} above ground.",
+  "fail": "The overflow or the drain does not reach daylight (come out at the ground surface) within {search} downhill, or the drain outfall (its open end) is not {need} above ground (now {outfall}).",
+  "failReasons": [
+   {
+    "id": "overflowNoDaylight",
+    "when": "The overflow pipe finds no ground at or below its level within the search distance.",
+    "text": "The overflow does not reach daylight (come out at the ground surface) within {search} downhill."
+   },
+   {
+    "id": "drainNoDaylight",
+    "when": "The drain pipe finds no ground low enough within the search distance.",
+    "text": "The drain does not reach daylight (come out at the ground surface) within {search} downhill."
+   },
+   {
+    "id": "outfallHeight",
+    "when": "The drain outfall is not the manual height above the ground.",
+    "text": "The drain outfall (its open end) is {outfall} above ground. The manual says {need}."
+   }
+  ],
+  "parts": [
+   "overflow",
+   "drain"
+  ],
+  "manualRef": "Stage 5, step 4; Stage 5, step 6; Stage 5 drawings, label \"To daylight downhill\"",
+  "manual": {
+   "ref": "Stage 5, step 6",
+   "quote": "At the lowest point, valve outside the box, screened outfall 6 inches above ground.",
+   "source": "epaManual",
+   "sources": [
+    "epaManual",
+    "kingCounty"
+   ],
+   "also": [
+    {
+     "ref": "Stage 5, step 4",
+     "quote": "Screened end, emptying onto a rock apron.",
+     "source": "ncState",
+     "sources": [
+      "ncState",
+      "nrcs574",
+      "epaManual"
+     ]
+    }
+   ]
+  },
+  "values": {
+   "outfall": "Height of the drain outfall above the ground.",
+   "need": "The manual height (dims drainOutfallAboveGround).",
+   "search": "How far downhill the model looks for daylight (drawn daylightSearch)."
+  }
+ },
+ {
+  "id": 14,
+  "title": "The ditch carries runoff away from the spring",
+  "pass": "The high point of the ditch is at the top center, {distance} above the spring (minimum {min}). Both arms run downhill, away from the spring, and end {endBelow} below the spring box. The berm is on the downhill edge. Runoff is never led toward the spring.",
+  "fail": "The ditch is wrong. Its high point must be at the top center, at least {min} above the spring (now {distance}). Both arms must run downhill, away from the spring, and end below the level of the spring box (now {endBelow} below). The berm goes on the downhill edge. Do not dig deep enough to uncover flowing groundwater. Leave no low spots where water ponds. Runoff is never led toward the spring.",
+  "failReasons": [
+   {
+    "id": "highPointTooClose",
+    "when": "The high point of the ditch is less than the minimum uphill of the eye.",
+    "text": "The high point of the ditch is only {distance} above the spring. The manual says at least {min}."
+   },
+   {
+    "id": "highPointNotTopCentre",
+    "when": "The highest point of the ditch floor is not at the top centre.",
+    "text": "The high point of the ditch is not at the top center. It must be: high point at the top center."
+   },
+   {
+    "id": "lowSpot",
+    "when": "The ditch floor does not fall all the way along an arm.",
+    "text": "The ditch floor does not fall all the way along an arm. Leave no low spots where water ponds."
+   },
+   {
+    "id": "armEndPonds",
+    "when": "An arm stops while its floor is still below the ground around it, so its end is a closed pocket.",
+    "text": "An arm of the ditch ends in a pocket where water would stand {endPocket} deep. Its floor does not run out to the ground surface. Leave no low spots where water ponds."
+   },
+   {
+    "id": "armTowardSpring",
+    "when": "An arm does not move away from the centre line as it runs downhill.",
+    "text": "An arm of the ditch runs toward the spring. Both arms run downhill, away from the spring. Runoff is never led toward the spring."
+   },
+   {
+    "id": "armEndsTooHigh",
+    "when": "An arm ends higher than the lowest part of the spring box.",
+    "text": "An arm of the ditch ends too high (now {endBelow} below the spring box). Both arms end below the level of the spring box."
+   },
+   {
+    "id": "bermWrongSide",
+    "when": "The berm is not on the downhill (site) side of the ditch.",
+    "text": "The berm is on the wrong edge of the ditch. Pile the soil on the downhill edge as a berm."
+   },
+   {
+    "id": "groundwater",
+    "when": "The ditch floor reaches the top of the tight layer, where the groundwater runs.",
+    "text": "The ditch floor reaches the tight layer the groundwater runs on. Do not dig deep enough to uncover flowing groundwater."
+   },
+   {
+    "id": "runoffReachesSpring",
+    "when": "A runoff trace that starts uphill of the ditch reaches the works.",
+    "text": "Runoff from uphill still reaches the spring. Runoff is never led toward the spring."
+   }
+  ],
+  "parts": [
+   "diversionDitch",
+   "springBox"
+  ],
+  "manualRef": "Stage 2, step 1; Stage 2, step 2; Stage 2, step 3; Stage 2, step 4",
+  "manual": {
+   "ref": "Stage 2, step 2",
+   "quote": "High point at the top center. Both arms run downhill, away from the spring, and end below the level of the spring box. Runoff is never led toward the spring.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Stage 2, step 1",
+     "quote": "A horseshoe around the uphill side of the site, at least 50 feet above the spring.",
+     "source": "ncState"
+    },
+    {
+     "ref": "Stage 2, step 3",
+     "quote": "Pile the soil on the downhill edge as a berm.",
+     "source": "shasta",
+     "sources": [
+      "shasta",
+      "ncState"
+     ]
+    },
+    {
+     "ref": "Stage 2, step 4",
+     "quote": "Do not dig deep enough to uncover flowing groundwater. Leave no low spots where water ponds.",
+     "source": "ncState"
+    },
+    {
+     "ref": "Where sources disagree, and the calls made here, Ditch direction",
+     "quote": "One AI-made diagram aimed the ditch at the spring. Published guides have it carry runoff away from and below the spring",
+     "source": null
+    }
+   ]
+  },
+  "values": {
+   "distance": "Distance from the spring up to the high point of the ditch.",
+   "min": "The manual minimum (dims ditchDistance).",
+   "endBelow": "How far the higher of the two arm ends is below the lowest part of the spring box.",
+   "endPocket": "How deep water would stand in the closed pocket at the end of a ditch arm, at its deepest."
+  },
+  "scope": "The groundwater limit is checked from the high point down to the spring box. Below the box, see the note \"ditchTightBelowBox\".",
+  "advisory": "ditchTightBelowBox"
+ },
+ {
+  "id": 15,
+  "title": "Enough fall for the box and the overflow",
+  "pass": "There is enough fall. The box sits with its inlet {inletBelow} below the collector pipe, and the overflow reaches daylight.",
+  "fail": "The box does not fit the fall on this site. Either there is too little fall for the box to sit below the collector pipe or for the overflow to reach daylight, or the pipe from the wall arrives above the box top, below its floor, or so low that the water would stand below the supply outlet. If there is too little fall: see the manual, \"When Layout B wins\": \"the site has too little slope to place a box below the collector\".",
+  "failReasons": [
+   {
+    "id": "tooLittleFall",
+    "when": "The box inlet or the overflow cannot sit below the lowest point of the collector pipe.",
+    "text": "Not enough fall on this site: the box cannot sit with its inlet and overflow below the collector pipe (inlet now {inletBelow} below). See the manual, \"When Layout B wins\": \"the site has too little slope to place a box below the collector\"."
+   },
+   {
+    "id": "overflowNoDaylight",
+    "when": "The overflow cannot reach daylight downhill.",
+    "text": "Not enough fall on this site: the overflow cannot reach daylight (come out at the ground surface). See the manual, \"When Layout B wins\": \"the site has too little slope to place a box below the collector\"."
+   },
+   {
+    "id": "inletBelowFloor",
+    "when": "The inlet or the overflow would sit below the inside floor of the box (too much fall for this box).",
+    "text": "The pipe from the wall arrives too low for this box: the inlet or the overflow would be below the box floor. This is not a lack of fall. In the model, use less fall to the box or a taller box."
+   },
+   {
+    "id": "inletAboveRim",
+    "when": "The pipe from the wall reaches the box above its top (the ground falls further than the pipe).",
+    "text": "The pipe from the wall arrives above the box top: the ground falls further than the pipe does. In the model, give the pipe more fall, or move the box closer to the wall."
+   },
+   {
+    "id": "outletAboveWater",
+    "when": "The overflow, which sets the water level, is not above the top of the supply outlet (too much fall for this box).",
+    "text": "The pipe from the wall arrives too low for this box: the water would stand below the supply outlet (the overflow is {waterShort} too low). This is not a lack of fall. In the model, use less fall to the box or a taller box."
+   }
+  ],
+  "parts": [
+   "springBox",
+   "inlet",
+   "overflow",
+   "collectorPipe"
+  ],
+  "manualRef": "How a hillside spring system works, When Layout B wins; Before you dig, 5. Lay of the site",
+  "manual": {
+   "ref": "How a hillside spring system works, When Layout B wins",
+   "quote": "Water comes from a crack in solid ledge where no gravel bed can be built, or the site has too little slope to place a box below the collector.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Before you dig, 5. Lay of the site",
+     "quote": "The spring box inlet must sit lower than the collector pipe.",
+     "source": "ncState"
+    }
+   ]
+  },
+  "values": {
+   "inletBelow": "How far the box inlet is below the lowest point of the collector pipe.",
+   "waterShort": "How far the overflow is below the top of the supply outlet: how much too low the water level is."
+  }
+ }
+]
+[
+ {
+  "id": "tightUnderBox",
+  "level": "warning",
+  "check": 2,
+  "showWhen": "boxDepth or pipeDepth is above zero",
+  "text": "Downhill of the wall, with these numbers the box pit goes {boxDepth} into the tight layer and the pipe trench {pipeDepth}. The manual says of the tight layer: \"Do not break through. The water can drop away below and be lost.\"",
+  "more": "The manual does not say what to do where the box pit meets the tight layer. The depth of the tight layer is a placeholder: measure on site. The manual's fallback (Stage 5, step 10): if a deeper box is not possible, mound soil over the pipes where they leave the box until they have {frost} of cover.",
+  "parts": [
+   "springBox",
+   "solidPipe",
+   "tightLayer"
+  ],
+  "manualRef": "Stage 3, step 6; Stage 5, step 10",
+  "manual": {
+   "ref": "Stage 3, step 6",
+   "quote": "Do not break through. The water can drop away below and be lost.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Stage 5, step 10",
+     "quote": "If a deeper box is not possible, mound soil over the pipes where they leave the box until they have 4 feet 6 inches of cover.",
+     "source": null
+    }
+   ]
+  },
+  "values": {
+   "boxDepth": "How far the box pit goes below the top of the tight layer.",
+   "pipeDepth": "How far the trench for the solid pipe goes below the top of the tight layer, at its deepest.",
+   "frost": "Frost depth (site frostDepth)."
+  },
+  "question": "Is it acceptable for the box pit and the pipe trench to cut into the tight layer downhill of the wall? The manual does not say."
+ },
+ {
+  "id": "moundHeight",
+  "level": "note",
+  "text": "With these numbers, the mounded cover stands {height} above the old ground at its highest. The manual asks for {cover} or more of cover over the gravel, mounded so rain runs off.",
+  "parts": [
+   "soilCover"
+  ],
+  "manualRef": "Stage 4, step 11",
+  "manual": {
+   "ref": "Stage 4, step 11",
+   "quote": "5 feet or more of cover, mounded so rain runs off.",
+   "source": "shasta"
+  },
+  "values": {
+   "height": "Greatest height of the finished mound above the original ground.",
+   "cover": "The manual minimum cover (dims coverMin)."
+  }
+ },
+ {
+  "id": "tightAtOutlet",
+  "level": "note",
+  "text": "The placeholder numbers put the tight layer {depth} under the flat spot at the old outlet. These are placeholders: measure on site.",
+  "parts": [
+   "tightLayer",
+   "cut"
+  ],
+  "manualRef": "Stage 3, step 4",
+  "manual": {
+   "ref": "Stage 3, step 4",
+   "quote": "To the tight layer the water is running on.",
+   "source": "epaManual",
+   "sources": [
+    "epaManual",
+    "nrcsHandbook"
+   ]
+  },
+  "values": {
+   "depth": "Depth from original ground to the tight layer at the old outlet."
+  }
+ },
+ {
+  "id": "ditchTightBelowBox",
+  "level": "warning",
+  "check": 14,
+  "showWhen": "depth is above zero",
+  "text": "Below the spring box, with these numbers the ditch arms cut {depth} into the tight layer. The manual says: \"Do not dig deep enough to uncover flowing groundwater.\"",
+  "more": "The placeholder slopes bring the tight layer up to the surface below the spring box, and the ditch arms run past there to end below the box. The slopes are placeholders: measure on site.",
+  "parts": [
+   "diversionDitch",
+   "tightLayer"
+  ],
+  "manualRef": "Stage 2, step 4",
+  "manual": {
+   "ref": "Stage 2, step 4",
+   "quote": "Do not dig deep enough to uncover flowing groundwater.",
+   "source": "ncState"
+  },
+  "values": {
+   "depth": "How far the ditch floor goes below the top of the tight layer, at its deepest, downhill of the spring box."
+  },
+  "question": "Where the tight layer comes to the surface below the spring box, how should the ditch arms end? The manual says only to keep the ditch floor above flowing groundwater."
+ },
+ {
+  "id": "storage",
+  "level": "note",
+  "text": "With these numbers the spring box holds about {gallonsText}: the water stands {waterDepth} deep, up to the overflow. For scale, the manual lists 135 gal in a 3 by 3 ft box at 2 ft deep.",
+  "parts": [
+   "springBox",
+   "overflow"
+  ],
+  "manualRef": "Dimensions at a glance, Storage; Dimensions at a glance, Box volume",
+  "manual": {
+   "ref": "Dimensions at a glance, Storage",
+   "quote": "135 gal in a 3 by 3 ft box at 2 ft deep.",
+   "source": "ncState",
+   "also": [
+    {
+     "ref": "Dimensions at a glance, Box volume",
+     "quote": "Length times width times water depth, in feet, times 7.5 gives gallons.",
+     "source": "kingCounty"
+    }
+   ]
+  },
+  "values": {
+   "gallonsText": "Gallons held below the overflow, as text (\"76 gal\"): inside length x inside width x water depth x gallons per cubic foot.",
+   "waterDepth": "Water depth in the box: from the floor up to the overflow."
+  }
+ },
+ {
+  "id": "pipeAboveGround",
+  "level": "warning",
+  "check": 9,
+  "showWhen": "height is above zero",
+  "text": "With these numbers the pipe from the wall comes out of the ground before it reaches the spring box. Its top is up to {height} above the finished ground.",
+  "more": "The manual has no rule for this. It says only: \"Solid pipe from the wall on a steady downhill grade.\" In the model, give the pipe more fall, or move the box closer to the wall. The slopes are placeholders: measure on site.",
+  "parts": [
+   "solidPipe",
+   "inlet",
+   "springBox"
+  ],
+  "manualRef": "Stage 5, step 3",
+  "manual": {
+   "ref": "Stage 5, step 3",
+   "quote": "Solid pipe from the wall on a steady downhill grade.",
+   "source": null
+  },
+  "values": {
+   "height": "How far the top of the solid pipe is above the finished ground, at its highest, between the wall and the box."
+  },
+  "question": "Should the pipe from the wall be allowed to run above the finished ground on its way to the box? The manual has no rule for it."
+ },
+ {
+  "id": "bedAboveGround",
+  "level": "note",
+  "text": "With these numbers the top of the wall and of the gravel is up to {height} above the original ground. At that spot the bed is not down in the cut, and only the mounded cover is over it. The slopes and the depth of the tight layer are placeholders: measure on site.",
+  "parts": [
+   "gravelBed",
+   "cutoffWall",
+   "cut"
+  ],
+  "manualRef": "Stage 4, step 6",
+  "manual": {
+   "ref": "Stage 4, step 6",
+   "quote": "Fill the bed to the top of the wall.",
+   "source": "shasta"
+  },
+  "values": {
+   "height": "How far the top of the gravel and the wall is above the original ground, at its highest, over the gravel and the wall."
+  }
+ },
+ {
+  "id": "tightAboveOutlet",
+  "level": "note",
+  "text": "The placeholder numbers put the tight layer {height} above the flat spot at the old outlet: it would come out of the ground uphill of the outlet. These are placeholders: measure on site.",
+  "parts": [
+   "tightLayer",
+   "cut"
+  ],
+  "manualRef": "Stage 3, step 4",
+  "manual": {
+   "ref": "Stage 3, step 4",
+   "quote": "To the tight layer the water is running on.",
+   "source": "epaManual",
+   "sources": [
+    "epaManual",
+    "nrcsHandbook"
+   ]
+  },
+  "values": {
+   "height": "How far the top of the tight layer is above the original ground at the old outlet."
+  }
+ }
+]
+{
+ "use": "The words on the point markers of the model. The model picks one by what is built and by what it finds.",
+ "eye": "The eye: water enters here",
+ "eyeBeforeDigging": "Spring",
+ "eyeAhead": "Dig back along the water",
+ "outlet": "Original outlet",
+ "ditchHighPoint": "High point",
+ "ditchArmEnd": "Arm ends below the spring box level",
+ "ditchArmEndWrong": "Arm leads toward the spring",
+ "tempChannel": "Temporary channel",
+ "wallPoint": "Point downhill",
+ "cappedEnd": "Capped end",
+ "boxSite": "Spring box goes here",
+ "waterLevel": "Water level",
+ "overflowEnd": "Screened end, rock apron",
+ "drainValve": "Drain valve, outside the box",
+ "drainOutfall": "Screened outfall, to daylight",
+ "noDaylight": "Does not reach daylight",
+ "toHouse": "To the house",
+ "pipeOpenEnd": "Open end: the pipe is never blocked"
+}
+[
+ {
+  "term": "Swale",
+  "text": "A shallow V-shaped dip that runs down the hillside.",
+  "from": "Craig's description: a small, shallow V-shaped contour."
+ },
+ {
+  "term": "Daylight",
+  "text": "Where buried water or a buried pipe comes out at the ground surface.",
+  "from": "Plain words. The manual uses the word without explaining it."
+ },
+ {
+  "term": "Outfall",
+  "text": "The open end of a pipe, where the water runs out.",
+  "from": "Plain words. The manual uses the word without explaining it."
+ },
+ {
+  "term": "Berm",
+  "text": "Dug soil piled in a low ridge. Here it sits on the downhill edge of the ditch.",
+  "from": "The manual: \"Pile the soil on the downhill edge as a berm.\""
+ },
+ {
+  "term": "Eye",
+  "text": "The one main opening where the flow gathers.",
+  "from": "The manual: \"Keep going until the flow gathers into one main opening.\""
+ },
+ {
+  "term": "Tight layer",
+  "text": "The clay, hardpan or rock the water is running on.",
+  "from": "The manual: \"The clay, hardpan or rock the water is running on.\""
+ },
+ {
+  "term": "Key trench",
+  "text": "A slot cut into the tight layer along the line of the wall.",
+  "from": "The manual: \"Cut a slot into the tight layer along a V.\""
+ },
+ {
+  "term": "Underflow",
+  "text": "Water passing under the wall.",
+  "from": "Plain words. The manual uses the word without explaining it."
+ },
+ {
+  "term": "Rock apron",
+  "text": "Stones on the ground where the overflow empties.",
+  "from": "The manual: \"Screened end, emptying onto a rock apron.\""
+ },
+ {
+  "term": "NSF-pw",
+  "text": "A drinking water mark printed on plastic pipe.",
+  "from": "The manual: \"On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".\""
+ }
+]
+{
+ "title": "About this model",
+ "learningAid": "This is a learning aid, not an engineered design.",
+ "manualLine": "Built from the install manual \"HOUSE – Spring Water Collection – Install Guide Draft 1\" (Dec 6, 2026). The manual is the single source of truth.",
+ "warnings": [
+  "New York treats a spring as a last-resort drinking water source, and it needs lab testing and full-time disinfection before it can be trusted.",
+  "New York rule check comes before digging. Have the written reply from the NYSDOH Canton office and the town code officer in hand.",
+  "Nobody drinks the water until a lab result is back.",
+  "Expect bacteria, and plan treatment from day one. Run a sediment filter and a Class A ultraviolet unit full time."
+ ],
+ "warningsManual": [
+  {
+   "ref": "Read this first",
+   "quote": "A hillside spring can be built to a modern sanitary standard, but New York treats a spring as a last-resort drinking water source, and it needs lab testing and full-time disinfection before it can be trusted.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Read this first, State position",
+     "quote": "NYSDOH calls a spring a \"susceptible\" source and says a drilled well should be considered first.",
+     "source": "nysdohFs5"
+    }
+   ]
+  },
+  {
+   "ref": "Stage 1, step 1",
+   "quote": "Have the written reply from the NYSDOH Canton office and the town code officer in hand.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Read this first",
+     "quote": "New York rule check comes before digging",
+     "source": null
+    },
+    {
+     "ref": "Read this first, Open question",
+     "quote": "Ask in writing before buying materials.",
+     "source": null
+    }
+   ]
+  },
+  {
+   "ref": "Stage 7, step 3",
+   "quote": "Nobody drinks the water until a lab result is back.",
+   "source": null
+  },
+  {
+   "ref": "Read this first, The system this guide recommends",
+   "quote": "Run a sediment filter and a Class A ultraviolet unit full time.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Read this first",
+     "quote": "Expect bacteria, and plan treatment from day one",
+     "source": null
+    },
+    {
+     "ref": "Read this first, Penn State's position",
+     "quote": "Most drinking water springs need continuous disinfection, such as ultraviolet light.",
+     "source": "pennState"
+    }
+   ]
+  }
+ ],
+ "goodBuild": "What a good build does: It lowers the risk. It does not remove it.",
+ "checkNumbers": "Check any number against its link before building to it.",
+ "contacts": {
+  "title": "Who to ask",
+  "lines": [
+   "NYSDOH Canton District Office (serves St. Lawrence County)",
+   "58 Gouverneur Street, Canton, NY 13617",
+   "(315) 386-1040",
+   "cado@health.ny.gov",
+   "Town of Colton code enforcement officer (contact not looked up)"
+  ],
+  "source": "nysdohDistrict"
+ }
+}

@@ -1,0 +1,1106 @@
+[
+ {
+  "id": "tightLayer",
+  "num": 1,
+  "name": "Tight layer",
+  "group": "works",
+  "material": "tight",
+  "does": "The clay, hardpan or rock the water is running on; everything is founded on it.",
+  "size": "Site value. Dig down to it and stop on it.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published rule: dig down to the tight layer and stop on it (EPA manual, NRCS handbook). Judgment: do not break through; the water can drop away below and be lost.",
+  "statusMore": "How deep it is and how it slopes are placeholders: measure on site. Its thickness is drawn for illustration.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 5 in the manual's drawings",
+   "Stage 3, step 4",
+   "Stage 3, step 5",
+   "Stage 3, step 6",
+   "Dimensions at a glance"
+  ],
+  "dims": [],
+  "siteValues": [
+   "depthToTightAtEye",
+   "tightSlope",
+   "tightIsRock"
+  ],
+  "sources": [
+   "epaManual",
+   "nrcsHandbook"
+  ]
+ },
+ {
+  "id": "eye",
+  "num": 2,
+  "name": "The eye",
+  "group": "works",
+  "material": "water",
+  "does": "The one main opening where the flow gathers; the water enters the cut here, at the foot of the uphill face.",
+  "size": "Site value. Keep digging back until the flow gathers into one main opening.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published rule (Hart): side trickles fade as the main one grows. Where the eye is on your site is found by digging.",
+  "manualRefs": [
+   "Stage 3, step 3"
+  ],
+  "dims": [],
+  "siteValues": [
+   "cutLength"
+  ],
+  "sources": [
+   "hart"
+  ]
+ },
+ {
+  "id": "cut",
+  "num": 3,
+  "name": "The cut",
+  "group": "works",
+  "material": "native",
+  "does": "Dug back into the hill along the water, down to the tight layer, so the water can be caught underground.",
+  "size": "About 4 to 5 ft wide at the eye, widening to about 7 to 8 ft downhill (Craig's description, not measured). Dig back until water enters the cut at least 3 ft below the original ground, or you reach rock.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published: how far back (NC State) and how far down (EPA manual, NRCS handbook). Judgment: slope the sides back or shore them.",
+  "statusMore": "The widths are Craig's description; the reading of \"widens to 7 to 8 ft at the runoff path\" is not confirmed. The side slope drawn is a model default: the manual gives no safe slope.",
+  "manualRefs": [
+   "Stage 3, step 1",
+   "Stage 3, step 2",
+   "Stage 3, step 4",
+   "Stage 3, step 7",
+   "Stage 1, step 5"
+  ],
+  "dims": [
+   "minWaterEntryDepth",
+   "cutSideSlope",
+   "steepCutLimit"
+  ],
+  "siteValues": [
+   "cutWidthEye",
+   "cutWidthDownhill",
+   "cutLength",
+   "depthToTightAtEye"
+  ],
+  "sources": [
+   "shasta",
+   "ncState",
+   "epaManual",
+   "nrcsHandbook",
+   "nrcs574"
+  ]
+ },
+ {
+  "id": "keyTrench",
+  "num": 4,
+  "name": "Key trench",
+  "group": "works",
+  "material": "tight",
+  "does": "A slot cut into the tight layer along the V of the wall, deep enough to prevent underflow (water passing under the wall).",
+  "size": "About 12 in into the tight layer.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "judgment",
+  "statusNote": "Judgment. Sources say only that it must go deep enough to prevent underflow. No source gives a number; the engineering report New York asks for would settle it.",
+  "manualRefs": [
+   "Stage 4, step 1",
+   "Stage 4, step 2",
+   "Where sources disagree, and the calls made here, Weak spots in this plan"
+  ],
+  "dims": [
+   "keyDepth"
+  ],
+  "siteValues": [],
+  "sources": [
+   "nrcsHandbook"
+  ]
+ },
+ {
+  "id": "cutoffWall",
+  "num": 5,
+  "name": "Cutoff wall (dam)",
+  "group": "works",
+  "material": "concrete",
+  "does": "A watertight wall on the downhill side, set into the tight layer, that stops the water and turns it into the pipe.",
+  "size": "A V seen from above: point downhill, wings into the hill past the wet zone. Concrete 4 to 6 in thick, or compacted clay, or heavy liner backed by compacted soil. Top level with the top of the gravel.",
+  "materialNote": "Use: Plain concrete, compacted clay, or heavy plastic liner. Avoid: Treated lumber, thin poly sheeting.",
+  "materialRows": [
+   {
+    "row": "Cutoff wall",
+    "use": "Plain concrete, compacted clay, or heavy plastic liner",
+    "avoid": "Treated lumber, thin poly sheeting",
+    "judgment": false
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "Site-poured concrete",
+    "text": "Any site-poured concrete uses portland cement, washed sand, washed stone and clean water only.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Control it",
+     "quote": "Any site-poured concrete uses portland cement, washed sand, washed stone and clean water only.",
+     "source": null
+    }
+   },
+   {
+    "label": "Site-pour rules",
+    "text": "No admixtures. No form oil; line the forms with new polyethylene. Keep it wet while curing. Wait 28 days if the schedule allows. Flush before use.",
+    "judgment": true,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Site-pour rules (judgment)",
+     "quote": "No admixtures. No form oil; line the forms with new polyethylene. Keep it wet while curing. Wait 28 days if the schedule allows. Flush before use.",
+     "source": null
+    }
+   },
+   {
+    "label": "Mix",
+    "text": "1 part cement, 2 parts sand, 3 parts gravel, kept moist at least 7 days.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Mix (Hart)",
+     "quote": "1 part cement, 2 parts sand, 3 parts gravel, kept moist at least 7 days.",
+     "source": "hart"
+    }
+   },
+   {
+    "label": "To keep concrete away from the water",
+    "text": "Compacted clay or heavy liner for the cutoff wall.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Avoid it",
+     "quote": "Compacted clay or heavy liner for the cutoff wall.",
+     "source": null
+    }
+   },
+   {
+    "label": "For this build",
+    "text": "Plain concrete or compacted clay for the wall.",
+    "judgment": true,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Judgment for this build",
+     "quote": "Plain concrete or compacted clay for the wall.",
+     "source": null
+    }
+   },
+   {
+    "label": "Source",
+    "text": "NRCS allows concrete, clay, masonry, plastic sheeting or sheet pile.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Cutoff wall source",
+     "quote": "NRCS allows concrete, clay, masonry, plastic sheeting or sheet pile.",
+     "source": "nrcs574"
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Two ideas, kept apart. (1) This wall is what Craig calls the dam. (2) \"Never dam the spring\" is a separate rule: keep the pipe through the wall open the whole time, so water never backs up behind it.",
+  "statusMore": "Published: the V shape and the concrete thickness (NRCS handbook). No published number: the wing angle and how far the wings go into the banks; the model uses defaults. The wall is drawn as concrete.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 6 in the manual's drawings",
+   "Stage 4, step 1",
+   "Stage 4, step 3",
+   "Stage 4, step 7",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "wallThickness",
+   "wingAngle",
+   "wingEmbed",
+   "keyDepth"
+  ],
+  "siteValues": [],
+  "sources": [
+   "nrcsHandbook",
+   "nrcs574"
+  ]
+ },
+ {
+  "id": "solidPipe",
+  "num": 6,
+  "name": "Solid pipe through the wall",
+  "group": "works",
+  "material": "pipeWater",
+  "does": "A solid pipe set low in the wall and sealed tight all around, then on a steady downhill grade to the spring box.",
+  "size": "4 in pipe. Low means resting on the 10 in of gravel, and no higher.",
+  "materialNote": "Solid pipe. Use: NSF-pw polyethylene or PVC. Avoid: Any pipe with no drinking water mark. Pipe joints (Judgment). Use: NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints. Avoid: Unmarked glues and pipe dope.",
+  "materialRows": [
+   {
+    "row": "Solid pipe",
+    "use": "NSF-pw polyethylene or PVC",
+    "avoid": "Any pipe with no drinking water mark",
+    "judgment": false
+   },
+   {
+    "row": "Pipe joints",
+    "use": "NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints",
+    "avoid": "Unmarked glues and pipe dope",
+    "judgment": true
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "The mark to look for",
+    "text": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, NSF/ANSI/CAN 61",
+     "quote": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+     "source": "nsfFaq"
+    }
+   },
+   {
+    "label": "Wrong mark",
+    "text": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Wrong mark",
+     "quote": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+     "source": "nsfFaq"
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published: a solid 4 in pipe, set low in the wall and sealed (Penn State, NC State). Judgment: low means resting on the 10 inches of gravel, and no higher. Never dam the spring: keep this pipe open the whole time.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 7 in the manual's drawings",
+   "Stage 4, step 4",
+   "Stage 4, step 7",
+   "Stage 5, step 3"
+  ],
+  "dims": [
+   "pipeDiameter",
+   "gravelAroundPipe"
+  ],
+  "siteValues": [
+   "boxDistance",
+   "boxFall"
+  ],
+  "sources": [
+   "pennState",
+   "ncState"
+  ]
+ },
+ {
+  "id": "collectorPipe",
+  "num": 7,
+  "name": "Collector pipe",
+  "group": "works",
+  "material": "pipeSlotted",
+  "does": "Slotted pipe inside the gravel, from the wall back toward the eye, that carries the gathered water to the wall on a steady fall.",
+  "size": "4 in slotted pipe. Steady fall toward the wall, no dips. Uphill end capped.",
+  "materialNote": "Use: NSF-pw PVC that you slot or drill, or NSF 61 well screen. Avoid: Black corrugated drain tile, sewer and drain pipe. Judgment: the manual's reasoning from the certification rule. No spring guide names it.",
+  "materialRows": [
+   {
+    "row": "Slotted collector pipe",
+    "use": "NSF-pw PVC that you slot or drill, or NSF 61 well screen",
+    "avoid": "Black corrugated drain tile, sewer and drain pipe",
+    "judgment": true
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "The mark to look for",
+    "text": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, NSF/ANSI/CAN 61",
+     "quote": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+     "source": "nsfFaq"
+    }
+   },
+   {
+    "label": "Wrong mark",
+    "text": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Wrong mark",
+     "quote": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+     "source": "nsfFaq"
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published: 4 in (NC State). No published number: the fall toward the wall. The model draws at least its default, and follows the tight layer when that is steeper.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 7 in the manual's drawings",
+   "Stage 4, step 5",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "pipeDiameter",
+   "collectorFall",
+   "gravelAroundPipe"
+  ],
+  "siteValues": [],
+  "sources": [
+   "ncState"
+  ]
+ },
+ {
+  "id": "gravelBed",
+  "num": 8,
+  "name": "Gravel bed",
+  "group": "works",
+  "material": "gravel",
+  "does": "A clean, open space where the spring water gathers.",
+  "size": "Washed, rounded, 1 to 2 in stone. At least 10 in around the pipe on every side. Filled to the top of the wall.",
+  "materialNote": "Use: Washed, rounded stone, 1 to 2 inches. Avoid: Crushed stone with fines, slag, recycled concrete. Judgment on stone type: prefer hard stone such as granite or quartzite.",
+  "materialRows": [
+   {
+    "row": "Gravel",
+    "use": "Washed, rounded stone, 1 to 2 inches",
+    "avoid": "Crushed stone with fines, slag, recycled concrete",
+    "judgment": false
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "Stone type",
+    "text": "Prefer hard stone such as granite or quartzite. Limestone is not toxic, but it slowly dissolves and adds hardness.",
+    "judgment": true,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Judgment on stone type",
+     "quote": "Prefer hard stone such as granite or quartzite. Limestone is not toxic, but it slowly dissolves and adds hardness.",
+     "source": null
+    }
+   },
+   {
+    "label": "Source",
+    "text": "Rounded river-run gravel, 1 to 2 inches, not crushed rock.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Gravel source",
+     "quote": "Rounded river-run gravel, 1 to 2 inches, not crushed rock.",
+     "source": "shasta"
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published (Shasta County). Place it by hand near the eye.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 4 in the manual's drawings",
+   "Stage 4, step 6",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "gravelAroundPipe",
+   "gravelStoneMin",
+   "gravelStoneMax"
+  ],
+  "siteValues": [],
+  "sources": [
+   "shasta"
+  ]
+ },
+ {
+  "id": "membrane",
+  "num": 9,
+  "name": "Membrane",
+  "group": "works",
+  "material": "membrane",
+  "does": "A watertight layer over the gravel and the top of the wall, so nothing soaks down from above.",
+  "size": "Covers the gravel and the top of the wall. Edges tucked into undisturbed soil at the sides and the uphill end.",
+  "materialNote": "Use: Polyethylene or Hypalon membrane, drinking water grade. Avoid: Tar paper, roofing felt, used tarps.",
+  "materialRows": [
+   {
+    "row": "Cover over the gravel",
+    "use": "Polyethylene or Hypalon membrane, drinking water grade",
+    "avoid": "Tar paper, roofing felt, used tarps",
+    "judgment": false
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "Source",
+    "text": "Hypalon or polyethylene over the gravel.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Membrane source",
+     "quote": "Hypalon or polyethylene over the gravel.",
+     "source": "shasta"
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published (Shasta County). No published number: how far to tuck the edges; the model uses a default.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 3 in the manual's drawings",
+   "Stage 4, step 8",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "membraneTuck"
+  ],
+  "siteValues": [],
+  "sources": [
+   "shasta"
+  ]
+ },
+ {
+  "id": "clayCap",
+  "num": 10,
+  "name": "Clay cap",
+  "group": "works",
+  "material": "clay",
+  "does": "Compacted clayey fill over the membrane, shaped to shed water.",
+  "size": "At least 20% clay and silt. The manual gives no thickness.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published (Shasta County). No published number: the thickness; the model uses a default.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 3 in the manual's drawings",
+   "Stage 4, step 9"
+  ],
+  "dims": [
+   "clayMinFines",
+   "clayCapThickness"
+  ],
+  "siteValues": [],
+  "sources": [
+   "shasta"
+  ]
+ },
+ {
+  "id": "secondMembrane",
+  "num": 11,
+  "name": "Second membrane",
+  "group": "works",
+  "material": "membrane",
+  "does": "A second membrane in the backfill, below the finished surface.",
+  "size": "12 to 18 in below the finished surface.",
+  "materialNote": "The manual names no material for the second membrane. Its row for the cover over the gravel says: Use: Polyethylene or Hypalon membrane, drinking water grade. Avoid: Tar paper, roofing felt, used tarps.",
+  "materialRows": [
+   {
+    "row": "Cover over the gravel",
+    "use": "Polyethylene or Hypalon membrane, drinking water grade",
+    "avoid": "Tar paper, roofing felt, used tarps",
+    "judgment": false,
+    "note": "This row is for the cover over the gravel. It is shown here for reference only."
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published (Shasta County): its depth. The manual names no material for it and says no more about it. The model draws it inside the published range.",
+  "manualRefs": [
+   "Stage 4, step 10",
+   "Dimensions at a glance"
+  ],
+  "dims": [
+   "secondMembraneDepth"
+  ],
+  "siteValues": [],
+  "sources": [
+   "shasta"
+  ]
+ },
+ {
+  "id": "soilCover",
+  "num": 12,
+  "name": "Soil cover",
+  "group": "works",
+  "material": "fill",
+  "does": "Deep, seeded soil over the collection bed that sheds rain and keeps frost out.",
+  "size": "5 ft or more over the gravel, mounded so rain runs off. Seed with grass. No trees or shrubs.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published (Shasta County). No published number: the side slope of the mound; the model uses a default. The crown of the mound is drawn for illustration.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 2 in the manual's drawings",
+   "Stage 4, step 11",
+   "Dimensions at a glance"
+  ],
+  "dims": [
+   "coverMin",
+   "moundSideSlope"
+  ],
+  "siteValues": [
+   "coverDepth"
+  ],
+  "sources": [
+   "shasta"
+  ]
+ },
+ {
+  "id": "groundwater",
+  "num": 13,
+  "name": "Groundwater",
+  "group": "works",
+  "material": "water",
+  "does": "Runs along the tight layer, through the gravel and the pipe, into the box.",
+  "size": "Animated in the model. Not a size.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published rule: catch the water underground, behind a cutoff wall, before it reaches daylight. How much water your spring gives is not measured.",
+  "manualRefs": [
+   "How a hillside spring system works",
+   "Read this first, The system this guide recommends"
+  ],
+  "dims": [],
+  "siteValues": [],
+  "sources": [
+   "pennState",
+   "ncState",
+   "nrcs574"
+  ]
+ },
+ {
+  "id": "tempChannel",
+  "num": 14,
+  "name": "Temporary channel",
+  "group": "works",
+  "material": "native",
+  "does": "Leads the spring's own flow away from the work area while you dig.",
+  "size": "Build steps only. The manual gives no size.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published (Hart). The channel is drawn for illustration.",
+  "manualRefs": [
+   "Stage 2, step 6"
+  ],
+  "dims": [],
+  "siteValues": [],
+  "sources": [
+   "hart"
+  ]
+ },
+ {
+  "id": "diversionDitch",
+  "num": 15,
+  "name": "Diversion ditch and berm",
+  "group": "system",
+  "material": "berm",
+  "does": "Catches rain and snowmelt running downhill and sends it around both sides of the site.",
+  "size": "A horseshoe around the uphill side, at least 50 ft above the spring, about 12 in deep. Dug soil piled on the downhill edge as a berm.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published (NC State, Shasta County). Runoff is never led toward the spring.",
+  "statusMore": "High point at the top center; both arms run downhill, away from the spring, and end below the level of the spring box. Judgment: seed the ditch or line it with stone so it does not erode.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 1 in the manual's drawings",
+   "Stage 2, step 1",
+   "Stage 2, step 2",
+   "Stage 2, step 3",
+   "Stage 2, step 4",
+   "Stage 2, step 5",
+   "Dimensions at a glance"
+  ],
+  "dims": [
+   "ditchDistance",
+   "ditchDepth"
+  ],
+  "siteValues": [],
+  "sources": [
+   "ncState",
+   "shasta"
+  ]
+ },
+ {
+  "id": "springBox",
+  "num": 16,
+  "name": "Spring box",
+  "group": "system",
+  "material": "boxShell",
+  "does": "A closed, watertight tank with a solid floor that settles sediment and holds a reserve.",
+  "size": "Inside at least 3 ft by 3 ft. Published minimum height 4 ft. Top at least 1 ft above finished ground.",
+  "materialNote": "Use: Factory tank with an NSF 61 listing, rated for burial: polyethylene or precast concrete. Avoid: Above-ground tanks buried anyway, septic tanks, used drums or totes.",
+  "materialRows": [
+   {
+    "row": "Spring box",
+    "use": "Factory tank with an NSF 61 listing, rated for burial: polyethylene or precast concrete",
+    "avoid": "Above-ground tanks buried anyway, septic tanks, used drums or totes",
+    "judgment": false
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "For this build",
+    "text": "Certified tank for the box.",
+    "judgment": true,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Judgment for this build",
+     "quote": "Certified tank for the box.",
+     "source": null
+    }
+   },
+   {
+    "label": "To keep concrete away from the water",
+    "text": "NSF 61 polyethylene tank for the box.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Avoid it",
+     "quote": "NSF 61 polyethylene tank for the box.",
+     "source": null
+    }
+   },
+   {
+    "label": "If the tank is concrete",
+    "text": "Precast tank from a plant that shows its NSF 61 listing.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Control it",
+     "quote": "Precast tank from a plant that shows its NSF 61 listing.",
+     "source": null
+    }
+   },
+   {
+    "label": "\"Food grade\"",
+    "text": "It describes the plastic resin, not a test of the finished tank. Ask the seller for the NSF 61 listing.",
+    "judgment": true,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Judgment on \"food grade\"",
+     "quote": "It describes the plastic resin, not a test of the finished tank. Ask the seller for the NSF 61 listing.",
+     "source": null
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published: inside size (NC State), height and top above ground (Penn State). Solid floor: water enters only through the inlet pipe. Judgment: a certified tank for the box, on level, firm ground or compacted washed stone.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 8 in the manual's drawings",
+   "How a hillside spring system works, Solid floor or open bottom",
+   "Stage 5, step 1",
+   "Stage 5, step 2",
+   "Stage 5, step 9",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "boxInsideLength",
+   "boxInsideWidth",
+   "boxMinHeight",
+   "boxTopAboveGround",
+   "gallonsPerCubicFoot"
+  ],
+  "siteValues": [
+   "boxDistance",
+   "boxFall",
+   "boxHeight"
+  ],
+  "sources": [
+   "ncState",
+   "pennState",
+   "kingCounty"
+  ]
+ },
+ {
+  "id": "boxFrostHeight",
+  "num": 17,
+  "name": "Box height for frost",
+  "group": "system",
+  "material": "boxShell",
+  "does": "A taller box set deeper, so the supply outlet and the drain leave below frost depth.",
+  "size": "About 6 ft.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "judgment",
+  "statusNote": "Judgment. The published minimum box leaves the supply outlet above the frost depth printed on the Town of Colton permit form. A deep box is a confined space: never enter it alone.",
+  "manualRefs": [
+   "Stage 5, step 10",
+   "Dimensions at a glance, Judgment on box height",
+   "Where sources disagree, and the calls made here, Lid and frost"
+  ],
+  "dims": [
+   "boxMinHeight"
+  ],
+  "siteValues": [
+   "boxHeight",
+   "frostDepth"
+  ],
+  "sources": [
+   "townOfColton"
+  ]
+ },
+ {
+  "id": "lid",
+  "num": 18,
+  "name": "Lid",
+  "group": "system",
+  "material": "lid",
+  "does": "Overlaps the box like a shoebox lid, above ground level, gasketed and locked.",
+  "size": "Overlaps the box edge by 2 in or more. Top at least 1 ft above finished ground.",
+  "materialNote": "Lid gasket and sealant (Judgment). Use: Products with an NSF 61 listing. Avoid: Hardware-store caulk, roofing tar, spray foam.",
+  "materialRows": [
+   {
+    "row": "Lid gasket and sealant",
+    "use": "Products with an NSF 61 listing",
+    "avoid": "Hardware-store caulk, roofing tar, spray foam",
+    "judgment": true
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published (EPA manual, Penn State). Judgment: keep the lid edge clear of soil.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 9 in the manual's drawings",
+   "Stage 5, step 8",
+   "Stage 5, step 10",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "lidOverlap",
+   "boxTopAboveGround"
+  ],
+  "siteValues": [],
+  "sources": [
+   "epaManual",
+   "pennState"
+  ]
+ },
+ {
+  "id": "inlet",
+  "num": 19,
+  "name": "Inlet",
+  "group": "system",
+  "material": "pipeWater",
+  "does": "The solid pipe from the wall, on a steady downhill grade, sealed where it enters the box.",
+  "size": "4 in pipe. It enters the box below the collector pipe.",
+  "materialNote": "Solid pipe. Use: NSF-pw polyethylene or PVC. Avoid: Any pipe with no drinking water mark.",
+  "materialRows": [
+   {
+    "row": "Solid pipe",
+    "use": "NSF-pw polyethylene or PVC",
+    "avoid": "Any pipe with no drinking water mark",
+    "judgment": false
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "The mark to look for",
+    "text": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, NSF/ANSI/CAN 61",
+     "quote": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+     "source": "nsfFaq"
+    }
+   },
+   {
+    "label": "Wrong mark",
+    "text": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Wrong mark",
+     "quote": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+     "source": "nsfFaq"
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published: the inlet sits below the collector pipe (NC State). The manual names no source for the sealing step.",
+  "manualRefs": [
+   "Stage 5, step 1",
+   "Stage 5, step 3",
+   "Before you dig, 5. Lay of the site"
+  ],
+  "dims": [
+   "pipeDiameter"
+  ],
+  "siteValues": [
+   "boxFall"
+  ],
+  "sources": [
+   "ncState"
+  ]
+ },
+ {
+  "id": "overflow",
+  "num": 20,
+  "name": "Overflow",
+  "group": "system",
+  "material": "pipeWater",
+  "does": "Sets the water level and carries extra flow away.",
+  "size": "Lower than the inlet and lower than the collector pipe. Sized for the spring's highest flow. Screened end, emptying onto a rock apron.",
+  "materialNote": "Screens (Judgment). Use: Stainless steel mesh. Avoid: Galvanized or aluminum window screen.",
+  "materialRows": [
+   {
+    "row": "Screens",
+    "use": "Stainless steel mesh",
+    "avoid": "Galvanized or aluminum window screen",
+    "judgment": true
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published (NC State, NRCS 574, EPA manual). No published number: how far below the inlet; the model uses a default. The pipe size is drawn for illustration.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 10 in the manual's drawings",
+   "Stage 5, step 4",
+   "Before you dig, 5. Lay of the site",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "overflowBelowInlet",
+   "pipeFallMin"
+  ],
+  "siteValues": [],
+  "sources": [
+   "ncState",
+   "nrcs574",
+   "epaManual"
+  ]
+ },
+ {
+  "id": "supplyOutlet",
+  "num": 21,
+  "name": "Supply outlet",
+  "group": "system",
+  "material": "pipeWater",
+  "does": "The line to the house, set above the floor so sediment stays behind.",
+  "size": "At least 6 in above the floor, screened.",
+  "materialNote": "Screens (Judgment). Use: Stainless steel mesh. Avoid: Galvanized or aluminum window screen.",
+  "materialRows": [
+   {
+    "row": "Screens",
+    "use": "Stainless steel mesh",
+    "avoid": "Galvanized or aluminum window screen",
+    "judgment": true
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published (NRCS 574, EPA manual). Judgment: the outlet leaves below frost depth; see Box height for frost.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 11 in the manual's drawings",
+   "Stage 5, step 5",
+   "Stage 5, step 10",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "supplyOutletAboveFloor"
+  ],
+  "siteValues": [
+   "frostDepth"
+  ],
+  "sources": [
+   "nrcs574",
+   "epaManual"
+  ]
+ },
+ {
+  "id": "drain",
+  "num": 22,
+  "name": "Drain",
+  "group": "system",
+  "material": "pipeWater",
+  "does": "At the floor, with a valve outside the box, for cleaning the box.",
+  "size": "At the lowest point. Valve outside the box. Screened outfall (the open end of the pipe) 6 in above ground.",
+  "materialNote": "Valves and fittings. Use: NSF 372 lead free, or stainless steel. Avoid: Old-stock or unmarked brass. Screens (Judgment). Use: Stainless steel mesh. Avoid: Galvanized or aluminum window screen.",
+  "materialRows": [
+   {
+    "row": "Valves and fittings",
+    "use": "NSF 372 lead free, or stainless steel",
+    "avoid": "Old-stock or unmarked brass",
+    "judgment": false
+   },
+   {
+    "row": "Screens",
+    "use": "Stainless steel mesh",
+    "avoid": "Galvanized or aluminum window screen",
+    "judgment": true
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published (EPA manual, King County). Not into a stream, wetland or septic system. The pipe size is drawn for illustration.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 12 in the manual's drawings",
+   "Stage 5, step 6",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "drainOutfallAboveGround",
+   "pipeFallMin"
+  ],
+  "siteValues": [],
+  "sources": [
+   "epaManual",
+   "kingCounty"
+  ]
+ },
+ {
+  "id": "vent",
+  "num": 23,
+  "name": "Vent",
+  "group": "system",
+  "material": "lid",
+  "does": "A vent on the box, screened and turned downward.",
+  "size": "The manual gives no size.",
+  "materialNote": "Screens (Judgment). Use: Stainless steel mesh. Avoid: Galvanized or aluminum window screen.",
+  "materialRows": [
+   {
+    "row": "Screens",
+    "use": "Stainless steel mesh",
+    "avoid": "Galvanized or aluminum window screen",
+    "judgment": true
+   }
+  ],
+  "status": "judgment",
+  "statusNote": "Judgment. The vent is drawn for illustration.",
+  "manualRefs": [
+   "Stage 5, step 7",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [],
+  "siteValues": [],
+  "sources": []
+ },
+ {
+  "id": "supplyLine",
+  "num": 24,
+  "name": "Supply line",
+  "group": "system",
+  "material": "pipeWater",
+  "does": "Carries the water to the house, below frost depth for the whole run, on a steady fall.",
+  "size": "Below frost depth for the whole run: 4 ft 6 in on the Town of Colton permit form. Steady fall, no humps.",
+  "materialNote": "Solid pipe. Use: NSF-pw polyethylene or PVC. Avoid: Any pipe with no drinking water mark. Pipe joints (Judgment). Use: NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints. Avoid: Unmarked glues and pipe dope.",
+  "materialRows": [
+   {
+    "row": "Solid pipe",
+    "use": "NSF-pw polyethylene or PVC",
+    "avoid": "Any pipe with no drinking water mark",
+    "judgment": false
+   },
+   {
+    "row": "Pipe joints",
+    "use": "NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints",
+    "avoid": "Unmarked glues and pipe dope",
+    "judgment": true
+   }
+  ],
+  "materialMore": [
+   {
+    "label": "The mark to look for",
+    "text": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, NSF/ANSI/CAN 61",
+     "quote": "The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".",
+     "source": "nsfFaq"
+    }
+   },
+   {
+    "label": "Wrong mark",
+    "text": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+    "judgment": false,
+    "manual": {
+     "ref": "Materials that are safe for drinking water, Wrong mark",
+     "quote": "Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.",
+     "source": "nsfFaq"
+    }
+   }
+  ],
+  "status": "published",
+  "statusNote": "Published: below frost depth, steady fall (NRCS handbook); the frost depth (Town of Colton permit form). Confirm with the code officer that the same depth applies to a water line.",
+  "statusMore": "Judgment: one continuous length where possible; stone-free soil or sand around the pipe; warning tape above it. The pipe size shown is the NRCS size for gravity lines to stock tanks: size a house line for its real length and peak flow before buying pipe.",
+  "manualRefs": [
+   "Stage 6, step 1",
+   "Stage 6, step 2",
+   "Stage 6, step 3",
+   "Stage 6, step 4",
+   "Stage 6, step 5",
+   "Dimensions at a glance",
+   "Materials that are safe for drinking water, Part by part"
+  ],
+  "dims": [
+   "supplyPipeDiameter",
+   "pipeFallMin"
+  ],
+  "siteValues": [
+   "frostDepth"
+  ],
+  "sources": [
+   "nrcsHandbook",
+   "townOfColton",
+   "shasta"
+  ]
+ },
+ {
+  "id": "keepClear",
+  "num": 25,
+  "name": "Keep-clear zone",
+  "group": "system",
+  "material": "grass",
+  "does": "No animals, vehicles, chemicals or septic near the spring.",
+  "size": "All activity at least 100 ft from the spring box.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Published (Penn State, NC State). Mark or fence the zone. No vehicles over the ground uphill of the spring.",
+  "manualRefs": [
+   "How a hillside spring system works, No. 13 in the manual's drawings",
+   "Before you dig, 4. The land uphill",
+   "Stage 7, step 1",
+   "Dimensions at a glance"
+  ],
+  "dims": [
+   "keepClear"
+  ],
+  "siteValues": [],
+  "sources": [
+   "pennState",
+   "ncState"
+  ]
+ },
+ {
+  "id": "nativeSoil",
+  "num": null,
+  "name": "Undisturbed soil",
+  "group": "works",
+  "material": "native",
+  "does": "The soil of the hillside that has not been dug; the membrane edges are tucked into it.",
+  "size": "Site values. The shape of the ground comes from the My site sliders.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "placeholder",
+  "statusNote": "Helper layer, not a numbered part. The shape of the ground is a placeholder: measure on site.",
+  "manualRefs": [
+   "Stage 4, step 8"
+  ],
+  "dims": [],
+  "siteValues": [
+   "hillSlope",
+   "slopeBelowBench",
+   "benchLength",
+   "benchWidth",
+   "swaleDepth",
+   "swaleWidth"
+  ],
+  "sources": [],
+  "helper": true
+ },
+ {
+  "id": "runoff",
+  "num": null,
+  "name": "Surface runoff",
+  "group": "system",
+  "material": "runoff",
+  "does": "Rain and snowmelt running downhill; the ditch splits it at its high point and sends it around both sides of the site.",
+  "size": "Animated in the model. Not a size.",
+  "materialNote": "",
+  "materialRows": [],
+  "status": "published",
+  "statusNote": "Helper layer, not a numbered part. Published rule: runoff is never led toward the spring. On a shallow V swale, runoff runs straight at the spring unless the ditch catches it.",
+  "manualRefs": [
+   "How a hillside spring system works",
+   "Stage 2, step 2"
+  ],
+  "dims": [],
+  "siteValues": [],
+  "sources": [
+   "ncState",
+   "shasta"
+  ],
+  "helper": true
+ }
+]

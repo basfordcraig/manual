@@ -1,0 +1,75 @@
+Spring Collection 3D: site "Upper spring"
+Learning aid, not an engineered design. Placeholders are not measurements.
+Note: North slope, by the old stone wall
+1 of 15 measured
+
+Site values
+- Cut width at the eye (uphill end): 4 ft 6 in (Craig's description)
+- Cut width at the downhill end: 7 ft 6 in (Craig's description)
+- Hillside slope above the spring: 25% (Placeholder, measure on site)
+- Hillside slope below the flat spot: 25% (Placeholder, measure on site)
+- Flat spot, length (up and down the hill): 10 ft (Placeholder, measure on site)
+- Flat spot, width (across the hill): 8 ft (Placeholder, measure on site)
+- Shallow V dip (swale), depth: 1 ft 6 in (Placeholder, measure on site)
+- Shallow V dip (swale), width: 20 ft (Placeholder, measure on site)
+- Depth from original ground to the tight layer at the eye: 4 ft (Placeholder, measure on site)
+- The cut ends on rock: No (Placeholder, measure on site)
+- Slope of the tight layer (downhill): 8% (Placeholder, measure on site)
+- Length of the cut, old outlet back to the eye: 12 ft (Placeholder, measure on site)
+- Distance from the eye down to the point of the wall: 8 ft (Placeholder, measure on site)
+- Distance from the wall to the spring box: 20 ft (Measured on site, Dec 6, 2026)
+- Fall from the wall to the spring box: 4 ft (Placeholder, measure on site)
+- Soil cover over the gravel: 5 ft (Published)
+- Spring box height: 6 ft (Judgment)
+- Frost depth: 4 ft 6 in (Published)
+
+Sizes the model works out from these values
+- Water enters the cut this far below original ground: 4 ft (Worked out. Least certain input: Placeholder, measure on site)
+- Top of the gravel above the tight layer, at the wall: 2 ft 7 in (Worked out. Least certain input: Placeholder, measure on site)
+- Wall height: above the tight layer, plus the key: 2 ft 7 in + 1 ft = 3 ft 7 in (Worked out. Least certain input: Placeholder, measure on site)
+- Collector pipe fall toward the wall: 8%, following the tight layer (Worked out. Least certain input: Placeholder, measure on site)
+- Solid pipe fall, wall to box: 20% (Worked out. Least certain input: Placeholder, measure on site)
+- Soil cover over the gravel, at its thinnest: 5 ft 1 in (Worked out. Least certain input: Placeholder, measure on site)
+- Mounded cover above the old ground, at its highest: 5 ft 1 in (Worked out. Least certain input: Placeholder, measure on site)
+- Box inlet below the collector pipe: 4 ft (Worked out. Least certain input: Placeholder, measure on site)
+- Box top above finished ground: 1 ft (Worked out. Least certain input: Published)
+- Box floor below finished ground at the box: 5 ft (Worked out. Least certain input: Judgment)
+- Water depth in the box, floor up to the overflow: 6 1/2 in (Worked out. Least certain input: Placeholder, measure on site)
+- Water held in the box: about 38 gal (Worked out. Least certain input: Placeholder, measure on site)
+- Supply outlet below finished ground: 4 ft 6 in (Worked out. Least certain input: Placeholder, measure on site)
+- Supply line, least depth below finished ground: 4 ft 6 in (Worked out. Least certain input: Placeholder, measure on site)
+- Overflow pipe, box to daylight: 13 ft 4 1/2 in (Worked out. Least certain input: Placeholder, measure on site)
+- Drain pipe, box to daylight: 17 ft 2 1/2 in (Worked out. Least certain input: Placeholder, measure on site)
+- High point of the ditch above the spring: 50 ft (Worked out. Least certain input: Published)
+- Ditch arms end this far below the spring box: 1 1/2 in (Worked out. Least certain input: Placeholder, measure on site)
+
+Checks: 13 of 15 pass
+- Pass 1. Water enters the cut deep enough
+- Pass 2. The collection works sit on the tight layer
+- Pass 3. The wall is a V, keyed in, level with the gravel
+- Pass 4. Enough gravel around the pipe
+- Pass 5. Pipes fall steadily: no dips, no humps
+- Pass 6. Never dam the spring: the pipe stays open
+- Pass 7. The membrane covers the gravel and the wall top
+- Pass 8. Enough soil cover; second membrane at the right depth
+- FAIL 9. Box inlet and overflow sit below the collector pipe: The water would stand below the supply outlet: the overflow is 1/2 in too low. The water stands at the overflow level, and the supply outlet leaves from below it. In the model, use less fall to the box or a taller box.
+- Pass 10. Supply outlet above the floor; drain at the floor
+- Pass 11. Box top above ground; lid overlaps
+- Pass 12. Supply outlet and supply line below frost depth
+- Pass 13. Overflow and drain reach daylight
+- Pass 14. The ditch carries runoff away from the spring
+- FAIL 15. Enough fall for the box and the overflow: The pipe from the wall arrives too low for this box: the water would stand below the supply outlet (the overflow is 1/2 in too low). This is not a lack of fall. In the model, use less fall to the box or a taller box.
+
+Heads-up
+- Downhill of the wall, with these numbers the box pit goes 2 ft 8 1/2 in into the tight layer and the pipe trench 1 ft 7 in. The manual says of the tight layer: "Do not break through. The water can drop away below and be lost."
+- With these numbers, the mounded cover stands 5 ft 1 in above the old ground at its highest. The manual asks for 5 ft or more of cover over the gravel, mounded so rain runs off.
+- The placeholder numbers put the tight layer 1 ft 11 1/2 in under the flat spot at the old outlet. These are placeholders: measure on site.
+- Below the spring box, with these numbers the ditch arms cut 1 ft into the tight layer. The manual says: "Do not dig deep enough to uncover flowing groundwater."
+- With these numbers the spring box holds about 38 gal: the water stands 6 1/2 in deep, up to the overflow. For scale, the manual lists 135 gal in a 3 by 3 ft box at 2 ft deep.
+- With these numbers the top of the wall and of the gravel is up to 1 1/2 in above the original ground. At that spot the bed is not down in the cut, and only the mounded cover is over it. The slopes and the depth of the tight layer are placeholders: measure on site.
+
+Site questions that would change the plan
+- [x] Lowest flow of the year, in gallons per minute: 1.5 gpm in September
+
+To load this site on another device: copy this whole text, then use "Paste a site" in My site.
+{"app":"spring-collection-3d","kind":"site","formatVersion":1,"specVersion":1,"manualDate":"Dec 6, 2026","exportedAt":"2026-12-06T22:06:37.791Z","warning":"Learning aid, not an engineered design. Placeholders are not measurements.","site":{"name":"Upper spring","note":"North slope, by the old stone wall","values":{"boxDistance":20,"boxFall":4},"design":{},"measured":{"boxDistance":"2026-12-06"},"questions":{"Lowest flow of the year, in gallons per minute":{"done":true,"answer":"1.5 gpm in September"}}}}

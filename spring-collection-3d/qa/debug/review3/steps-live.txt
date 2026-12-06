@@ -1,0 +1,754 @@
+
+
+######## STEP 1-0 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 1 · Prepare
+
+Prepare
+
+New York rule check comes before digging
+
+State position: NYSDOH calls a spring a "susceptible" source and says a drilled well should be considered first. NYSDOH Fact Sheet 5.
+Approval: In most cases a spring needs health department approval as a waiver, plus an engineering report. NYSDOH Fact Sheet 5.
+Installer: The fact sheet says a DEC-registered water well contractor installs it. NYSDOH counts springs as water well contracting. NYSDOH Fact Sheet 5, NYSDOH Fact Sheet 6.
+The first sentence is from the fact sheet named in the line above (NYSDOH Fact Sheet 5). The link in this line is NYSDOH Fact Sheet 6.
+Self-install: DEC's consumer sheet answers "Can I drill my own well?" with no, citing the building code. It does not mention springs. DEC fact sheet.
+Open question: Whether an owner-built spring will be accepted, above all for a new house that needs a certificate of occupancy. Ask in writing before buying materials.
+
+New York rule check comes before digging. Have the written reply from the NYSDOH Canton office and the town code officer in hand. Call 811. Build at the driest time of year. Wash the gravel. Cap pipe ends.
+
+Safety (Judgment): A cut into a wet hillside can collapse. Slope the sides back or shore them. Nobody stands in a steep-sided cut deeper than 5 feet. Never work alone.
+
+Judgment in part
+The 5 steps of Stage 1
+Rule answer: Have the written reply from the NYSDOH Canton office and the town code officer in hand.
+Utilities: Call 811.
+Season: Build at the driest time of year. Flow is lowest and the ground is firmest. Hart.
+Clean materials: Wash the gravel. Cap pipe ends. Keep everything up off the mud. Shasta County.
+Safety: A cut into a wet hillside can collapse. Slope the sides back or shore them. Nobody stands in a steep-sided cut deeper than 5 feet. Never work alone. Judgment
+
+In the model: Nothing is dug yet. The model shows the hillside as Craig described it.
+LABELS:
+  scv-marker :: Spring
+
+######## STEP 2-1 overlays={"dimensions":true,"water":false,"runoff":true,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 2 · Divert surface water first · step 1 of 6
+
+Mark the ditch
+
+A horseshoe around the uphill side of the site, at least 50 feet above the spring.
+
+Source: NC State
+
+In the model: The ditch is only marked here, not dug. The green arrows show why it is needed: on a shallow V, runoff runs straight at the spring.
+
+Highlighted:
+Diversion ditch and berm
+LABELS:
+  scv-marker :: Spring
+  scv-marker :: Spring box goes here
+  scv-dim :: Ditch to spring | at least 50 ft | Published
+  scv-name :: Diversion ditch and berm
+
+######## STEP 2-2 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 2 · Divert surface water first · step 2 of 6
+
+Direction
+
+High point at the top center. Both arms run downhill, away from the spring, and end below the level of the spring box. Runoff is never led toward the spring.
+
+The manual names no source in this step. Its table of calls says: "Published guides have it carry runoff away from and below the spring".
+
+Highlighted:
+Diversion ditch and berm
+LABELS:
+  scv-marker :: Spring
+  scv-marker :: Arm ends below the spring box level
+  scv-marker :: Arm ends below the spring box level
+  scv-name :: Diversion ditch and berm
+
+######## STEP 2-3 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 2 · Divert surface water first · step 3 of 6
+
+Dig
+
+About 12 inches deep. Pile the soil on the downhill edge as a berm.
+
+Source: Shasta County, NC State
+Highlighted:
+Diversion ditch and berm
+LABELS:
+  scv-marker :: Spring
+  scv-marker :: Spring box goes here
+  scv-dim :: Ditch to spring | at least 50 ft | Published
+  scv-dim :: Ditch depth | about 1 ft | Published
+
+######## STEP 2-4 overlays={"dimensions":false,"water":true,"runoff":true,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 2 · Divert surface water first · step 4 of 6
+
+Limits
+
+Do not dig deep enough to uncover flowing groundwater. Leave no low spots where water ponds.
+
+Source: NC State
+Highlighted:
+Diversion ditch and berm
+Groundwater
+LABELS:
+  scv-marker :: Spring
+  scv-marker :: Spring box goes here
+  scv-name :: Diversion ditch and berm
+  scv-name :: Groundwater
+
+######## STEP 2-5 overlays={"dimensions":false,"water":false,"runoff":true,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 2 · Divert surface water first · step 5 of 6
+
+Finish
+
+Seed the ditch or line it with stone so it does not erode.
+
+Judgment
+Highlighted:
+Diversion ditch and berm
+LABELS:
+  scv-name :: Diversion ditch and berm
+  scv-marker :: Arm ends below the spring box level
+
+######## STEP 2-6 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 2 · Divert surface water first · step 6 of 6
+
+Temporary channel
+
+Lead the spring's own flow away from the work area while you dig.
+
+Source: Hart
+Highlighted:
+Temporary channel
+LABELS:
+  scv-marker :: Spring
+  scv-marker :: Spring box goes here
+  scv-name :: Temporary channel
+
+######## STEP 3-1 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 3 · Open the spring · step 1 of 7
+
+Follow the water
+
+Start at the outlet and dig back into the hill. Dig by hand near the source.
+
+Source: Shasta County
+Highlighted:
+The cut
+LABELS:
+  scv-marker :: Original outlet
+  scv-marker :: Spring box goes here
+  scv-marker :: Temporary channel
+  scv-marker :: Dig back along the water
+  scv-name :: The cut
+
+######## STEP 3-2 overlays={"dimensions":true,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 3 · Open the spring · step 2 of 7
+
+How far back
+
+Until water enters the cut at least 3 feet below the original ground, or you reach rock.
+
+Source: NC State
+Highlighted:
+The cut
+The eye
+LABELS:
+  scv-name :: The cut
+  scv-dim :: Water entry depth | 4 ft (at least 3 ft) | Published
+  scv-dim :: Cut width at the eye | 4 ft 6 in | Craig's description
+  scv-dim :: Cut width, downhill end | 7 ft 6 in | Craig's description
+  scv-name :: The eye
+
+######## STEP 3-3 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 3 · Open the spring · step 3 of 7
+
+Find the eye
+
+Keep going until the flow gathers into one main opening. Side trickles fade as the main one grows.
+
+Source: Hart
+Highlighted:
+The eye
+LABELS:
+  scv-marker :: Original outlet
+  scv-name :: The eye
+
+######## STEP 3-4 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 3 · Open the spring · step 4 of 7
+
+How far down
+
+To the tight layer the water is running on.
+
+Source: EPA manual, NRCS handbook
+Highlighted:
+Tight layer
+The cut
+LABELS:
+  scv-marker :: Spring box goes here
+  scv-marker :: Temporary channel
+  scv-name :: Tight layer
+  scv-name :: The cut
+
+######## STEP 3-5 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 3 · Open the spring · step 5 of 7
+
+How to recognize it
+
+Digging turns hard. The soil changes to dense gray or blue clay, hard-packed stony till, or ledge. Water runs out along its top instead of soaking in.
+
+Judgment
+Highlighted:
+Tight layer
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-marker :: Original outlet
+  scv-name :: Tight layer
+
+######## STEP 3-6 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 3 · Open the spring · step 6 of 7
+
+Stop on it
+
+Do not break through. The water can drop away below and be lost. No blasting; the NRCS handbook advises against explosives.
+
+Judgment
+Source: NRCS handbook (The no-blasting advice only. The rest of the step is Judgment.)
+Highlighted:
+Tight layer
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-name :: Tight layer
+
+######## STEP 3-7 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 3 · Open the spring · step 7 of 7
+
+Clean the cut
+
+Remove mud, roots, topsoil and loose rock from the collection area.
+
+Source: NRCS 574
+Highlighted:
+The cut
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-marker :: Original outlet
+  scv-marker :: Spring box goes here
+  scv-name :: The cut
+
+######## STEP 4-1 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 1 of 11
+
+Key trench
+
+Cut a slot into the tight layer along a V. Point downhill, wings angled back into the hill past the wet zone.
+
+Source: NRCS handbook
+Highlighted:
+Key trench
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-name :: Key trench
+
+######## STEP 4-2 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 2 of 11
+
+Key depth
+
+About 12 inches into the tight layer. Sources say only that it must go deep enough to prevent underflow.
+
+Judgment
+Highlighted:
+Key trench
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-name :: Key trench
+  scv-dim :: Water entry depth | 4 ft (at least 3 ft) | Published
+  scv-dim :: Cut width at the eye | 4 ft 6 in | Craig's description
+  scv-dim :: Cut length | 12 ft | Placeholder
+  scv-dim :: Key trench depth | about 1 ft | Judgment
+
+######## STEP 4-3 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 3 of 11
+
+Wall
+
+Concrete 4 to 6 inches thick, or compacted clay, or heavy liner backed by compacted soil. Top of wall level with the top of the gravel.
+
+The manual names no source in this step. Dimensions at a glance names the NRCS handbook for the wall's shape and its concrete thickness.
+
+In the model: In the model the pipe goes in as the wall goes up, so the spring is never dammed. The wall is what Craig calls the dam. Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.
+
+Highlighted:
+Cutoff wall (dam)
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-marker :: Original outlet
+  scv-name :: Cutoff wall (dam)
+
+######## STEP 4-4 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 4 of 11
+
+Pipe through the wall
+
+A solid 4 inch pipe, set low in the wall and sealed tight all around.
+
+Judgment: low means resting on the 10 inches of gravel in step 6, and no higher.
+
+Judgment in part
+Source: Penn State, NC State (The solid 4 inch pipe, set low in the wall and sealed. What "low" means is Judgment.)
+
+In the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.
+
+Highlighted:
+Solid pipe through the wall
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-marker :: Point downhill
+  scv-name :: Solid pipe through the wall
+
+######## STEP 4-5 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 5 of 11
+
+Collector
+
+Slotted 4 inch pipe from the wall back toward the eye. Steady fall toward the wall, no dips. Cap the uphill end.
+
+The manual names no source in this step. Dimensions at a glance names NC State for the 4 in collector pipe.
+
+In the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.
+
+Highlighted:
+Collector pipe
+LABELS:
+  scv-marker :: Original outlet
+  scv-marker :: Point downhill
+  scv-marker :: Capped end
+  scv-name :: Collector pipe
+
+######## STEP 4-6 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 6 of 11
+
+Gravel
+
+At least 10 inches around the pipe on every side. Fill the bed to the top of the wall. Place it by hand near the eye.
+
+Source: Shasta County
+
+In the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.
+
+Highlighted:
+Gravel bed
+LABELS:
+  scv-marker :: Original outlet
+  scv-marker :: Point downhill
+  scv-dim :: Cut width, downhill end | 7 ft 6 in | Craig's description
+  scv-dim :: Gravel around pipe | at least 10 in | Published
+  scv-dim :: Gravel around pipe | at least 10 in | Published
+  scv-name :: Gravel bed
+
+######## STEP 4-7 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 7 of 11
+
+Never dam the spring
+
+Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.
+
+Source: Penn State, Shasta County
+
+In the model: Nothing new is built in this step. It is a rule for the whole build: the pipe through the wall stays open, so the water keeps running. Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.
+
+Highlighted:
+Solid pipe through the wall
+Cutoff wall (dam)
+LABELS:
+  scv-marker :: The eye: water enters here
+  scv-marker :: Original outlet
+  scv-name :: Solid pipe through the wall
+  scv-name :: Cutoff wall (dam)
+
+######## STEP 4-8 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 8 of 11
+
+Membrane
+
+Lay it over the gravel and the top of the wall. Tuck its edges into undisturbed soil at the sides and the uphill end.
+
+Source: Shasta County
+
+In the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.
+
+Highlighted:
+Membrane
+LABELS:
+  scv-marker :: Original outlet
+  scv-marker :: Point downhill
+  scv-name :: Membrane
+
+######## STEP 4-9 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 9 of 11
+
+Clay cap
+
+Compact clayey fill over the membrane, shaped to shed water. At least 20% clay and silt.
+
+Source: Shasta County
+
+In the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.
+
+Highlighted:
+Clay cap
+LABELS:
+  scv-marker :: Original outlet
+  scv-marker :: Point downhill
+  scv-marker :: The eye: water enters here
+  scv-marker :: Capped end
+  scv-name :: Clay cap
+
+######## STEP 4-10 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 10 of 11
+
+Second membrane
+
+12 to 18 inches below the finished surface.
+
+Source: Shasta County
+Highlighted:
+Second membrane
+LABELS:
+  scv-marker :: Spring box goes here
+  scv-marker :: Open end: the pipe is never blocked
+  scv-marker :: The eye: water enters here
+  scv-dim :: Eye to wall | 8 ft | Placeholder
+  scv-name :: Second membrane
+
+######## STEP 4-11 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 4 · Build the wall and the gravel bed · step 11 of 11
+
+Backfill
+
+5 feet or more of cover, mounded so rain runs off. Seed with grass. No trees or shrubs.
+
+Source: Shasta County
+Highlighted:
+Soil cover
+LABELS:
+  scv-marker :: Spring box goes here
+  scv-marker :: Open end: the pipe is never blocked
+  scv-dim :: Eye to wall | 8 ft | Placeholder
+  scv-dim :: Soil cover | 5 ft 2 1/2 in (at least 5 ft) | Published
+  scv-dim :: Mound side slope | 2 ft out for each 1 ft down | No published number
+  scv-name :: Soil cover
+
+######## STEP 5-1 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 1 of 10
+
+Place it
+
+Downhill of the wall, low enough that the inlet sits below the collector pipe.
+
+Source: NC State
+Highlighted:
+Spring box
+LABELS:
+  scv-marker :: Open end: the pipe is never blocked
+  scv-name :: Spring box
+
+######## STEP 5-2 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 2 of 10
+
+Base
+
+Level, firm ground or compacted washed stone. Follow the tank maker's burial instructions.
+
+Judgment
+Highlighted:
+Spring box
+LABELS:
+  scv-marker :: Open end: the pipe is never blocked
+  scv-name :: Spring box
+
+######## STEP 5-3 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 3 of 10
+
+Inlet
+
+Solid pipe from the wall on a steady downhill grade. Sealed where it enters the box.
+
+The manual names no source in this step.
+
+In the model: In the model the overflow goes in with the inlet, so the water always has a way out of the box and never backs up into the spring.
+
+Highlighted:
+Inlet
+Solid pipe through the wall
+Overflow
+LABELS:
+  scv-name :: Inlet
+  scv-name :: Solid pipe through the wall
+  scv-name :: Overflow
+
+######## STEP 5-4 overlays={"dimensions":true,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 4 of 10
+
+Overflow
+
+Lower than the inlet and lower than the collector pipe. Sized for the spring's highest flow. Screened end, emptying onto a rock apron.
+
+Source: NC State, NRCS 574, EPA manual
+
+In the model: Nothing new is built in this step: in the model the overflow went in with the inlet. The overflow sets the water level.
+
+Highlighted:
+Overflow
+LABELS:
+  scv-marker :: Temporary channel
+  scv-name :: Overflow
+  scv-dim :: Box inside length | at least 3 ft | Published
+  scv-dim :: Box inside width | at least 3 ft | Published
+  scv-dim :: Box height | 6 ft (at least 4 ft) | Judgment
+
+######## STEP 5-5 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 5 of 10
+
+Supply outlet
+
+At least 6 inches above the floor, screened.
+
+Source: NRCS 574, EPA manual
+Highlighted:
+Supply outlet
+LABELS:
+  scv-marker :: Temporary channel
+  scv-dim :: Box inside length | at least 3 ft | Published
+  scv-dim :: Box inside width | at least 3 ft | Published
+  scv-dim :: Box height | 6 ft (at least 4 ft) | Judgment
+  scv-dim :: Outlet above floor | at least 6 in | Published
+  scv-name :: Supply outlet
+
+######## STEP 5-6 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 6 of 10
+
+Drain
+
+At the lowest point, valve outside the box, screened outfall 6 inches above ground. Not into a stream, wetland or septic system.
+
+Source: EPA manual, King County
+Highlighted:
+Drain
+LABELS:
+  scv-marker :: Temporary channel
+  scv-dim :: Box inside length | at least 3 ft | Published
+  scv-dim :: Box inside width | at least 3 ft | Published
+  scv-dim :: Outlet above floor | at least 6 in | Published
+  scv-marker :: Drain valve, outside the box
+  scv-name :: Drain
+
+######## STEP 5-7 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 7 of 10
+
+Vent
+
+Screened and turned downward.
+
+Judgment
+Highlighted:
+Vent
+LABELS:
+  scv-marker :: Temporary channel
+  scv-marker :: Drain valve, outside the box
+  scv-name :: Vent
+
+######## STEP 5-8 overlays={"dimensions":true,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 8 of 10
+
+Lid
+
+Overlaps the box edge by 2 inches or more, gasketed and locked. Top at least 1 foot above finished ground.
+
+Source: EPA manual, Penn State
+Highlighted:
+Lid
+LABELS:
+  scv-marker :: Temporary channel
+  scv-marker :: Drain valve, outside the box
+  scv-dim :: Box inside length | at least 3 ft | Published
+  scv-dim :: Box inside width | at least 3 ft | Published
+  scv-dim :: Lid overlap | at least 2 in | Published
+  scv-name :: Lid
+
+######## STEP 5-9 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 9 of 10
+
+Grade
+
+Slope the ground away from the box on every side.
+
+The manual names no source in this step.
+
+Highlighted:
+Spring box
+LABELS:
+  scv-marker :: Drain valve, outside the box
+  scv-name :: Spring box
+
+######## STEP 5-10 overlays={"dimensions":true,"water":false,"runoff":false,"frost":true} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 5 · Set the spring box · step 10 of 10
+
+Frost
+
+A 4 foot box leaves the supply outlet no more than about 2 feet 6 inches below ground, and the Town of Colton permit form prints a frost depth of 4 feet 6 inches. Use a taller box set deeper, about 6 feet or more, so the supply outlet and the drain leave below frost depth. A deep box is a confined space: never enter it alone.
+
+Judgment
+Source: Town of Colton (The frost depth only. The rest of the step is Judgment.)
+More from this step
+
+If a deeper box is not possible, mound soil over the pipes where they leave the box until they have 4 feet 6 inches of cover. Bank soil against the walls. Keep the lid edge clear of soil. Add an insulated outer cover for winter.
+
+Highlighted:
+Box height for frost
+Supply outlet
+Drain
+LABELS:
+  scv-dim :: Box height | 6 ft (at least 4 ft) | Judgment
+  scv-frost :: Frost depth | 4 ft 6 in | Published
+  scv-dim :: Outlet above floor | at least 6 in | Published
+  scv-name :: Box height for frost
+  scv-name :: Supply outlet
+  scv-name :: Drain
+
+######## STEP 6-1 overlays={"dimensions":false,"water":false,"runoff":false,"frost":true} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 6 · Run the supply line · step 1 of 5
+
+Trench
+
+Below frost depth for the whole run. The Town of Colton permit form prints a frost depth of 4 feet 6 inches. Confirm with the code officer that the same depth applies to a water line.
+
+Source: NRCS handbook, Town of Colton
+Highlighted:
+Supply line
+LABELS:
+  scv-frost :: Frost depth | 4 ft 6 in | Published
+  scv-marker :: To the house
+  scv-name :: Supply line
+
+######## STEP 6-2 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 6 · Run the supply line · step 2 of 5
+
+Pipe
+
+One continuous length where possible. Fewer joints, fewer leaks.
+
+Judgment
+Highlighted:
+Supply line
+LABELS:
+  scv-marker :: Arm ends below the spring box level
+  scv-marker :: Screened outfall, to daylight
+  scv-marker :: Original outlet
+  scv-marker :: To the house
+  scv-name :: Supply line
+
+######## STEP 6-3 overlays={"dimensions":false,"water":false,"runoff":false,"frost":true} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 6 · Run the supply line · step 3 of 5
+
+Grade
+
+Steady fall. Avoid humps that trap air, or add vents at high points.
+
+Source: NRCS handbook
+Highlighted:
+Supply line
+LABELS:
+  scv-marker :: To the house
+  scv-name :: Supply line
+  scv-frost :: Frost depth | 4 ft 6 in | Published
+
+######## STEP 6-4 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 6 · Run the supply line · step 4 of 5
+
+Bedding
+
+Stone-free soil or sand around the pipe. Warning tape above it.
+
+Judgment
+Highlighted:
+Supply line
+LABELS:
+  scv-marker :: Arm ends below the spring box level
+  scv-marker :: Screened outfall, to daylight
+  scv-marker :: Original outlet
+  scv-marker :: To the house
+  scv-name :: Supply line
+
+######## STEP 6-5 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 6 · Run the supply line · step 5 of 5
+
+Raw water tap
+
+A sampling tap ahead of any treatment.
+
+Source: Shasta County
+
+In the model: The tap is at the house, past the end of the supply line shown.
+
+Highlighted:
+Supply line
+LABELS:
+  scv-marker :: Arm ends below the spring box level
+  scv-marker :: Screened outfall, to daylight
+  scv-marker :: Original outlet
+  scv-marker :: To the house
+  scv-name :: Supply line
+
+######## STEP 7-1 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 7 · Finish · step 1 of 3
+
+Protect
+
+Mark or fence the keep-clear zone. No vehicles over the ground uphill of the spring.
+
+Source: NC State
+Highlighted:
+Keep-clear zone
+LABELS:
+  scv-marker :: High point
+  scv-marker :: Arm ends below the spring box level
+  scv-marker :: Screened outfall, to daylight
+  scv-name :: Keep-clear zone
+
+######## STEP 7-2 overlays={"dimensions":false,"water":false,"runoff":false,"frost":false} section={"mode":"none","crossZ":null,"levelY":null}
+Stage 7 · Finish · step 2 of 3
+
+Record
+
+Photograph every stage before backfilling. Note depths and pipe routes.
+
+Judgment
+LABELS:
+  scv-marker :: High point
+  scv-marker :: Screened outfall, to daylight
+  scv-marker :: Keep-clear zone
+  scv-marker :: Arm ends below the spring box level
+
+######## STEP 7-3 overlays={"dimensions":false,"water":true,"runoff":false,"frost":false} section={"mode":"length","crossZ":null,"levelY":null}
+Stage 7 · Finish · step 3 of 3
+
+Disinfect and test
+
+Nobody drinks the water until a lab result is back.
+
+Manual section 7: Disinfect, test and treat.
+
+Highlighted:
+Spring box
+LABELS:
+  scv-marker :: Drain valve, outside the box
+  scv-marker :: The eye: water enters here
+  scv-marker :: Original outlet
+  scv-marker :: Point downhill
+  scv-name :: Spring box

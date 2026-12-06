@@ -1,0 +1,233 @@
+SITE SHEET
+Site sheet
+Print
+Site sheet: Defaults (placeholders)
+
+Learning aid, not an engineered design. Placeholders are not measurements. Check any number against its link before building to it.
+
+0 of 15 values measured. Made Dec 6, 2026 with Spring Collection 3D 1.0.0, from the manual of Dec 6, 2026.
+
+Site values
+VALUE	NOW	STATUS
+Cut width at the eye (uphill end)	4 ft 6 in	Craig's description
+Cut width at the downhill end	7 ft 6 in	Craig's description
+Hillside slope above the spring	25%	Placeholder
+Hillside slope below the flat spot	25%	Placeholder
+Flat spot, length (up and down the hill)	10 ft	Placeholder
+Flat spot, width (across the hill)	8 ft	Placeholder
+Shallow V dip (swale), depth	1 ft 6 in	Placeholder
+Shallow V dip (swale), width	20 ft	Placeholder
+Depth from original ground to the tight layer at the eye	4 ft	Placeholder
+Manual minimum 3 ft
+
+The cut ends on rock	No	Placeholder
+Slope of the tight layer (downhill)	8%	Placeholder
+Length of the cut, old outlet back to the eye	12 ft	Placeholder
+Distance from the eye down to the point of the wall	8 ft	Placeholder
+Distance from the wall to the spring box	15 ft	Placeholder
+Fall from the wall to the spring box	3 ft	Placeholder
+Soil cover over the gravel	5 ft	Published
+Manual minimum 5 ft
+
+Spring box height	6 ft	Judgment
+Manual minimum 4 ft
+
+Frost depth	4 ft 6 in	Published
+Sizes the manual gives no number for
+
+The manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual, and it can be changed.
+
+SIZE	NOW	STATUS
+Cutoff wall thickness, if concrete	6 in	Published
+Wall wing angle, measured from the centre line	45°	No published number
+How far the wall wings go into the banks	1 ft	No published number
+Collector pipe fall toward the wall, least drawn	2%	No published number
+Steady fall drawn on the overflow, drain and supply pipes	2%	No published number
+Membrane tuck into undisturbed soil	1 ft	No published number
+Clay cap thickness at the centre	1 ft	No published number
+Second membrane, below the finished surface	1 ft 3 in	Published
+Side slope of the cut, as drawn (feet out for each foot up)	1 ft out for each 1 ft up	No published number
+Side slope of the mounded cover (feet out for each foot down)	2 ft out for each 1 ft down	No published number
+Overflow below the inlet	4 in	No published number
+Sizes the model works out from these values
+SIZE	WORKED OUT	STATUS AND RULE
+Water enters the cut this far below original ground
+Manual minimum 3 ft, or rock
+	4 ft	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“Until water enters the cut at least 3 feet below the original ground, or you reach rock.” Stage 3, step 2
+
+Top of the gravel above the tight layer, at the wall	2 ft 7 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“At least 10 inches around the pipe on every side.” Stage 4, step 6
+
+Wall height: above the tight layer, plus the key	2 ft 7 in + 1 ft = 3 ft 7 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“About 12 inches into the tight layer. Sources say only that it must go deep enough to prevent underflow.” Stage 4, step 2
+
+Collector pipe fall toward the wall
+Drawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.
+	8%, following the tight layer	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“Steady fall toward the wall, no dips.” Stage 4, step 5
+
+Solid pipe fall, wall to box	20%	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“The spring box inlet must sit lower than the collector pipe.” Before you dig, 5. Lay of the site
+
+Soil cover over the gravel, at its thinnest
+Manual minimum 5 ft
+	5 ft 1 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“5 feet or more of cover, mounded so rain runs off.” Stage 4, step 11
+
+Mounded cover above the old ground, at its highest	5 ft 1 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“5 feet or more of cover, mounded so rain runs off.” Stage 4, step 11
+
+Box inlet below the collector pipe	3 ft	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“The spring box inlet must sit lower than the collector pipe.” Before you dig, 5. Lay of the site
+
+Box top above finished ground
+Manual minimum 1 ft
+	1 ft	Worked out
+Worked out. Least certain input: Published
+“Top at least 1 foot above finished ground.” Stage 5, step 8
+
+Box floor below finished ground at the box	5 ft	Worked out
+Worked out. Least certain input: Judgment
+“With the Town of Colton's 4 ft 6 in frost depth, plan on about 6 ft so the supply outlet leaves below frost depth.” Dimensions at a glance, Judgment on box height
+
+Water depth in the box, floor up to the overflow	9 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“Lower than the inlet and lower than the collector pipe.” Stage 5, step 4
+
+Water held in the box	about 52 gal	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“Length times width times water depth, in feet, times 7.5 gives gallons.” Dimensions at a glance, Box volume
+
+Supply outlet below finished ground
+Frost depth 4 ft 6 in
+	4 ft 6 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“The Town of Colton permit form prints a frost depth of 4 feet 6 inches.” Stage 6, step 1
+
+Supply line, least depth below finished ground
+Frost depth 4 ft 6 in
+	4 ft 6 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“The Town of Colton permit form prints a frost depth of 4 feet 6 inches.” Stage 6, step 1
+
+Overflow pipe, box to daylight	14 ft 6 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+Stage 5, step 4
+
+Drain pipe, box to daylight
+Outfall 6 in above ground
+	19 ft 3 1/2 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+“At the lowest point, valve outside the box, screened outfall 6 inches above ground.” Stage 5, step 6
+
+High point of the ditch above the spring
+Manual minimum 50 ft
+	50 ft	Worked out
+Worked out. Least certain input: Published
+“A horseshoe around the uphill side of the site, at least 50 feet above the spring.” Stage 2, step 1
+
+Ditch arms end this far below the spring box	1 1/2 in	Worked out
+Worked out. Least certain input: Placeholder, measure on site
+Stage 2, step 1
+Checks: 15 of 15 pass
+Pass: Water enters the cut deep enough. Water enters the cut 4 ft below original ground (minimum 3 ft), or the cut ends on rock. (Stage 3, step 2)
+Pass: The collection works sit on the tight layer. From the eye to the wall, the floor of the cut and the base of the gravel sit on the tight layer. Only the key trench cuts into it (1 ft). (Stage 3, step 4; Stage 3, step 6)
+Pass: The wall is a V, keyed in, level with the gravel. The cutoff wall (dam) is a V with its point downhill. It is keyed 1 ft into the tight layer, and its top is level with the top of the gravel. (Stage 4, step 1; Stage 4, step 3)
+Pass: Enough gravel around the pipe. There is at least 10 in of gravel around the collector pipe on every side. The least is 10 in. Not counted: the spot where the wall's wings close in on the pipe at the wall. (Stage 4, step 6)
+Pass: Pipes fall steadily: no dips, no humps. The collector pipe falls steadily toward the wall (8%). The solid pipe falls steadily from the wall to the box (20%). No dips, no humps. (Stage 4, step 5; Stage 5, step 3)
+Pass: Never dam the spring: the pipe stays open. The pipe through the cutoff wall (dam) is open at every build step, so water never backs up behind the wall. (Stage 4, step 7)
+Pass: The membrane covers the gravel and the wall top. The membrane covers all of the gravel and the top of the wall. Its edges are tucked 1 ft into undisturbed soil at the sides and the uphill end. (Stage 4, step 8)
+Pass: Enough soil cover; second membrane at the right depth. There is 5 ft 1 in of cover over the gravel (minimum 5 ft). The second membrane is 1 ft 3 in below the finished surface (the manual says 1 ft to 1 ft 6 in). (Stage 4, step 10; Stage 4, step 11)
+Pass: Box inlet and overflow sit below the collector pipe. The box inlet is 3 ft below the collector pipe. The overflow is 4 in below the inlet and 3 ft 4 in below the collector pipe. (Before you dig, 5. Lay of the site; Stage 5, step 1; Stage 5, step 4; Step-by-step install, Stage 5, 3D cutaway)
+Pass: Supply outlet above the floor; drain at the floor. The supply outlet is 6 in above the box floor (minimum 6 in), so sediment stays behind. The drain is at the floor. (Stage 5, step 5; Stage 5, step 6)
+Pass: Box top above ground; lid overlaps. The box top is 1 ft above finished ground (minimum 1 ft). The lid overlaps the box edge by 2 in (minimum 2 in). (Stage 5, step 8)
+Pass: Supply outlet and supply line below frost depth. The supply outlet leaves the box 4 ft 6 in below ground, and the supply line is never less than 4 ft 6 in deep. Frost depth is 4 ft 6 in. (Stage 5, step 10; Stage 6, step 1)
+Pass: Overflow and drain reach daylight. The overflow and the drain both reach daylight (come out at the ground surface) downhill. The drain outfall (its open end) is 6 in above ground. (Stage 5, step 4; Stage 5, step 6; Stage 5 drawings, label "To daylight downhill")
+Pass: The ditch carries runoff away from the spring. The high point of the ditch is at the top center, 50 ft above the spring (minimum 50 ft). Both arms run downhill, away from the spring, and end 1 1/2 in below the spring box. The berm is on the downhill edge. Runoff is never led toward the spring. (Stage 2, step 1; Stage 2, step 2; Stage 2, step 3; Stage 2, step 4)
+Pass: Enough fall for the box and the overflow. There is enough fall. The box sits with its inlet 3 ft below the collector pipe, and the overflow reaches daylight. (How a hillside spring system works, When Layout B wins; Before you dig, 5. Lay of the site)
+Heads-up
+Downhill of the wall, with these numbers the box pit goes 2 ft 4 in into the tight layer and the pipe trench 1 ft. The manual says of the tight layer: "Do not break through. The water can drop away below and be lost."
+Open question: Is it acceptable for the box pit and the pipe trench to cut into the tight layer downhill of the wall? The manual does not say.
+With these numbers, the mounded cover stands 5 ft 1 in above the old ground at its highest. The manual asks for 5 ft or more of cover over the gravel, mounded so rain runs off.
+The placeholder numbers put the tight layer 1 ft 11 1/2 in under the flat spot at the old outlet. These are placeholders: measure on site.
+Below the spring box, with these numbers the ditch arms cut 1 ft into the tight layer. The manual says: "Do not dig deep enough to uncover flowing groundwater."
+Open question: Where the tight layer comes to the surface below the spring box, how should the ditch arms end? The manual says only to keep the ditch floor above flowing groundwater.
+With these numbers the spring box holds about 52 gal: the water stands 9 in deep, up to the overflow. For scale, the manual lists 135 gal in a 3 by 3 ft box at 2 ft deep.
+With these numbers the top of the wall and of the gravel is up to 1 1/2 in above the original ground. At that spot the bed is not down in the cut, and only the mounded cover is over it. The slopes and the depth of the tight layer are placeholders: measure on site.
+Site questions that would change the plan
+☐ Lowest flow of the year, in gallons per minute
+☐ What sits uphill within 200 feet, and who owns that land
+☐ Whether flow or clarity changes after rain
+☐ What the water runs out on: clay, hardpan or ledge
+☐ Distance and elevation drop from the spring to the house
+☐ New house needing a certificate of occupancy, or an existing house
+☐ Number of people the system serves
+☐ Power available at the house for a pump and an ultraviolet unit
+☐ Inside or outside the Adirondack Park
+☐ Machine access to the spring
+
+None answered yet.
+
+Read this first
+New York treats a spring as a last-resort drinking water source, and it needs lab testing and full-time disinfection before it can be trusted.
+New York rule check comes before digging. Have the written reply from the NYSDOH Canton office and the town code officer in hand.
+Nobody drinks the water until a lab result is back.
+Expect bacteria, and plan treatment from day one. Run a sediment filter and a Class A ultraviolet unit full time.
+
+COMPARE
+Compare sites
+
+Learning aid, not an engineered design. Placeholders are not measurements.
+
+One card per saved site, in the order you saved them: the numbers the model works out and the 15 checks. Nothing here ranks the sites.
+
+Defaults (placeholders)
+Open now
+0 of 15
+values measured
+15 of 15
+checks pass
+Cover over the gravel
+5 ft 1 in (manual minimum 5 ft)
+Worked out
+Mound above the old ground
+5 ft 1 in
+Worked out
+Fall to the box
+3 ft
+Placeholder
+Overflow reaches daylight
+Yes
+Worked out
+
+Only the defaults so far. Use "New site" in My site to add a spring.
+
+DEMO ditchWrong
+FAIL
+14. The ditch carries runoff away from the spring
+The high point of the ditch is not at the top center. It must be: high point at the top center.
+An arm of the ditch ends in a pocket where water would stand 8 in deep. Its floor does not run out to the ground surface. Leave no low spots where water ponds.
+An arm of the ditch runs toward the spring. Both arms run downhill, away from the spring. Runoff is never led toward the spring.
+An arm of the ditch ends too high (now minus 11 ft 4 in below the spring box). Both arms end below the level of the spring box.
+Runoff from uphill still reaches the spring. Runoff is never led toward the spring.
+SUMMARY 1 of 15 checks fail
+With the placeholder defaults. Placeholders are not measurements.
+LABELS ["Arm leads toward the spring","Drain valve, outside the box","Diversion ditch and berm"]
+
+DEMO pipeBlocked
+FAIL
+6. Never dam the spring: the pipe stays open
+The pipe through the cutoff wall (dam) is blocked. Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.
+SUMMARY 1 of 15 checks fail
+With the placeholder defaults. Placeholders are not measurements.
+LABELS ["The eye: water enters here","Original outlet","Solid pipe through the wall","Cutoff wall (dam)"]
+

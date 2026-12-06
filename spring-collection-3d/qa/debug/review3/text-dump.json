@@ -1,0 +1,2816 @@
+{
+ "parts": {
+  "tightLayer": {
+   "title": "Tight layer",
+   "text": "Part 1 of 25 · collection works\n\nThe clay, hardpan or rock the water is running on; everything is founded on it.\n\nCentre on it\nShown\nSIZE\n\nSite value. Dig down to it and stop on it.\n\nIN THE MODEL NOW\nDepth to tight layer\n4 ft\nPlaceholder\nTight layer slope\n8%\nPlaceholder\nCut ends on rock\nNo\nPlaceholder\nWater enters the cut this far below original ground\n4 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 3 ft, or rock\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished rule: dig down to the tight layer and stop on it (EPA manual, NRCS handbook). Judgment: do not break through; the water can drop away below and be lost.\n\nHow deep it is and how it slopes are placeholders: measure on site. Its thickness is drawn for illustration.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 5 in the manual's drawings\nStage 3, step 4\nStage 3, step 5\nStage 3, step 6\nDimensions at a glance\n\nSources named: EPA manual, NRCS handbook."
+  },
+  "eye": {
+   "title": "The eye",
+   "text": "Part 2 of 25 · collection works\n\nThe one main opening where the flow gathers; the water enters the cut here, at the foot of the uphill face.\n\nCentre on it\nShown\nSIZE\n\nSite value. Keep digging back until the flow gathers into one main opening.\n\nIN THE MODEL NOW\nCut length\n12 ft\nPlaceholder\nWater enters the cut this far below original ground\n4 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 3 ft, or rock\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished rule (Hart): side trickles fade as the main one grows. Where the eye is on your site is found by digging.\n\nIN THE MANUAL\nStage 3, step 3\n\nSources named: Hart."
+  },
+  "cut": {
+   "title": "The cut",
+   "text": "Part 3 of 25 · collection works\n\nDug back into the hill along the water, down to the tight layer, so the water can be caught underground.\n\nCentre on it\nShown\nSIZE\n\nAbout 4 to 5 ft wide at the eye, widening to about 7 to 8 ft downhill (Craig's description, not measured). Dig back until water enters the cut at least 3 ft below the original ground, or you reach rock.\n\nIN THE MODEL NOW\nWater entry depth\n4 ft (at least 3 ft)\nPublished\nCut width at the eye\n4 ft 6 in\nCraig's description\nCut width, downhill end\n7 ft 6 in\nCraig's description\nCut length\n12 ft\nPlaceholder\nCut side slope, as drawn\n1 ft out for each 1 ft up\nNo published number\nDrawn shape only. The manual gives no safe slope.\nDepth to tight layer\n4 ft\nPlaceholder\nWater enters the cut this far below original ground\n4 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 3 ft, or rock\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: how far back (NC State) and how far down (EPA manual, NRCS handbook). Judgment: slope the sides back or shore them.\n\nThe widths are Craig's description; the reading of \"widens to 7 to 8 ft at the runoff path\" is not confirmed. The side slope drawn is a model default: the manual gives no safe slope.\n\nIN THE MANUAL\nStage 3, step 1\nStage 3, step 2\nStage 3, step 4\nStage 3, step 7\nStage 1, step 5\n\nSources named: Shasta County, NC State, EPA manual, NRCS handbook, NRCS 574."
+  },
+  "keyTrench": {
+   "title": "Key trench",
+   "text": "Part 4 of 25 · collection works\n\nA slot cut into the tight layer along the V of the wall, deep enough to prevent underflow (water passing under the wall).\n\nCentre on it\nShown\nSIZE\n\nAbout 12 in into the tight layer.\n\nIN THE MODEL NOW\nKey trench depth\nabout 1 ft\nJudgment\nWall height: above the tight layer, plus the key\n2 ft 7 in + 1 ft = 3 ft 7 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nJudgment The manual marks it Judgment. It is the manual author's reasoning, not a published number.\n\nJudgment. Sources say only that it must go deep enough to prevent underflow. No source gives a number; the engineering report New York asks for would settle it.\n\nIN THE MANUAL\nStage 4, step 1\nStage 4, step 2\nWhere sources disagree, and the calls made here, Weak spots in this plan\n\nSources named: NRCS handbook."
+  },
+  "cutoffWall": {
+   "title": "Cutoff wall (dam)",
+   "text": "Part 5 of 25 · collection works\n\nA watertight wall on the downhill side, set into the tight layer, that stops the water and turns it into the pipe.\n\nCentre on it\nShown\nSIZE\n\nA V seen from above: point downhill, wings into the hill past the wet zone. Concrete 4 to 6 in thick, or compacted clay, or heavy liner backed by compacted soil. Top level with the top of the gravel.\n\nIN THE MODEL NOW\nEye to wall\n8 ft\nPlaceholder\nWall thickness\n6 in (4 to 6 in)\nPublished\nWall height: above the tight layer, plus the key\n2 ft 7 in + 1 ft = 3 ft 7 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nTwo ideas, kept apart. (1) This wall is what Craig calls the dam. (2) \"Never dam the spring\" is a separate rule: keep the pipe through the wall open the whole time, so water never backs up behind it.\n\nPublished: the V shape and the concrete thickness (NRCS handbook). No published number: the wing angle and how far the wings go into the banks; the model uses defaults. The wall is drawn as concrete.\n\nMATERIAL\n\nUse: Plain concrete, compacted clay, or heavy plastic liner\n\nAvoid: Treated lumber, thin poly sheeting\n\nMore on the material\nSite-poured concrete: Any site-poured concrete uses portland cement, washed sand, washed stone and clean water only.\nSite-pour rules: No admixtures. No form oil; line the forms with new polyethylene. Keep it wet while curing. Wait 28 days if the schedule allows. Flush before use. Judgment\nMix: 1 part cement, 2 parts sand, 3 parts gravel, kept moist at least 7 days.\nTo keep concrete away from the water: Compacted clay or heavy liner for the cutoff wall.\nFor this build: Plain concrete or compacted clay for the wall. Judgment\nSource: NRCS allows concrete, clay, masonry, plastic sheeting or sheet pile.\nIN THE MANUAL\nHow a hillside spring system works, No. 6 in the manual's drawings\nStage 4, step 1\nStage 4, step 3\nStage 4, step 7\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NRCS handbook, NRCS 574."
+  },
+  "solidPipe": {
+   "title": "Solid pipe through the wall",
+   "text": "Part 6 of 25 · collection works\n\nA solid pipe set low in the wall and sealed tight all around, then on a steady downhill grade to the spring box.\n\nCentre on it\nShown\nSIZE\n\n4 in pipe. Low means resting on the 10 in of gravel, and no higher.\n\nIN THE MODEL NOW\nWall to box\n15 ft\nPlaceholder\nFall to box\n3 ft\nPlaceholder\nSolid pipe fall, wall to box\n20%\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: a solid 4 in pipe, set low in the wall and sealed (Penn State, NC State). Judgment: low means resting on the 10 inches of gravel, and no higher. Never dam the spring: keep this pipe open the whole time.\n\nMATERIAL\n\nSolid pipe\n\nUse: NSF-pw polyethylene or PVC\n\nAvoid: Any pipe with no drinking water mark\n\nPipe joints Judgment\n\nUse: NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints\n\nAvoid: Unmarked glues and pipe dope\n\nMore on the material\nThe mark to look for: The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".\nWrong mark: Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.\nIN THE MANUAL\nHow a hillside spring system works, No. 7 in the manual's drawings\nStage 4, step 4\nStage 4, step 7\nStage 5, step 3\n\nSources named: Penn State, NC State."
+  },
+  "collectorPipe": {
+   "title": "Collector pipe",
+   "text": "Part 7 of 25 · collection works\n\nSlotted pipe inside the gravel, from the wall back toward the eye, that carries the gathered water to the wall on a steady fall.\n\nCentre on it\nShown\nSIZE\n\n4 in slotted pipe. Steady fall toward the wall, no dips. Uphill end capped.\n\nIN THE MODEL NOW\nPipe size\n4 in\nPublished\nCollector fall, least drawn\n8%, following the tight layer\nNo published number\nDrawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.\nCollector pipe fall toward the wall\n8%, following the tight layer\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Drawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: 4 in (NC State). No published number: the fall toward the wall. The model draws at least its default, and follows the tight layer when that is steeper.\n\nMATERIAL\n\nSlotted collector pipe Judgment\n\nUse: NSF-pw PVC that you slot or drill, or NSF 61 well screen\n\nAvoid: Black corrugated drain tile, sewer and drain pipe\n\nMore on the material\nThe mark to look for: The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".\nWrong mark: Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.\nIN THE MANUAL\nHow a hillside spring system works, No. 7 in the manual's drawings\nStage 4, step 5\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NC State."
+  },
+  "gravelBed": {
+   "title": "Gravel bed",
+   "text": "Part 8 of 25 · collection works\n\nA clean, open space where the spring water gathers.\n\nCentre on it\nShown\nSIZE\n\nWashed, rounded, 1 to 2 in stone. At least 10 in around the pipe on every side. Filled to the top of the wall.\n\nIN THE MODEL NOW\nGravel around pipe\nat least 10 in\nPublished\nTop of the gravel above the tight layer, at the wall\n2 ft 7 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSoil cover over the gravel, at its thinnest\n5 ft 1 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 5 ft\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). Place it by hand near the eye.\n\nMATERIAL\n\nUse: Washed, rounded stone, 1 to 2 inches\n\nAvoid: Crushed stone with fines, slag, recycled concrete\n\nMore on the material\nStone type: Prefer hard stone such as granite or quartzite. Limestone is not toxic, but it slowly dissolves and adds hardness. Judgment\nSource: Rounded river-run gravel, 1 to 2 inches, not crushed rock.\nIN THE MANUAL\nHow a hillside spring system works, No. 4 in the manual's drawings\nStage 4, step 6\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: Shasta County."
+  },
+  "membrane": {
+   "title": "Membrane",
+   "text": "Part 9 of 25 · collection works\n\nA watertight layer over the gravel and the top of the wall, so nothing soaks down from above.\n\nCentre on it\nShown\nSIZE\n\nCovers the gravel and the top of the wall. Edges tucked into undisturbed soil at the sides and the uphill end.\n\nIN THE MODEL NOW\nMembrane tuck\n1 ft\nNo published number\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). No published number: how far to tuck the edges; the model uses a default.\n\nMATERIAL\n\nUse: Polyethylene or Hypalon membrane, drinking water grade\n\nAvoid: Tar paper, roofing felt, used tarps\n\nMore on the material\nSource: Hypalon or polyethylene over the gravel.\nIN THE MANUAL\nHow a hillside spring system works, No. 3 in the manual's drawings\nStage 4, step 8\nMaterials that are safe for drinking water, Part by part\n\nSources named: Shasta County."
+  },
+  "clayCap": {
+   "title": "Clay cap",
+   "text": "Part 10 of 25 · collection works\n\nCompacted clayey fill over the membrane, shaped to shed water.\n\nCentre on it\nShown\nSIZE\n\nAt least 20% clay and silt. The manual gives no thickness.\n\nIN THE MODEL NOW\nClay cap thickness\n1 ft\nNo published number\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). No published number: the thickness; the model uses a default.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 3 in the manual's drawings\nStage 4, step 9\n\nSources named: Shasta County."
+  },
+  "secondMembrane": {
+   "title": "Second membrane",
+   "text": "Part 11 of 25 · collection works\n\nA second membrane in the backfill, below the finished surface.\n\nCentre on it\nShown\nSIZE\n\n12 to 18 in below the finished surface.\n\nIN THE MODEL NOW\nSecond membrane depth\n1 ft 3 in (1 ft to 1 ft 6 in)\nPublished\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County): its depth. The manual names no material for it and says no more about it. The model draws it inside the published range.\n\nMATERIAL\n\nUse: Polyethylene or Hypalon membrane, drinking water grade\n\nAvoid: Tar paper, roofing felt, used tarps\n\nIN THE MANUAL\nStage 4, step 10\nDimensions at a glance\n\nSources named: Shasta County."
+  },
+  "soilCover": {
+   "title": "Soil cover",
+   "text": "Part 12 of 25 · collection works\n\nDeep, seeded soil over the collection bed that sheds rain and keeps frost out.\n\nCentre on it\nShown\nSIZE\n\n5 ft or more over the gravel, mounded so rain runs off. Seed with grass. No trees or shrubs.\n\nIN THE MODEL NOW\nSoil cover\n5 ft 2 1/2 in (at least 5 ft)\nPublished\nMound side slope\n2 ft out for each 1 ft down\nNo published number\nDrawn shape only. The manual says mounded. It gives no slope.\nSoil cover over the gravel, at its thinnest\n5 ft 1 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Manual minimum 5 ft\nMounded cover above the old ground, at its highest\n5 ft 1 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Shasta County). No published number: the side slope of the mound; the model uses a default. The crown of the mound is drawn for illustration.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 2 in the manual's drawings\nStage 4, step 11\nDimensions at a glance\n\nSources named: Shasta County."
+  },
+  "groundwater": {
+   "title": "Groundwater",
+   "text": "Part 13 of 25 · collection works\n\nRuns along the tight layer, through the gravel and the pipe, into the box.\n\nCentre on it\nShown\nSIZE\n\nAnimated in the model. Not a size.\n\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished rule: catch the water underground, behind a cutoff wall, before it reaches daylight. How much water your spring gives is not measured.\n\nIN THE MANUAL\nHow a hillside spring system works\nRead this first, The system this guide recommends\n\nSources named: Penn State, NC State, NRCS 574."
+  },
+  "tempChannel": {
+   "title": "Temporary channel",
+   "text": "Part 14 of 25 · collection works\n\nLeads the spring's own flow away from the work area while you dig.\n\nNot built yet at this build step.\n\nCentre on it\nShown\nSIZE\n\nBuild steps only. The manual gives no size.\n\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Hart). The channel is drawn for illustration.\n\nIN THE MANUAL\nStage 2, step 6\n\nSources named: Hart."
+  },
+  "diversionDitch": {
+   "title": "Diversion ditch and berm",
+   "text": "Part 15 of 25 · rest of the system\n\nCatches rain and snowmelt running downhill and sends it around both sides of the site.\n\nCentre on it\nShown\nSIZE\n\nA horseshoe around the uphill side, at least 50 ft above the spring, about 12 in deep. Dug soil piled on the downhill edge as a berm.\n\nIN THE MODEL NOW\nDitch to spring\nat least 50 ft\nPublished\nDitch depth\nabout 1 ft\nPublished\nHigh point of the ditch above the spring\n50 ft\nWorked out\nWorked out. Least certain input: Published. Manual minimum 50 ft\nDitch arms end this far below the spring box\n1 1/2 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (NC State, Shasta County). Runoff is never led toward the spring.\n\nHigh point at the top center; both arms run downhill, away from the spring, and end below the level of the spring box. Judgment: seed the ditch or line it with stone so it does not erode.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 1 in the manual's drawings\nStage 2, step 1\nStage 2, step 2\nStage 2, step 3\nStage 2, step 4\nStage 2, step 5\nDimensions at a glance\n\nSources named: NC State, Shasta County."
+  },
+  "springBox": {
+   "title": "Spring box",
+   "text": "Part 16 of 25 · rest of the system\n\nA closed, watertight tank with a solid floor that settles sediment and holds a reserve.\n\nCentre on it\nShown\nSIZE\n\nInside at least 3 ft by 3 ft. Published minimum height 4 ft. Top at least 1 ft above finished ground.\n\nIN THE MODEL NOW\nBox inside length\nat least 3 ft\nPublished\nBox inside width\nat least 3 ft\nPublished\nBox top above ground\nat least 1 ft\nPublished\nWall to box\n15 ft\nPlaceholder\nFall to box\n3 ft\nPlaceholder\nBox height\n6 ft\nJudgment\nWater depth in the box, floor up to the overflow\n9 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nWater held in the box\nabout 52 gal\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nBox top above finished ground\n1 ft\nWorked out\nWorked out. Least certain input: Published. Manual minimum 1 ft\nBox floor below finished ground at the box\n5 ft\nWorked out\nWorked out. Least certain input: Judgment\nBox inlet below the collector pipe\n3 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: inside size (NC State), height and top above ground (Penn State). Solid floor: water enters only through the inlet pipe. Judgment: a certified tank for the box, on level, firm ground or compacted washed stone.\n\nMATERIAL\n\nUse: Factory tank with an NSF 61 listing, rated for burial: polyethylene or precast concrete\n\nAvoid: Above-ground tanks buried anyway, septic tanks, used drums or totes\n\nMore on the material\nFor this build: Certified tank for the box. Judgment\nTo keep concrete away from the water: NSF 61 polyethylene tank for the box.\nIf the tank is concrete: Precast tank from a plant that shows its NSF 61 listing.\n\"Food grade\": It describes the plastic resin, not a test of the finished tank. Ask the seller for the NSF 61 listing. Judgment\nIN THE MANUAL\nHow a hillside spring system works, No. 8 in the manual's drawings\nHow a hillside spring system works, Solid floor or open bottom\nStage 5, step 1\nStage 5, step 2\nStage 5, step 9\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NC State, Penn State, King County."
+  },
+  "boxFrostHeight": {
+   "title": "Box height for frost",
+   "text": "Part 17 of 25 · rest of the system\n\nA taller box set deeper, so the supply outlet and the drain leave below frost depth.\n\nCentre on it\nShown\nSIZE\n\nAbout 6 ft.\n\nIN THE MODEL NOW\nBox height\n6 ft (at least 4 ft)\nJudgment\nFrost depth\n4 ft 6 in\nPublished\nBox floor below finished ground at the box\n5 ft\nWorked out\nWorked out. Least certain input: Judgment\nSupply outlet below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nChange these in My site\nSTATUS\n\nJudgment The manual marks it Judgment. It is the manual author's reasoning, not a published number.\n\nJudgment. The published minimum box leaves the supply outlet above the frost depth printed on the Town of Colton permit form. A deep box is a confined space: never enter it alone.\n\nIN THE MANUAL\nStage 5, step 10\nDimensions at a glance, Judgment on box height\nWhere sources disagree, and the calls made here, Lid and frost\n\nSources named: Town of Colton."
+  },
+  "lid": {
+   "title": "Lid",
+   "text": "Part 18 of 25 · rest of the system\n\nOverlaps the box like a shoebox lid, above ground level, gasketed and locked.\n\nCentre on it\nShown\nSIZE\n\nOverlaps the box edge by 2 in or more. Top at least 1 ft above finished ground.\n\nIN THE MODEL NOW\nLid overlap\nat least 2 in\nPublished\nBox top above finished ground\n1 ft\nWorked out\nWorked out. Least certain input: Published. Manual minimum 1 ft\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (EPA manual, Penn State). Judgment: keep the lid edge clear of soil.\n\nMATERIAL\n\nLid gasket and sealant Judgment\n\nUse: Products with an NSF 61 listing\n\nAvoid: Hardware-store caulk, roofing tar, spray foam\n\nIN THE MANUAL\nHow a hillside spring system works, No. 9 in the manual's drawings\nStage 5, step 8\nStage 5, step 10\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: EPA manual, Penn State."
+  },
+  "inlet": {
+   "title": "Inlet",
+   "text": "Part 19 of 25 · rest of the system\n\nThe solid pipe from the wall, on a steady downhill grade, sealed where it enters the box.\n\nCentre on it\nShown\nSIZE\n\n4 in pipe. It enters the box below the collector pipe.\n\nIN THE MODEL NOW\nFall to box\n3 ft\nPlaceholder\nBox inlet below the collector pipe\n3 ft\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSolid pipe fall, wall to box\n20%\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: the inlet sits below the collector pipe (NC State). The manual names no source for the sealing step.\n\nMATERIAL\n\nUse: NSF-pw polyethylene or PVC\n\nAvoid: Any pipe with no drinking water mark\n\nMore on the material\nThe mark to look for: The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".\nWrong mark: Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.\nIN THE MANUAL\nStage 5, step 1\nStage 5, step 3\nBefore you dig, 5. Lay of the site\n\nSources named: NC State."
+  },
+  "overflow": {
+   "title": "Overflow",
+   "text": "Part 20 of 25 · rest of the system\n\nSets the water level and carries extra flow away.\n\nCentre on it\nShown\nSIZE\n\nLower than the inlet and lower than the collector pipe. Sized for the spring's highest flow. Screened end, emptying onto a rock apron.\n\nIN THE MODEL NOW\nWater depth in the box, floor up to the overflow\n9 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nOverflow pipe, box to daylight\n14 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (NC State, NRCS 574, EPA manual). No published number: how far below the inlet; the model uses a default. The pipe size is drawn for illustration.\n\nMATERIAL\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nHow a hillside spring system works, No. 10 in the manual's drawings\nStage 5, step 4\nBefore you dig, 5. Lay of the site\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NC State, NRCS 574, EPA manual."
+  },
+  "supplyOutlet": {
+   "title": "Supply outlet",
+   "text": "Part 21 of 25 · rest of the system\n\nThe line to the house, set above the floor so sediment stays behind.\n\nCentre on it\nShown\nSIZE\n\nAt least 6 in above the floor, screened.\n\nIN THE MODEL NOW\nOutlet above floor\nat least 6 in\nPublished\nFrost depth\n4 ft 6 in\nPublished\nSupply outlet below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (NRCS 574, EPA manual). Judgment: the outlet leaves below frost depth; see Box height for frost.\n\nMATERIAL\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nHow a hillside spring system works, No. 11 in the manual's drawings\nStage 5, step 5\nStage 5, step 10\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NRCS 574, EPA manual."
+  },
+  "drain": {
+   "title": "Drain",
+   "text": "Part 22 of 25 · rest of the system\n\nAt the floor, with a valve outside the box, for cleaning the box.\n\nCentre on it\nShown\nSIZE\n\nAt the lowest point. Valve outside the box. Screened outfall (the open end of the pipe) 6 in above ground.\n\nIN THE MODEL NOW\nDrain end above ground\n6 in\nPublished\nDrain pipe, box to daylight\n19 ft 3 1/2 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Outfall 6 in above ground\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (EPA manual, King County). Not into a stream, wetland or septic system. The pipe size is drawn for illustration.\n\nMATERIAL\n\nValves and fittings\n\nUse: NSF 372 lead free, or stainless steel\n\nAvoid: Old-stock or unmarked brass\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nHow a hillside spring system works, No. 12 in the manual's drawings\nStage 5, step 6\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: EPA manual, King County."
+  },
+  "vent": {
+   "title": "Vent",
+   "text": "Part 23 of 25 · rest of the system\n\nA vent on the box, screened and turned downward.\n\nCentre on it\nShown\nSIZE\n\nThe manual gives no size.\n\nSTATUS\n\nJudgment The manual marks it Judgment. It is the manual author's reasoning, not a published number.\n\nJudgment. The vent is drawn for illustration.\n\nMATERIAL\n\nScreens Judgment\n\nUse: Stainless steel mesh\n\nAvoid: Galvanized or aluminum window screen\n\nIN THE MANUAL\nStage 5, step 7\nMaterials that are safe for drinking water, Part by part"
+  },
+  "supplyLine": {
+   "title": "Supply line",
+   "text": "Part 24 of 25 · rest of the system\n\nCarries the water to the house, below frost depth for the whole run, on a steady fall.\n\nCentre on it\nShown\nSIZE\n\nBelow frost depth for the whole run: 4 ft 6 in on the Town of Colton permit form. Steady fall, no humps.\n\nIN THE MODEL NOW\nFrost depth\n4 ft 6 in\nPublished\nSupply outlet below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nSupply line, least depth below finished ground\n4 ft 6 in\nWorked out\nWorked out. Least certain input: Placeholder, measure on site. Frost depth 4 ft 6 in\nChange these in My site\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished: below frost depth, steady fall (NRCS handbook); the frost depth (Town of Colton permit form). Confirm with the code officer that the same depth applies to a water line.\n\nJudgment: one continuous length where possible; stone-free soil or sand around the pipe; warning tape above it. The pipe size shown is the NRCS size for gravity lines to stock tanks: size a house line for its real length and peak flow before buying pipe.\n\nMATERIAL\n\nSolid pipe\n\nUse: NSF-pw polyethylene or PVC\n\nAvoid: Any pipe with no drinking water mark\n\nPipe joints Judgment\n\nUse: NSF 61 primer and cement, cured and flushed. Or gasketed and compression joints\n\nAvoid: Unmarked glues and pipe dope\n\nMore on the material\nThe mark to look for: The part was tested for what it leaches into drinking water. On plastic pipe it may read \"NSF-61\" or \"NSF-pw\".\nWrong mark: Pipe marked only \"NSF-rfh\" is for floor heating, not drinking water.\nIN THE MANUAL\nStage 6, step 1\nStage 6, step 2\nStage 6, step 3\nStage 6, step 4\nStage 6, step 5\nDimensions at a glance\nMaterials that are safe for drinking water, Part by part\n\nSources named: NRCS handbook, Town of Colton, Shasta County."
+  },
+  "keepClear": {
+   "title": "Keep-clear zone",
+   "text": "Part 25 of 25 · rest of the system\n\nNo animals, vehicles, chemicals or septic near the spring.\n\nCentre on it\nShown\nSIZE\n\nAll activity at least 100 ft from the spring box.\n\nIN THE MODEL NOW\nKeep-clear zone\nat least 100 ft\nPublished\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nPublished (Penn State, NC State). Mark or fence the zone. No vehicles over the ground uphill of the spring.\n\nIN THE MANUAL\nHow a hillside spring system works, No. 13 in the manual's drawings\nBefore you dig, 4. The land uphill\nStage 7, step 1\nDimensions at a glance\n\nSources named: Penn State, NC State."
+  },
+  "nativeSoil": {
+   "title": "Undisturbed soil",
+   "text": "Helper layer · collection works\n\nThe soil of the hillside that has not been dug; the membrane edges are tucked into it.\n\nCentre on it\nShown\nSIZE\n\nSite values. The shape of the ground comes from the My site sliders.\n\nIN THE MODEL NOW\nHill slope above\n25%\nPlaceholder\nHill slope below\n25%\nPlaceholder\nFlat spot length\n10 ft\nPlaceholder\nFlat spot width\n8 ft\nPlaceholder\nShallow V depth\n1 ft 6 in\nPlaceholder\nShallow V width\n20 ft\nPlaceholder\nChange these in My site\nSTATUS\n\nPlaceholder, measure on site A site value that has not been measured.\n\nHelper layer, not a numbered part. The shape of the ground is a placeholder: measure on site.\n\nIN THE MANUAL\nStage 4, step 8"
+  },
+  "runoff": {
+   "title": "Surface runoff",
+   "text": "Helper layer · rest of the system\n\nRain and snowmelt running downhill; the ditch splits it at its high point and sends it around both sides of the site.\n\nCentre on it\nShown\nSIZE\n\nAnimated in the model. Not a size.\n\nSTATUS\n\nPublished A number or rule from a source named in the manual.\n\nHelper layer, not a numbered part. Published rule: runoff is never led toward the spring. On a shallow V swale, runoff runs straight at the spring unless the ditch catches it.\n\nIN THE MANUAL\nHow a hillside spring system works\nStage 2, step 2\n\nSources named: NC State, Shasta County."
+  }
+ },
+ "steps": {
+  "1-0": {
+   "text": "Stage 1 · Prepare\n\nPrepare\n\nNew York rule check comes before digging\n\nState position: NYSDOH calls a spring a \"susceptible\" source and says a drilled well should be considered first. NYSDOH Fact Sheet 5.\nApproval: In most cases a spring needs health department approval as a waiver, plus an engineering report. NYSDOH Fact Sheet 5.\nInstaller: The fact sheet says a DEC-registered water well contractor installs it. NYSDOH counts springs as water well contracting. NYSDOH Fact Sheet 5, NYSDOH Fact Sheet 6.\nThe first sentence is from the fact sheet named in the line above (NYSDOH Fact Sheet 5). The link in this line is NYSDOH Fact Sheet 6.\nSelf-install: DEC's consumer sheet answers \"Can I drill my own well?\" with no, citing the building code. It does not mention springs. DEC fact sheet.\nOpen question: Whether an owner-built spring will be accepted, above all for a new house that needs a certificate of occupancy. Ask in writing before buying materials.\n\nNew York rule check comes before digging. Have the written reply from the NYSDOH Canton office and the town code officer in hand. Call 811. Build at the driest time of year. Wash the gravel. Cap pipe ends.\n\nSafety (Judgment): A cut into a wet hillside can collapse. Slope the sides back or shore them. Nobody stands in a steep-sided cut deeper than 5 feet. Never work alone.\n\nJudgment in part\nThe 5 steps of Stage 1\nRule answer: Have the written reply from the NYSDOH Canton office and the town code officer in hand.\nUtilities: Call 811.\nSeason: Build at the driest time of year. Flow is lowest and the ground is firmest. Hart.\nClean materials: Wash the gravel. Cap pipe ends. Keep everything up off the mud. Shasta County.\nSafety: A cut into a wet hillside can collapse. Slope the sides back or shore them. Nobody stands in a steep-sided cut deeper than 5 feet. Never work alone. Judgment\n\nIn the model: Nothing is dug yet. The model shows the hillside as Craig described it.",
+   "labels": [
+    "scv-marker :: Spring"
+   ],
+   "dims": [],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "2-1": {
+   "text": "Stage 2 · Divert surface water first · step 1 of 6\n\nMark the ditch\n\nA horseshoe around the uphill side of the site, at least 50 feet above the spring.\n\nSource: NC State\n\nIn the model: The ditch is only marked here, not dug. The green arrows show why it is needed: on a shallow V, runoff runs straight at the spring.\n\nHighlighted:\nDiversion ditch and berm",
+   "labels": [
+    "scv-marker :: Spring",
+    "scv-marker :: Spring box goes here",
+    "scv-dim :: Ditch to spring | at least 50 ft | Published",
+    "scv-name :: Diversion ditch and berm"
+   ],
+   "dims": [
+    "ditchDistance [published] at least 50 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": true,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "2-2": {
+   "text": "Stage 2 · Divert surface water first · step 2 of 6\n\nDirection\n\nHigh point at the top center. Both arms run downhill, away from the spring, and end below the level of the spring box. Runoff is never led toward the spring.\n\nThe manual names no source in this step. Its table of calls says: \"Published guides have it carry runoff away from and below the spring\".\n\nHighlighted:\nDiversion ditch and berm",
+   "labels": [
+    "scv-marker :: Spring",
+    "scv-marker :: Arm ends below the spring box level",
+    "scv-marker :: Arm ends below the spring box level",
+    "scv-name :: Diversion ditch and berm"
+   ],
+   "dims": [
+    "ditchDistance [published] at least 50 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "2-3": {
+   "text": "Stage 2 · Divert surface water first · step 3 of 6\n\nDig\n\nAbout 12 inches deep. Pile the soil on the downhill edge as a berm.\n\nSource: Shasta County, NC State\nHighlighted:\nDiversion ditch and berm",
+   "labels": [
+    "scv-marker :: Spring",
+    "scv-marker :: Spring box goes here",
+    "scv-dim :: Ditch to spring | at least 50 ft | Published",
+    "scv-dim :: Ditch depth | about 1 ft | Published"
+   ],
+   "dims": [
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "2-4": {
+   "text": "Stage 2 · Divert surface water first · step 4 of 6\n\nLimits\n\nDo not dig deep enough to uncover flowing groundwater. Leave no low spots where water ponds.\n\nSource: NC State\nHighlighted:\nDiversion ditch and berm\nGroundwater",
+   "labels": [
+    "scv-marker :: Spring",
+    "scv-marker :: Spring box goes here",
+    "scv-name :: Diversion ditch and berm",
+    "scv-name :: Groundwater"
+   ],
+   "dims": [
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": true,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "2-5": {
+   "text": "Stage 2 · Divert surface water first · step 5 of 6\n\nFinish\n\nSeed the ditch or line it with stone so it does not erode.\n\nJudgment\nHighlighted:\nDiversion ditch and berm",
+   "labels": [
+    "scv-name :: Diversion ditch and berm",
+    "scv-marker :: Arm ends below the spring box level"
+   ],
+   "dims": [
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": true,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "2-6": {
+   "text": "Stage 2 · Divert surface water first · step 6 of 6\n\nTemporary channel\n\nLead the spring's own flow away from the work area while you dig.\n\nSource: Hart\nHighlighted:\nTemporary channel",
+   "labels": [
+    "scv-marker :: Spring",
+    "scv-marker :: Spring box goes here",
+    "scv-name :: Temporary channel"
+   ],
+   "dims": [
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "3-1": {
+   "text": "Stage 3 · Open the spring · step 1 of 7\n\nFollow the water\n\nStart at the outlet and dig back into the hill. Dig by hand near the source.\n\nSource: Shasta County\nHighlighted:\nThe cut",
+   "labels": [
+    "scv-marker :: Original outlet",
+    "scv-marker :: Spring box goes here",
+    "scv-marker :: Temporary channel",
+    "scv-marker :: Dig back along the water",
+    "scv-name :: The cut"
+   ],
+   "dims": [
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "3-2": {
+   "text": "Stage 3 · Open the spring · step 2 of 7\n\nHow far back\n\nUntil water enters the cut at least 3 feet below the original ground, or you reach rock.\n\nSource: NC State\nHighlighted:\nThe cut\nThe eye",
+   "labels": [
+    "scv-name :: The cut",
+    "scv-dim :: Water entry depth | 4 ft (at least 3 ft) | Published",
+    "scv-dim :: Cut width at the eye | 4 ft 6 in | Craig's description",
+    "scv-dim :: Cut width, downhill end | 7 ft 6 in | Craig's description",
+    "scv-name :: The eye"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "3-3": {
+   "text": "Stage 3 · Open the spring · step 3 of 7\n\nFind the eye\n\nKeep going until the flow gathers into one main opening. Side trickles fade as the main one grows.\n\nSource: Hart\nHighlighted:\nThe eye",
+   "labels": [
+    "scv-marker :: Original outlet",
+    "scv-name :: The eye"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "3-4": {
+   "text": "Stage 3 · Open the spring · step 4 of 7\n\nHow far down\n\nTo the tight layer the water is running on.\n\nSource: EPA manual, NRCS handbook\nHighlighted:\nTight layer\nThe cut",
+   "labels": [
+    "scv-marker :: Spring box goes here",
+    "scv-marker :: Temporary channel",
+    "scv-name :: Tight layer",
+    "scv-name :: The cut"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "3-5": {
+   "text": "Stage 3 · Open the spring · step 5 of 7\n\nHow to recognize it\n\nDigging turns hard. The soil changes to dense gray or blue clay, hard-packed stony till, or ledge. Water runs out along its top instead of soaking in.\n\nJudgment\nHighlighted:\nTight layer",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-marker :: Original outlet",
+    "scv-name :: Tight layer"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "3-6": {
+   "text": "Stage 3 · Open the spring · step 6 of 7\n\nStop on it\n\nDo not break through. The water can drop away below and be lost. No blasting; the NRCS handbook advises against explosives.\n\nJudgment\nSource: NRCS handbook (The no-blasting advice only. The rest of the step is Judgment.)\nHighlighted:\nTight layer",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-name :: Tight layer"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "3-7": {
+   "text": "Stage 3 · Open the spring · step 7 of 7\n\nClean the cut\n\nRemove mud, roots, topsoil and loose rock from the collection area.\n\nSource: NRCS 574\nHighlighted:\nThe cut",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-marker :: Original outlet",
+    "scv-marker :: Spring box goes here",
+    "scv-name :: The cut"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-1": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 1 of 11\n\nKey trench\n\nCut a slot into the tight layer along a V. Point downhill, wings angled back into the hill past the wet zone.\n\nSource: NRCS handbook\nHighlighted:\nKey trench",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-name :: Key trench"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "keyDepth [judgment] about 1 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-2": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 2 of 11\n\nKey depth\n\nAbout 12 inches into the tight layer. Sources say only that it must go deep enough to prevent underflow.\n\nJudgment\nHighlighted:\nKey trench",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-name :: Key trench",
+    "scv-dim :: Water entry depth | 4 ft (at least 3 ft) | Published",
+    "scv-dim :: Cut width at the eye | 4 ft 6 in | Craig's description",
+    "scv-dim :: Cut length | 12 ft | Placeholder",
+    "scv-dim :: Key trench depth | about 1 ft | Judgment"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "keyDepth [judgment] about 1 ft",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-3": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 3 of 11\n\nWall\n\nConcrete 4 to 6 inches thick, or compacted clay, or heavy liner backed by compacted soil. Top of wall level with the top of the gravel.\n\nThe manual names no source in this step. Dimensions at a glance names the NRCS handbook for the wall's shape and its concrete thickness.\n\nIn the model: In the model the pipe goes in as the wall goes up, so the spring is never dammed. The wall is what Craig calls the dam. Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.\n\nHighlighted:\nCutoff wall (dam)",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-marker :: Original outlet",
+    "scv-name :: Cutoff wall (dam)"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-4": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 4 of 11\n\nPipe through the wall\n\nA solid 4 inch pipe, set low in the wall and sealed tight all around.\n\nJudgment: low means resting on the 10 inches of gravel in step 6, and no higher.\n\nJudgment in part\nSource: Penn State, NC State (The solid 4 inch pipe, set low in the wall and sealed. What \"low\" means is Judgment.)\n\nIn the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.\n\nHighlighted:\nSolid pipe through the wall",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-marker :: Point downhill",
+    "scv-name :: Solid pipe through the wall"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-5": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 5 of 11\n\nCollector\n\nSlotted 4 inch pipe from the wall back toward the eye. Steady fall toward the wall, no dips. Cap the uphill end.\n\nThe manual names no source in this step. Dimensions at a glance names NC State for the 4 in collector pipe.\n\nIn the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.\n\nHighlighted:\nCollector pipe",
+   "labels": [
+    "scv-marker :: Original outlet",
+    "scv-marker :: Point downhill",
+    "scv-marker :: Capped end",
+    "scv-name :: Collector pipe"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-6": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 6 of 11\n\nGravel\n\nAt least 10 inches around the pipe on every side. Fill the bed to the top of the wall. Place it by hand near the eye.\n\nSource: Shasta County\n\nIn the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.\n\nHighlighted:\nGravel bed",
+   "labels": [
+    "scv-marker :: Original outlet",
+    "scv-marker :: Point downhill",
+    "scv-dim :: Cut width, downhill end | 7 ft 6 in | Craig's description",
+    "scv-dim :: Gravel around pipe | at least 10 in | Published",
+    "scv-dim :: Gravel around pipe | at least 10 in | Published",
+    "scv-name :: Gravel bed"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-7": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 7 of 11\n\nNever dam the spring\n\nKeep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.\n\nSource: Penn State, Shasta County\n\nIn the model: Nothing new is built in this step. It is a rule for the whole build: the pipe through the wall stays open, so the water keeps running. Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.\n\nHighlighted:\nSolid pipe through the wall\nCutoff wall (dam)",
+   "labels": [
+    "scv-marker :: The eye: water enters here",
+    "scv-marker :: Original outlet",
+    "scv-name :: Solid pipe through the wall",
+    "scv-name :: Cutoff wall (dam)"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-8": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 8 of 11\n\nMembrane\n\nLay it over the gravel and the top of the wall. Tuck its edges into undisturbed soil at the sides and the uphill end.\n\nSource: Shasta County\n\nIn the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.\n\nHighlighted:\nMembrane",
+   "labels": [
+    "scv-marker :: Original outlet",
+    "scv-marker :: Point downhill",
+    "scv-name :: Membrane"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-9": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 9 of 11\n\nClay cap\n\nCompact clayey fill over the membrane, shaped to shed water. At least 20% clay and silt.\n\nSource: Shasta County\n\nIn the model: Below the wall the pipe is drawn as laid, with a gap under it until the backfill goes in. The manual gives no bedding step here.\n\nHighlighted:\nClay cap",
+   "labels": [
+    "scv-marker :: Original outlet",
+    "scv-marker :: Point downhill",
+    "scv-marker :: The eye: water enters here",
+    "scv-marker :: Capped end",
+    "scv-name :: Clay cap"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-10": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 10 of 11\n\nSecond membrane\n\n12 to 18 inches below the finished surface.\n\nSource: Shasta County\nHighlighted:\nSecond membrane",
+   "labels": [
+    "scv-marker :: Spring box goes here",
+    "scv-marker :: Open end: the pipe is never blocked",
+    "scv-marker :: The eye: water enters here",
+    "scv-dim :: Eye to wall | 8 ft | Placeholder",
+    "scv-name :: Second membrane"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "4-11": {
+   "text": "Stage 4 · Build the wall and the gravel bed · step 11 of 11\n\nBackfill\n\n5 feet or more of cover, mounded so rain runs off. Seed with grass. No trees or shrubs.\n\nSource: Shasta County\nHighlighted:\nSoil cover",
+   "labels": [
+    "scv-marker :: Spring box goes here",
+    "scv-marker :: Open end: the pipe is never blocked",
+    "scv-dim :: Eye to wall | 8 ft | Placeholder",
+    "scv-dim :: Soil cover | 5 ft 2 1/2 in (at least 5 ft) | Published",
+    "scv-dim :: Mound side slope | 2 ft out for each 1 ft down | No published number",
+    "scv-name :: Soil cover"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-1": {
+   "text": "Stage 5 · Set the spring box · step 1 of 10\n\nPlace it\n\nDownhill of the wall, low enough that the inlet sits below the collector pipe.\n\nSource: NC State\nHighlighted:\nSpring box",
+   "labels": [
+    "scv-marker :: Open end: the pipe is never blocked",
+    "scv-name :: Spring box"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-2": {
+   "text": "Stage 5 · Set the spring box · step 2 of 10\n\nBase\n\nLevel, firm ground or compacted washed stone. Follow the tank maker's burial instructions.\n\nJudgment\nHighlighted:\nSpring box",
+   "labels": [
+    "scv-marker :: Open end: the pipe is never blocked",
+    "scv-name :: Spring box"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-3": {
+   "text": "Stage 5 · Set the spring box · step 3 of 10\n\nInlet\n\nSolid pipe from the wall on a steady downhill grade. Sealed where it enters the box.\n\nThe manual names no source in this step.\n\nIn the model: In the model the overflow goes in with the inlet, so the water always has a way out of the box and never backs up into the spring.\n\nHighlighted:\nInlet\nSolid pipe through the wall\nOverflow",
+   "labels": [
+    "scv-name :: Inlet",
+    "scv-name :: Solid pipe through the wall",
+    "scv-name :: Overflow"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-4": {
+   "text": "Stage 5 · Set the spring box · step 4 of 10\n\nOverflow\n\nLower than the inlet and lower than the collector pipe. Sized for the spring's highest flow. Screened end, emptying onto a rock apron.\n\nSource: NC State, NRCS 574, EPA manual\n\nIn the model: Nothing new is built in this step: in the model the overflow went in with the inlet. The overflow sets the water level.\n\nHighlighted:\nOverflow",
+   "labels": [
+    "scv-marker :: Temporary channel",
+    "scv-name :: Overflow",
+    "scv-dim :: Box inside length | at least 3 ft | Published",
+    "scv-dim :: Box inside width | at least 3 ft | Published",
+    "scv-dim :: Box height | 6 ft (at least 4 ft) | Judgment"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-5": {
+   "text": "Stage 5 · Set the spring box · step 5 of 10\n\nSupply outlet\n\nAt least 6 inches above the floor, screened.\n\nSource: NRCS 574, EPA manual\nHighlighted:\nSupply outlet",
+   "labels": [
+    "scv-marker :: Temporary channel",
+    "scv-dim :: Box inside length | at least 3 ft | Published",
+    "scv-dim :: Box inside width | at least 3 ft | Published",
+    "scv-dim :: Box height | 6 ft (at least 4 ft) | Judgment",
+    "scv-dim :: Outlet above floor | at least 6 in | Published",
+    "scv-name :: Supply outlet"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-6": {
+   "text": "Stage 5 · Set the spring box · step 6 of 10\n\nDrain\n\nAt the lowest point, valve outside the box, screened outfall 6 inches above ground. Not into a stream, wetland or septic system.\n\nSource: EPA manual, King County\nHighlighted:\nDrain",
+   "labels": [
+    "scv-marker :: Temporary channel",
+    "scv-dim :: Box inside length | at least 3 ft | Published",
+    "scv-dim :: Box inside width | at least 3 ft | Published",
+    "scv-dim :: Outlet above floor | at least 6 in | Published",
+    "scv-marker :: Drain valve, outside the box",
+    "scv-name :: Drain"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-7": {
+   "text": "Stage 5 · Set the spring box · step 7 of 10\n\nVent\n\nScreened and turned downward.\n\nJudgment\nHighlighted:\nVent",
+   "labels": [
+    "scv-marker :: Temporary channel",
+    "scv-marker :: Drain valve, outside the box",
+    "scv-name :: Vent"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-8": {
+   "text": "Stage 5 · Set the spring box · step 8 of 10\n\nLid\n\nOverlaps the box edge by 2 inches or more, gasketed and locked. Top at least 1 foot above finished ground.\n\nSource: EPA manual, Penn State\nHighlighted:\nLid",
+   "labels": [
+    "scv-marker :: Temporary channel",
+    "scv-marker :: Drain valve, outside the box",
+    "scv-dim :: Box inside length | at least 3 ft | Published",
+    "scv-dim :: Box inside width | at least 3 ft | Published",
+    "scv-dim :: Lid overlap | at least 2 in | Published",
+    "scv-name :: Lid"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-9": {
+   "text": "Stage 5 · Set the spring box · step 9 of 10\n\nGrade\n\nSlope the ground away from the box on every side.\n\nThe manual names no source in this step.\n\nHighlighted:\nSpring box",
+   "labels": [
+    "scv-marker :: Drain valve, outside the box",
+    "scv-name :: Spring box"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "5-10": {
+   "text": "Stage 5 · Set the spring box · step 10 of 10\n\nFrost\n\nA 4 foot box leaves the supply outlet no more than about 2 feet 6 inches below ground, and the Town of Colton permit form prints a frost depth of 4 feet 6 inches. Use a taller box set deeper, about 6 feet or more, so the supply outlet and the drain leave below frost depth. A deep box is a confined space: never enter it alone.\n\nJudgment\nSource: Town of Colton (The frost depth only. The rest of the step is Judgment.)\nMore from this step\n\nIf a deeper box is not possible, mound soil over the pipes where they leave the box until they have 4 feet 6 inches of cover. Bank soil against the walls. Keep the lid edge clear of soil. Add an insulated outer cover for winter.\n\nHighlighted:\nBox height for frost\nSupply outlet\nDrain",
+   "labels": [
+    "scv-dim :: Box height | 6 ft (at least 4 ft) | Judgment",
+    "scv-frost :: Frost depth | 4 ft 6 in | Published",
+    "scv-dim :: Outlet above floor | at least 6 in | Published",
+    "scv-name :: Box height for frost",
+    "scv-name :: Supply outlet",
+    "scv-name :: Drain"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": true,
+    "water": false,
+    "runoff": false,
+    "frost": true
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "6-1": {
+   "text": "Stage 6 · Run the supply line · step 1 of 5\n\nTrench\n\nBelow frost depth for the whole run. The Town of Colton permit form prints a frost depth of 4 feet 6 inches. Confirm with the code officer that the same depth applies to a water line.\n\nSource: NRCS handbook, Town of Colton\nHighlighted:\nSupply line",
+   "labels": [
+    "scv-frost :: Frost depth | 4 ft 6 in | Published",
+    "scv-marker :: To the house",
+    "scv-name :: Supply line"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": true
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "6-2": {
+   "text": "Stage 6 · Run the supply line · step 2 of 5\n\nPipe\n\nOne continuous length where possible. Fewer joints, fewer leaks.\n\nJudgment\nHighlighted:\nSupply line",
+   "labels": [
+    "scv-marker :: Arm ends below the spring box level",
+    "scv-marker :: Screened outfall, to daylight",
+    "scv-marker :: Original outlet",
+    "scv-marker :: To the house",
+    "scv-name :: Supply line"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "6-3": {
+   "text": "Stage 6 · Run the supply line · step 3 of 5\n\nGrade\n\nSteady fall. Avoid humps that trap air, or add vents at high points.\n\nSource: NRCS handbook\nHighlighted:\nSupply line",
+   "labels": [
+    "scv-marker :: To the house",
+    "scv-name :: Supply line",
+    "scv-frost :: Frost depth | 4 ft 6 in | Published"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": true
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "6-4": {
+   "text": "Stage 6 · Run the supply line · step 4 of 5\n\nBedding\n\nStone-free soil or sand around the pipe. Warning tape above it.\n\nJudgment\nHighlighted:\nSupply line",
+   "labels": [
+    "scv-marker :: Arm ends below the spring box level",
+    "scv-marker :: Screened outfall, to daylight",
+    "scv-marker :: Original outlet",
+    "scv-marker :: To the house",
+    "scv-name :: Supply line"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "6-5": {
+   "text": "Stage 6 · Run the supply line · step 5 of 5\n\nRaw water tap\n\nA sampling tap ahead of any treatment.\n\nSource: Shasta County\n\nIn the model: The tap is at the house, past the end of the supply line shown.\n\nHighlighted:\nSupply line",
+   "labels": [
+    "scv-marker :: Arm ends below the spring box level",
+    "scv-marker :: Screened outfall, to daylight",
+    "scv-marker :: Original outlet",
+    "scv-marker :: To the house",
+    "scv-name :: Supply line"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "7-1": {
+   "text": "Stage 7 · Finish · step 1 of 3\n\nProtect\n\nMark or fence the keep-clear zone. No vehicles over the ground uphill of the spring.\n\nSource: NC State\nHighlighted:\nKeep-clear zone",
+   "labels": [
+    "scv-marker :: High point",
+    "scv-marker :: Arm ends below the spring box level",
+    "scv-marker :: Screened outfall, to daylight",
+    "scv-name :: Keep-clear zone"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft",
+    "keepClear [published] at least 100 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "7-2": {
+   "text": "Stage 7 · Finish · step 2 of 3\n\nRecord\n\nPhotograph every stage before backfilling. Note depths and pipe routes.\n\nJudgment",
+   "labels": [
+    "scv-marker :: High point",
+    "scv-marker :: Screened outfall, to daylight",
+    "scv-marker :: Keep-clear zone",
+    "scv-marker :: Arm ends below the spring box level"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft",
+    "keepClear [published] at least 100 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": false,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "none",
+    "crossZ": null,
+    "levelY": null
+   }
+  },
+  "7-3": {
+   "text": "Stage 7 · Finish · step 3 of 3\n\nDisinfect and test\n\nNobody drinks the water until a lab result is back.\n\nManual section 7: Disinfect, test and treat.\n\nHighlighted:\nSpring box",
+   "labels": [
+    "scv-marker :: Drain valve, outside the box",
+    "scv-marker :: The eye: water enters here",
+    "scv-marker :: Original outlet",
+    "scv-marker :: Point downhill",
+    "scv-name :: Spring box"
+   ],
+   "dims": [
+    "waterEntryDepth [published] 4 ft (at least 3 ft)",
+    "cutWidthEye [craig] 4 ft 6 in",
+    "cutWidthDownhill [craig] 7 ft 6 in",
+    "cutLength [placeholder] 12 ft",
+    "eyeToWall [placeholder] 8 ft",
+    "keyDepth [judgment] about 1 ft",
+    "wallThickness [published] 6 in (4 to 6 in)",
+    "gravelBelowPipe [published] at least 10 in",
+    "gravelAbovePipe [published] at least 10 in",
+    "pipeSize [published] 4 in",
+    "collectorFall [noNumber] 8%, following the tight layer",
+    "cutSideSlope [noNumber] 1 ft out for each 1 ft up",
+    "membraneTuck [noNumber] 1 ft",
+    "clayCapThickness [noNumber] 1 ft",
+    "secondMembraneDepth [published] 1 ft 3 in (1 ft to 1 ft 6 in)",
+    "coverDepth [published] 5 ft 2 1/2 in (at least 5 ft)",
+    "moundSideSlope [noNumber] 2 ft out for each 1 ft down",
+    "ditchDistance [published] at least 50 ft",
+    "ditchDepth [published] about 1 ft",
+    "boxInsideLength [published] at least 3 ft",
+    "boxInsideWidth [published] at least 3 ft",
+    "boxHeight [judgment] 6 ft (at least 4 ft)",
+    "boxTopAboveGround [published] at least 1 ft",
+    "lidOverlap [published] at least 2 in",
+    "supplyOutletAboveFloor [published] at least 6 in",
+    "drainOutfallAboveGround [published] 6 in",
+    "frostDepthAtOutlet [published] 4 ft 6 in",
+    "boxDistance [placeholder] 15 ft",
+    "boxFall [placeholder] 3 ft",
+    "keepClear [published] at least 100 ft"
+   ],
+   "overlays": {
+    "dimensions": false,
+    "water": true,
+    "runoff": false,
+    "frost": false
+   },
+   "section": {
+    "mode": "length",
+    "crossZ": null,
+    "levelY": null
+   }
+  }
+ },
+ "checks": "All 15 checks pass\nWith the placeholder defaults. Placeholders are not measurements.\nPASS\n1. Water enters the cut deep enough\nWater enters the cut 4 ft below original ground (minimum 3 ft), or the cut ends on rock.\nPASS\n2. The collection works sit on the tight layer\nFrom the eye to the wall, the floor of the cut and the base of the gravel sit on the tight layer. Only the key trench cuts into it (1 ft).\nPASS\n3. The wall is a V, keyed in, level with the gravel\nThe cutoff wall (dam) is a V with its point downhill. It is keyed 1 ft into the tight layer, and its top is level with the top of the gravel.\nPASS\n4. Enough gravel around the pipe\nThere is at least 10 in of gravel around the collector pipe on every side. The least is 10 in. Not counted: the spot where the wall's wings close in on the pipe at the wall.\nPASS\n5. Pipes fall steadily: no dips, no humps\nThe collector pipe falls steadily toward the wall (8%). The solid pipe falls steadily from the wall to the box (20%). No dips, no humps.\nPASS\n6. Never dam the spring: the pipe stays open\nThe pipe through the cutoff wall (dam) is open at every build step, so water never backs up behind the wall.\nPASS\n7. The membrane covers the gravel and the wall top\nThe membrane covers all of the gravel and the top of the wall. Its edges are tucked 1 ft into undisturbed soil at the sides and the uphill end.\nPASS\n8. Enough soil cover; second membrane at the right depth\nThere is 5 ft 1 in of cover over the gravel (minimum 5 ft). The second membrane is 1 ft 3 in below the finished surface (the manual says 1 ft to 1 ft 6 in).\nPASS\n9. Box inlet and overflow sit below the collector pipe\nThe box inlet is 3 ft below the collector pipe. The overflow is 4 in below the inlet and 3 ft 4 in below the collector pipe.\nPASS\n10. Supply outlet above the floor; drain at the floor\nThe supply outlet is 6 in above the box floor (minimum 6 in), so sediment stays behind. The drain is at the floor.\nPASS\n11. Box top above ground; lid overlaps\nThe box top is 1 ft above finished ground (minimum 1 ft). The lid overlaps the box edge by 2 in (minimum 2 in).\nPASS\n12. Supply outlet and supply line below frost depth\nThe supply outlet leaves the box 4 ft 6 in below ground, and the supply line is never less than 4 ft 6 in deep. Frost depth is 4 ft 6 in.\nPASS\n13. Overflow and drain reach daylight\nThe overflow and the drain both reach daylight (come out at the ground surface) downhill. The drain outfall (its open end) is 6 in above ground.\nPASS\n14. The ditch carries runoff away from the spring\nThe high point of the ditch is at the top center, 50 ft above the spring (minimum 50 ft). Both arms run downhill, away from the spring, and end 1 1/2 in below the spring box. The berm is on the downhill edge. Runoff is never led toward the spring.\nPASS\n15. Enough fall for the box and the overflow\nThere is enough fall. The box sits with its inlet 3 ft below the collector pipe, and the overflow reaches daylight.\nHEADS-UP\n\nNot rules. Things these numbers lead to that are worth knowing.\n\nHeads-up\ngoes with check 2\n\nDownhill of the wall, with these numbers the box pit goes 2 ft 4 in into the tight layer and the pipe trench 1 ft. The manual says of the tight layer: \"Do not break through. The water can drop away below and be lost.\"\n\nMore\n\nThe manual does not say what to do where the box pit meets the tight layer. The depth of the tight layer is a placeholder: measure on site. The manual's fallback (Stage 5, step 10): if a deeper box is not possible, mound soil over the pipes where they leave the box until they have 4 ft 6 in of cover.\n\nOpen question: Is it acceptable for the box pit and the pipe trench to cut into the tight layer downhill of the wall? The manual does not say.\n\nShow on the model\nNote\n\nWith these numbers, the mounded cover stands 5 ft 1 in above the old ground at its highest. The manual asks for 5 ft or more of cover over the gravel, mounded so rain runs off.\n\nShow on the model\nNote\n\nThe placeholder numbers put the tight layer 1 ft 11 1/2 in under the flat spot at the old outlet. These are placeholders: measure on site.\n\nShow on the model\nHeads-up\ngoes with check 14\n\nBelow the spring box, with these numbers the ditch arms cut 1 ft into the tight layer. The manual says: \"Do not dig deep enough to uncover flowing groundwater.\"\n\nMore\n\nThe placeholder slopes bring the tight layer up to the surface below the spring box, and the ditch arms run past there to end below the box. The slopes are placeholders: measure on site.\n\nOpen question: Where the tight layer comes to the surface below the spring box, how should the ditch arms end? The manual says only to keep the ditch floor above flowing groundwater.\n\nShow on the model\nNote\n\nWith these numbers the spring box holds about 52 gal: the water stands 9 in deep, up to the overflow. For scale, the manual lists 135 gal in a 3 by 3 ft box at 2 ft deep.\n\nShow on the model\nNote\n\nWith these numbers the top of the wall and of the gravel is up to 1 1/2 in above the original ground. At that spot the bed is not down in the cut, and only the mounded cover is over it. The slopes and the depth of the tight layer are placeholders: measure on site.\n\nShow on the model\nRIGHT AND WRONG\n\nTwo classic mistakes, shown on purpose. Switch one on to see it, and to see its check fail.\n\nA ditch aimed at the spring\nWrong: runoff is led toward the spring\nA blocked pipe that dams the spring\nWrong: water backs up behind the wall",
+ "about": "This is a learning aid, not an engineered design.\n\nPlaceholders are not measurements. Every number shown says which status it has.\n\nBuilt from the install manual \"HOUSE – Spring Water Collection – Install Guide Draft 1\" (Dec 6, 2026). The manual is the single source of truth.\n\nREAD THIS FIRST\nNew York treats a spring as a last-resort drinking water source, and it needs lab testing and full-time disinfection before it can be trusted.\nNew York rule check comes before digging. Have the written reply from the NYSDOH Canton office and the town code officer in hand.\nNobody drinks the water until a lab result is back.\nExpect bacteria, and plan treatment from day one. Run a sediment filter and a Class A ultraviolet unit full time.\n\nWhat a good build does: It lowers the risk. It does not remove it.\n\nCheck any number against its link before building to it.\n\nWHO TO ASK\nNYSDOH Canton District Office (serves St. Lawrence County)\n58 Gouverneur Street, Canton, NY 13617\n(315) 386-1040\ncado@health.ny.gov\nTown of Colton code enforcement officer (contact not looked up)\n\nSource: NYSDOH district offices\n\nWHAT THE STATUS TAGS MEAN\nPublished\nA number or rule from a source named in the manual.\nJudgment\nThe manual marks it Judgment. It is the manual author's reasoning, not a published number.\nNo published number\nThe manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual, and it can be changed.\nPlaceholder, measure on site\nA site value that has not been measured.\nCraig's description\nFrom Craig's own description of the site. Not measured yet.\nDrawn for illustration\nA size used only so the part can be seen in the model. Not a build size.\nMeasured on site\nA site value you have measured and ticked in My site.\nWORDS USED\nSwale\nA shallow V-shaped dip that runs down the hillside.\nDaylight\nWhere buried water or a buried pipe comes out at the ground surface.\nOutfall\nThe open end of a pipe, where the water runs out.\nBerm\nDug soil piled in a low ridge. Here it sits on the downhill edge of the ditch.\nEye\nThe one main opening where the flow gathers.\nTight layer\nThe clay, hardpan or rock the water is running on.\nKey trench\nA slot cut into the tight layer along the line of the wall.\nUnderflow\nWater passing under the wall.\nRock apron\nStones on the ground where the overflow empties.\nNSF-pw\nA drinking water mark printed on plastic pipe.\nUSE IT WITH NO CONNECTION\n\nIf no install button shows: open the browser menu and choose \"Add to Home screen\" or \"Install app\". After the first visit the app works with no connection.\n\nReady to use with no connection: every file is saved on this device.\n\nLIGHT OR DARK\nFollow the phone\nLight\nDark\nVERSION\n\nSpring Collection 3D 1.0.0. Data file version 1, from the manual of Dec 6, 2026.\n\nFeet and inches. 1 model unit = 1 foot. The 3D model is drawn to scale.\n\nThis app makes no network requests while it runs. Your sites are stored only on this device.\n\nSources named in the manual\nNYSDOH Fact Sheet 5: NYSDOH Fact Sheet 5: Susceptible Water Sources\nJanuary 2018. Springs as a last resort, approvals, installer.\nNYSDOH Fact Sheet 6: NYSDOH Fact Sheet 6: Guidance for Code Enforcement Officials\nSeparation distances, contractor checks.\nNYSDOH Fact Sheet 7: NYSDOH Fact Sheet 7: Testing, Operation and Maintenance of Residential Wells\nTest list and timing, certified labs.\nNYSDOH district offices: NYSDOH District Environmental Health Programs\nCanton office contact.\nDEC fact sheet: NYS DEC water well consumer fact sheet\nNovember 2024. Registered contractor rule.\nSt. Lawrence County Sanitary Code\nrevised January 21, 2025. Contains no spring or well construction rules.\nChautauqua County: Chautauqua County standard for private ultraviolet systems\nClass A requirement, water limits.\nTown of Colton: Town of Colton, Application for Building/Demolition Permit or Inspection Request\nFrost depth printed on the form: 4 ft 6 in.\nEPA manual: US EPA, Manual of Individual and Non-Public Water Supply Systems\nEPA 570/9-91-004, May 1991. Copy hosted by IRC. Spring encasement, lid, drain, overflow, disinfection.\nNRCS 574: USDA NRCS, Conservation Practice Standard 574, Spring Development\nVermont, January 2021. Collection system, cutoff wall, outlet height, upkeep.\nNRCS handbook: USDA NRCS, National Engineering Handbook Part 650, Chapter 12, Springs and Wells\n2012 draft. Copy hosted by CED Engineering. Wall shape and thickness, pipe sizes.\nEPA: US EPA, How to Identify Lead Free Certified Drinking Water Products\nJune 2024.\nPenn State: Penn State Extension, Water Facts 4: Spring Development and Protection\nCopy hosted by Virginia Tech. Flow, concentrated spring procedure, box features.\nPenn State: Penn State Extension, Understanding Water Quality Issues with Roadside Springs\nBacteria and parasite findings.\nNC State: NC State Extension, AG 473-15: Protecting Water Supply Springs\nProcedure, box size, ditch, shock chlorination.\nUMass Extension: UMass Extension, Ultraviolet Radiation Treatment of Drinking Water Supplies\nWhat ultraviolet does, upkeep.\nHart: Hart, W., Protective Structures for Springs\nMichigan Technological University, 2003. Copy hosted by InspectApedia. Lists the USAID Water for the World notes as its references. Used with care; it holds the motor oil advice.\nKing County: Public Health Seattle and King County, About springs\nOpen-bottom box, drain, disinfection, parasites.\nShasta County: Shasta County Environmental Health, Spring Development Guidelines\nGravel, membranes, cover depth, ditch.\nAlberta Health Services: Alberta Health Services, cistern cleaning and disinfection\nNew concrete, chlorine disposal.\nNSF: NSF, drinking water questions and answers\nPipe marks.\nNSF: NSF, Concrete Site Mix Evaluations for Water Systems\nWhy site concrete is hard to certify.",
+ "site": "Defaults (placeholders)\nNew site\nRename\nDuplicate\nDelete\nCompare\nSite sheet\n0 of 15 measured\n\nPlaceholder defaults, not measurements. Change a value and it is saved as a new site; the defaults stay as they are.\n\nSITE VALUES\nCut width at the eye (uphill end)\n4 ft 6 in\nCraig's description\nMeasured\n\nThis model draws 4 ft to 5 ft.\n\nFrom the manual\n\n“From above, the cut starts at the original outlet and narrows back into the hill to the eye, with the spring's flow led away in the temporary channel.” Step-by-step install, Stage 3, top view\n\nThe manual gives the shape of the cut, not a width. The widths are Craig's description.\n\nCut width at the downhill end\n7 ft 6 in\nCraig's description\nMeasured\n\nThis model draws 7 ft to 8 ft.\n\nReading not confirmed by Craig: read as the width where the spring's water runs off.\n\nFrom the manual\n\n“From above, the cut starts at the original outlet and narrows back into the hill to the eye, with the spring's flow led away in the temporary channel.” Step-by-step install, Stage 3, top view\n\nThe manual gives the shape of the cut, not a width. The widths are Craig's description.\n\nHillside slope above the spring\n25%\nPlaceholder\nMeasured\n\nThis model draws 8% to 50%.\n\nHillside slope below the flat spot\n25%\nPlaceholder\nMeasured\n\nThis model draws 0% to 50%.\n\nAdded by the model. The site description gives no slope below the flat spot. Starts equal to the slope above.\n\nFlat spot, length (up and down the hill)\n10 ft\nPlaceholder\nMeasured\n\nThis model draws 4 ft to 30 ft.\n\nFlat spot, width (across the hill)\n8 ft\nPlaceholder\nMeasured\n\nThis model draws 4 ft to 20 ft.\n\nShallow V dip (swale), depth\n1 ft 6 in\nPlaceholder\nMeasured\n\nThis model draws 0 in to 4 ft.\n\nShallow V dip (swale), width\n20 ft\nPlaceholder\nMeasured\n\nThis model draws 10 ft to 40 ft.\n\nDepth from original ground to the tight layer at the eye\n4 ft\nPlaceholder\nMeasured\n\nThis model draws 2 ft to 10 ft. Manual minimum: 3 ft.\n\nFrom the manual\n\n“Until water enters the cut at least 3 feet below the original ground, or you reach rock.” Stage 3, step 2\n\nThe cut ends on rock\nPlaceholder\nChecked on site\nFrom the manual\n\n“Until water enters the cut at least 3 feet below the original ground, or you reach rock.” Stage 3, step 2\n\nSlope of the tight layer (downhill)\n8%\nPlaceholder\nMeasured\n\nThis model draws 0% to 20%.\n\nLength of the cut, old outlet back to the eye\n12 ft\nPlaceholder\nMeasured\n\nThis model draws 6 ft to 25 ft.\n\nFrom the manual\n\n“Keep going until the flow gathers into one main opening.” Stage 3, step 3\n\nThe manual gives the rule for how far back to dig, not a length.\n\nDistance from the eye down to the point of the wall\n8 ft\nPlaceholder\nMeasured\n\nThis model draws 4 ft to 20 ft.\n\nKept at least 1 ft shorter than the cut.\n\nDistance from the wall to the spring box\n15 ft\nPlaceholder\nMeasured\n\nThis model draws 8 ft to 40 ft.\n\nFrom the manual\n\n“Downhill of the wall, low enough that the inlet sits below the collector pipe.” Stage 5, step 1\n\nThe manual gives the rule, not a distance.\n\nFall from the wall to the spring box\n3 ft\nPlaceholder\nMeasured\n\nThis model draws 6 in to 8 ft.\n\nFrom the manual\n\n“The spring box inlet must sit lower than the collector pipe.” Before you dig, 5. Lay of the site\n\nThe manual gives the rule, not an amount of fall.\n\nSoil cover over the gravel\n5 ft\nPublished\n\nThis model draws 3 ft to 8 ft. Manual minimum: 5 ft.\n\nFrom the manual\n\n“5 feet or more of cover, mounded so rain runs off.” Stage 4, step 11\n\nSpring box height\n6 ft\nJudgment\n\nThis model draws 4 ft to 8 ft. Manual minimum: 4 ft.\n\nFrom the manual\n\n“With the Town of Colton's 4 ft 6 in frost depth, plan on about 6 ft so the supply outlet leaves below frost depth.” Dimensions at a glance, Judgment on box height\n\nFrost depth\n4 ft 6 in\nPublished\n\nThis model draws 2 ft to 7 ft. Manual: 4 ft 6 in.\n\nFrom the manual\n\n“The Town of Colton permit form prints a frost depth of 4 feet 6 inches.” Stage 6, step 1\n\nReset to defaults\nNOTE FOR THIS SITE\nSizes the manual gives no number for\n11 sizes, all at the default\n\nThe model needs a size to draw these parts. Where the manual gives a rule but no number, the size here is the model’s default, not a build size. Where the manual does give a range, it is shown.\n\nCutoff wall thickness, if concrete\n6 in\nPublished\n\nThis model draws 4 in to 6 in. Manual: 4 in to 6 in.\n\nFrom the manual\n\n“Concrete 4 to 6 inches thick, or compacted clay, or heavy liner backed by compacted soil.” Stage 4, step 3\n\nThe step names no source. Dimensions at a glance names the NRCS handbook for the thickness.\n\nWall wing angle, measured from the centre line\n45°\nNo published number\n\nThis model draws 30° to 60°.\n\nFrom the manual\n\n“Point downhill, wings angled back into the hill past the wet zone.” Stage 4, step 1\n\nThe manual gives the shape, not an angle.\n\nHow far the wall wings go into the banks\n1 ft\nNo published number\n\nThis model draws 6 in to 2 ft.\n\nFrom the manual\n\n“A V seen from above: point downhill, wings into the hill” Dimensions at a glance, Cutoff wall shape\n\nThe manual says the wings go into the hill past the wet zone. It gives no distance.\n\nCollector pipe fall toward the wall, least drawn\n2%\nNo published number\n\nThis model draws 1% to 5%.\n\nDrawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.\n\nThe pipe follows the tight layer when that is steeper, so the gravel under the pipe never drops below 10 in. The dimension line, the card and the Checks panel show the fall actually drawn.\n\nFrom the manual\n\n“Steady fall toward the wall, no dips.” Stage 4, step 5\n\nThe manual gives the rule, not a number, and names no source for this step.\n\nSteady fall drawn on the overflow, drain and supply pipes\n2%\nNo published number\n\nThis model draws 1% to 5%.\n\nFrom the manual\n\n“Steady fall. Avoid humps that trap air, or add vents at high points.” Stage 6, step 3\n\nThe manual gives no fall to build to. It gives the steady-fall rule for the supply line, sizes the supply pipe by its slope, and says under 0.2% is not recommended (NRCS handbook). It gives no fall for the overflow or the drain. 2% is the model default.\n\nMembrane tuck into undisturbed soil\n1 ft\nNo published number\n\nThis model draws 6 in to 2 ft.\n\nFrom the manual\n\n“Tuck its edges into undisturbed soil at the sides and the uphill end.” Stage 4, step 8\n\nThe manual gives the rule, not a distance.\n\nClay cap thickness at the centre\n1 ft\nNo published number\n\nThis model draws 6 in to 2 ft.\n\nFrom the manual\n\n“Compact clayey fill over the membrane, shaped to shed water.” Stage 4, step 9\n\nThe manual gives no thickness.\n\nSecond membrane, below the finished surface\n1 ft 3 in\nPublished\n\nThis model draws 1 ft to 1 ft 6 in. Manual: 1 ft to 1 ft 6 in.\n\nFrom the manual\n\n“12 to 18 inches below the finished surface.” Stage 4, step 10\n\nSide slope of the cut, as drawn (feet out for each foot up)\n1 ft\nNo published number\n\nThis model draws 6 in to 2 ft.\n\nDrawn shape only. The manual gives no safe slope.\n\nFrom the manual\n\n“Slope the sides back or shore them.” Stage 1, step 5\n\nThis rule is the manual's Judgment. It gives no slope.\n\nSide slope of the mounded cover (feet out for each foot down)\n2 ft\nNo published number\n\nThis model draws 1 ft 6 in to 4 ft.\n\nDrawn shape only. The manual says mounded. It gives no slope.\n\nFrom the manual\n\n“5 feet or more of cover, mounded so rain runs off.” Stage 4, step 11\n\nThe manual says mounded. It gives no slope.\n\nOverflow below the inlet\n4 in\nNo published number\n\nThis model draws 2 in to 1 ft.\n\nFrom the manual\n\n“Lower than the inlet and lower than the collector pipe.” Stage 5, step 4\n\nThe manual gives the rule, not a distance.\n\nSite questions that would change the plan\n0 of 10 answered\n\nFrom the manual. Tick each one when you have the answer for this site.\n\nLowest flow of the year, in gallons per minute\nWhat sits uphill within 200 feet, and who owns that land\nWhether flow or clarity changes after rain\nWhat the water runs out on: clay, hardpan or ledge\nDistance and elevation drop from the spring to the house\nNew house needing a certificate of occupancy, or an existing house\nNumber of people the system serves\nPower available at the house for a pump and an ultraviolet unit\nInside or outside the Adirondack Park\nMachine access to the spring\nShare and back up\nNo server: phone to laptop by file or text\nCopy site as text\nSave site file\nLoad site file\nPaste a site\n\nSites are stored only on this device. A loaded site is added as a new site. Values outside the range this model draws are moved to the nearest end, and you are told.",
+ "layers": "Peel\nNothing removed\n\nRemoves layers one at a time, from the grass down to the tight layer.\n\nPull apart\nTogether\nSee-through soil\nBuried parts show through\nRunoff with no ditch\nWhere the rain would run if there were no ditch\nSCALE HELPERS\n6 ft person\nShovel\n1 ft grid\nPARTS\nShow all\nCOLLECTION WORKS AT THE SOURCE\n1\nTight layer\n2\nThe eye\n3\nThe cut\n4\nKey trench\n5\nCutoff wall (dam)\n6\nSolid pipe through the wall\n7\nCollector pipe\n8\nGravel bed\n9\nMembrane\n10\nClay cap\n11\nSecond membrane\n12\nSoil cover\n13\nGroundwater\n14\nTemporary channel\nREST OF THE SYSTEM\n15\nDiversion ditch and berm\n16\nSpring box\n17\nBox height for frost\n18\nLid\n19\nInlet\n20\nOverflow\n21\nSupply outlet\n22\nDrain\n23\nVent\n24\nSupply line\n25\nKeep-clear zone\nHELPER LAYERS\n·\nUndisturbed soil (helper layer)\n·\nSurface runoff (helper layer)",
+ "sections": "None\nThe whole model\nLengthwise\nDown the centre line, uphill to downhill\nCrosswise\nAcross the bed\nLevel\nA plan view at a chosen height\nCorner cutaway\nOne quarter removed\nCrosswise cut: where\n4 ft 6 in downhill of the eye\n\nFrom uphill of the eye to past the wall.\n\nLevel cut: height\nPipe level\nPipe level\nKEY TO THE CUT FACES\nTight layer (clay, hardpan or ledge)\nUndisturbed soil\nWashed gravel\nClay cap\nBackfill\nTop of the soil cover\nSeeded grass\nDiversion ditch and berm\nCutoff wall (dam)\nMembrane\nSolid water pipe\nSlotted collector pipe\nSpring box\nLid and vent\nSpring water\nSurface runoff\nRock apron\nScreens\n\nEach material has its own colour and its own pattern.",
+ "checksExpanded": [
+  "PASS\n1. Water enters the cut deep enough\nWater enters the cut 4 ft below original ground (minimum 3 ft), or the cut ends on rock.\n\n“Until water enters the cut at least 3 feet below the original ground, or you reach rock.” Stage 3, step 2\n\nThe cut\nThe eye\nTight layer",
+  "PASS\n2. The collection works sit on the tight layer\nFrom the eye to the wall, the floor of the cut and the base of the gravel sit on the tight layer. Only the key trench cuts into it (1 ft).\n\nFrom the eye to the wall. Downhill of the wall, see the note \"tightUnderBox\".\n\n“To the tight layer the water is running on.” Stage 3, step 4; Stage 3, step 6\n\nTight layer\nThe cut\nGravel bed\nKey trench",
+  "PASS\n3. The wall is a V, keyed in, level with the gravel\nThe cutoff wall (dam) is a V with its point downhill. It is keyed 1 ft into the tight layer, and its top is level with the top of the gravel.\n\n“A V seen from above: point downhill, wings into the hill” Stage 4, step 1; Stage 4, step 3\n\nCutoff wall (dam)\nKey trench\nGravel bed",
+  "PASS\n4. Enough gravel around the pipe\nThere is at least 10 in of gravel around the collector pipe on every side. The least is 10 in. Not counted: the spot where the wall's wings close in on the pipe at the wall.\n\n“At least 10 inches around the pipe on every side.” Stage 4, step 6\n\nGravel bed\nCollector pipe",
+  "PASS\n5. Pipes fall steadily: no dips, no humps\nThe collector pipe falls steadily toward the wall (8%). The solid pipe falls steadily from the wall to the box (20%). No dips, no humps.\n\n“Steady fall toward the wall, no dips.” Stage 4, step 5; Stage 5, step 3\n\nCollector pipe\nSolid pipe through the wall",
+  "PASS\n6. Never dam the spring: the pipe stays open\nThe pipe through the cutoff wall (dam) is open at every build step, so water never backs up behind the wall.\n\nTwo ideas, kept apart: the cutoff wall is what Craig calls the dam; \"Never dam the spring\" means the pipe through it stays open the whole time.\n\n“Keep the pipe open the whole time. Water backing up behind the wall can push the spring to find another way out.” Stage 4, step 7\n\nSolid pipe through the wall\nCutoff wall (dam)",
+  "PASS\n7. The membrane covers the gravel and the wall top\nThe membrane covers all of the gravel and the top of the wall. Its edges are tucked 1 ft into undisturbed soil at the sides and the uphill end.\n\n“Lay it over the gravel and the top of the wall. Tuck its edges into undisturbed soil at the sides and the uphill end.” Stage 4, step 8\n\nMembrane\nGravel bed\nCutoff wall (dam)",
+  "PASS\n8. Enough soil cover; second membrane at the right depth\nThere is 5 ft 1 in of cover over the gravel (minimum 5 ft). The second membrane is 1 ft 3 in below the finished surface (the manual says 1 ft to 1 ft 6 in).\n\n“5 feet or more of cover, mounded so rain runs off.” Stage 4, step 10; Stage 4, step 11\n\nSoil cover\nSecond membrane\nGravel bed",
+  "PASS\n9. Box inlet and overflow sit below the collector pipe\nThe box inlet is 3 ft below the collector pipe. The overflow is 4 in below the inlet and 3 ft 4 in below the collector pipe.\n\nThis check compares the heights of the pipes at the box. Whether the pipe from the wall stays under the ground on its way to the box is the note \"pipeAboveGround\".\n\n“The overflow must sit lower than the collector pipe, so water never backs up into the spring.” Before you dig, 5. Lay of the site; Stage 5, step 1; Stage 5, step 4; Step-by-step install, Stage 5, 3D cutaway\n\nInlet\nOverflow\nCollector pipe\nSpring box",
+  "PASS\n10. Supply outlet above the floor; drain at the floor\nThe supply outlet is 6 in above the box floor (minimum 6 in), so sediment stays behind. The drain is at the floor.\n\n“At least 6 inches above the floor, screened.” Stage 5, step 5; Stage 5, step 6\n\nSupply outlet\nDrain\nSpring box",
+  "PASS\n11. Box top above ground; lid overlaps\nThe box top is 1 ft above finished ground (minimum 1 ft). The lid overlaps the box edge by 2 in (minimum 2 in).\n\n“Overlaps the box edge by 2 inches or more, gasketed and locked. Top at least 1 foot above finished ground.” Stage 5, step 8\n\nSpring box\nLid",
+  "PASS\n12. Supply outlet and supply line below frost depth\nThe supply outlet leaves the box 4 ft 6 in below ground, and the supply line is never less than 4 ft 6 in deep. Frost depth is 4 ft 6 in.\n\n“Below frost depth for the whole run.” Stage 5, step 10; Stage 6, step 1\n\nSupply outlet\nSupply line\nBox height for frost",
+  "PASS\n13. Overflow and drain reach daylight\nThe overflow and the drain both reach daylight (come out at the ground surface) downhill. The drain outfall (its open end) is 6 in above ground.\n\n“At the lowest point, valve outside the box, screened outfall 6 inches above ground.” Stage 5, step 4; Stage 5, step 6; Stage 5 drawings, label \"To daylight downhill\"\n\nOverflow\nDrain",
+  "PASS\n14. The ditch carries runoff away from the spring\nThe high point of the ditch is at the top center, 50 ft above the spring (minimum 50 ft). Both arms run downhill, away from the spring, and end 1 1/2 in below the spring box. The berm is on the downhill edge. Runoff is never led toward the spring.\n\nThe groundwater limit is checked from the high point down to the spring box. Below the box, see the note \"ditchTightBelowBox\".\n\n“High point at the top center. Both arms run downhill, away from the spring, and end below the level of the spring box. Runoff is never led toward the spring.” Stage 2, step 1; Stage 2, step 2; Stage 2, step 3; Stage 2, step 4\n\nDiversion ditch and berm\nSpring box",
+  "PASS\n15. Enough fall for the box and the overflow\nThere is enough fall. The box sits with its inlet 3 ft below the collector pipe, and the overflow reaches daylight.\n\n“Water comes from a crack in solid ledge where no gravel bed can be built, or the site has too little slope to place a box below the collector.” How a hillside spring system works, When Layout B wins; Before you dig, 5. Lay of the site\n\nSpring box\nInlet\nOverflow\nCollector pipe"
+ ],
+ "finalDims": [
+  {
+   "id": "waterEntryDepth",
+   "partId": "cut",
+   "specId": "minWaterEntryDepth",
+   "status": "published",
+   "text": "4 ft (at least 3 ft)",
+   "a": [
+    0,
+    3,
+    0
+   ],
+   "b": [
+    0,
+    -1,
+    0
+   ],
+   "caution": null
+  },
+  {
+   "id": "cutWidthEye",
+   "partId": "cut",
+   "specId": "cutWidthEye",
+   "status": "craig",
+   "text": "4 ft 6 in",
+   "a": [
+    -2.25,
+    -1,
+    0
+   ],
+   "b": [
+    2.25,
+    -1,
+    0
+   ],
+   "caution": null
+  },
+  {
+   "id": "cutWidthDownhill",
+   "partId": "cut",
+   "specId": "cutWidthDownhill",
+   "status": "craig",
+   "text": "7 ft 6 in",
+   "a": [
+    -3.75,
+    -1.96,
+    12
+   ],
+   "b": [
+    3.75,
+    -1.96,
+    12
+   ],
+   "caution": null
+  },
+  {
+   "id": "cutLength",
+   "partId": "cut",
+   "specId": "cutLength",
+   "status": "placeholder",
+   "text": "12 ft",
+   "a": [
+    0,
+    -1,
+    0
+   ],
+   "b": [
+    0,
+    -1,
+    12
+   ],
+   "caution": null
+  },
+  {
+   "id": "eyeToWall",
+   "partId": "cutoffWall",
+   "specId": "eyeToWall",
+   "status": "placeholder",
+   "text": "8 ft",
+   "a": [
+    0,
+    -1,
+    0
+   ],
+   "b": [
+    0,
+    -1,
+    8
+   ],
+   "caution": null
+  },
+  {
+   "id": "keyDepth",
+   "partId": "keyTrench",
+   "specId": "keyDepth",
+   "status": "judgment",
+   "text": "about 1 ft",
+   "a": [
+    0,
+    -1.6682842712474617,
+    8.353553390593273
+   ],
+   "b": [
+    0,
+    -2.6682842712474617,
+    8.353553390593273
+   ],
+   "caution": null
+  },
+  {
+   "id": "wallThickness",
+   "partId": "cutoffWall",
+   "specId": "wallThickness",
+   "status": "published",
+   "text": "6 in (4 to 6 in)",
+   "a": [
+    3.0033316268973036,
+    0.9333333333333333,
+    4.996668373102695
+   ],
+   "b": [
+    3.3568850174905775,
+    0.9333333333333333,
+    5.350221763695969
+   ],
+   "caution": null
+  },
+  {
+   "id": "gravelBelowPipe",
+   "partId": "gravelBed",
+   "specId": "gravelAroundPipe",
+   "status": "published",
+   "text": "at least 10 in",
+   "a": [
+    0,
+    -1.0666666666666667,
+    0.8333333333333334
+   ],
+   "b": [
+    0,
+    -0.2333333333333334,
+    0.8333333333333334
+   ],
+   "caution": null
+  },
+  {
+   "id": "gravelAbovePipe",
+   "partId": "gravelBed",
+   "specId": "gravelAroundPipe",
+   "status": "published",
+   "text": "at least 10 in",
+   "a": [
+    0,
+    0.09999999999999992,
+    0.8333333333333334
+   ],
+   "b": [
+    0,
+    0.9333333333333333,
+    0.8333333333333334
+   ],
+   "caution": null
+  },
+  {
+   "id": "pipeSize",
+   "partId": "collectorPipe",
+   "specId": "pipeDiameter",
+   "status": "published",
+   "text": "4 in",
+   "a": [
+    0,
+    -0.5200000000000001,
+    4.416666666666667
+   ],
+   "b": [
+    0,
+    -0.18666666666666681,
+    4.416666666666667
+   ],
+   "caution": null
+  },
+  {
+   "id": "collectorFall",
+   "partId": "collectorPipe",
+   "specId": "collectorFall",
+   "status": "noNumber",
+   "text": "8%, following the tight layer",
+   "a": [
+    0,
+    -0.2333333333333334,
+    0.8333333333333334
+   ],
+   "b": [
+    0,
+    -0.8066666666666668,
+    8
+   ],
+   "note": "Drawn at 8%: the pipe follows the tight layer, which is steeper here than the least fall drawn (2%). That keeps 10 in of gravel under the pipe all the way.",
+   "caution": null
+  },
+  {
+   "id": "cutSideSlope",
+   "partId": "cut",
+   "specId": "cutSideSlope",
+   "status": "noNumber",
+   "text": "1 ft out for each 1 ft up",
+   "a": [
+    -2.8020833333333335,
+    -1.3533333333333335,
+    4.416666666666667
+   ],
+   "b": [
+    -7.0742113864144915,
+    2.9947626344071243,
+    3.8826506600315223
+   ],
+   "caution": "Drawn shape only. The manual gives no safe slope."
+  },
+  {
+   "id": "membraneTuck",
+   "partId": "membrane",
+   "specId": "membraneTuck",
+   "status": "noNumber",
+   "text": "1 ft",
+   "a": [
+    4.5342291657198075,
+    0.9958333333333333,
+    1.6333333333333333
+   ],
+   "b": [
+    5.5342291657198075,
+    0.9958333333333333,
+    1.6333333333333333
+   ],
+   "caution": null
+  },
+  {
+   "id": "clayCapThickness",
+   "partId": "clayCap",
+   "specId": "clayCapThickness",
+   "status": "noNumber",
+   "text": "1 ft",
+   "a": [
+    0,
+    0.9958333333333333,
+    5.216666666666667
+   ],
+   "b": [
+    0,
+    1.9958333333333333,
+    5.216666666666667
+   ],
+   "caution": null
+  },
+  {
+   "id": "secondMembraneDepth",
+   "partId": "secondMembrane",
+   "specId": "secondMembraneDepth",
+   "status": "published",
+   "text": "1 ft 3 in (1 ft to 1 ft 6 in)",
+   "a": [
+    0,
+    4.999764338966087,
+    3.616666666666667
+   ],
+   "b": [
+    0,
+    6.249764338966087,
+    3.616666666666667
+   ],
+   "caution": null
+  },
+  {
+   "id": "coverDepth",
+   "partId": "soilCover",
+   "specId": "coverDepth",
+   "status": "published",
+   "text": "5 ft 2 1/2 in (at least 5 ft)",
+   "a": [
+    0,
+    0.9333333333333333,
+    6.416666666666667
+   ],
+   "b": [
+    0,
+    6.125238515320132,
+    6.416666666666667
+   ],
+   "caution": null
+  },
+  {
+   "id": "moundSideSlope",
+   "partId": "soilCover",
+   "specId": "moundSideSlope",
+   "status": "noNumber",
+   "text": "2 ft out for each 1 ft down",
+   "a": [
+    4.2904401145198,
+    5.933333333333334,
+    4.416666666666667
+   ],
+   "b": [
+    9.935663559394383,
+    1.94155755414927,
+    10.061890111541148
+   ],
+   "caution": "Drawn shape only. The manual says mounded. It gives no slope."
+  },
+  {
+   "id": "ditchDistance",
+   "partId": "diversionDitch",
+   "specId": "ditchDistance",
+   "status": "published",
+   "text": "at least 50 ft",
+   "a": [
+    0,
+    17.5,
+    -50
+   ],
+   "b": [
+    0,
+    17.5,
+    0
+   ],
+   "caution": null
+  },
+  {
+   "id": "ditchDepth",
+   "partId": "diversionDitch",
+   "specId": "ditchDepth",
+   "status": "published",
+   "text": "about 1 ft",
+   "a": [
+    0,
+    14.5,
+    -50
+   ],
+   "b": [
+    0,
+    15.5,
+    -50
+   ],
+   "caution": null
+  },
+  {
+   "id": "boxInsideLength",
+   "partId": "springBox",
+   "specId": "boxInsideLength",
+   "status": "published",
+   "text": "at least 3 ft",
+   "a": [
+    1.5,
+    1.0895833333333333,
+    23.25
+   ],
+   "b": [
+    1.5,
+    1.0895833333333333,
+    26.25
+   ],
+   "caution": null
+  },
+  {
+   "id": "boxInsideWidth",
+   "partId": "springBox",
+   "specId": "boxInsideWidth",
+   "status": "published",
+   "text": "at least 3 ft",
+   "a": [
+    -1.5,
+    1.0895833333333333,
+    26.25
+   ],
+   "b": [
+    1.5,
+    1.0895833333333333,
+    26.25
+   ],
+   "caution": null
+  },
+  {
+   "id": "boxHeight",
+   "partId": "boxFrostHeight",
+   "specId": "boxHeight",
+   "status": "judgment",
+   "text": "6 ft (at least 4 ft)",
+   "a": [
+    1.75,
+    -4.910416666666666,
+    24.75
+   ],
+   "b": [
+    1.75,
+    1.0895833333333333,
+    24.75
+   ],
+   "caution": null
+  },
+  {
+   "id": "boxTopAboveGround",
+   "partId": "springBox",
+   "specId": "boxTopAboveGround",
+   "status": "published",
+   "text": "at least 1 ft",
+   "a": [
+    -1.75,
+    0.08958333333333333,
+    24.75
+   ],
+   "b": [
+    -1.75,
+    1.0895833333333333,
+    24.75
+   ],
+   "caution": null
+  },
+  {
+   "id": "lidOverlap",
+   "partId": "lid",
+   "specId": "lidOverlap",
+   "status": "published",
+   "text": "at least 2 in",
+   "a": [
+    1.25,
+    0.9229166666666667,
+    26.5
+   ],
+   "b": [
+    1.25,
+    1.0895833333333333,
+    26.5
+   ],
+   "caution": null
+  },
+  {
+   "id": "supplyOutletAboveFloor",
+   "partId": "supplyOutlet",
+   "specId": "supplyOutletAboveFloor",
+   "status": "published",
+   "text": "at least 6 in",
+   "a": [
+    0,
+    -4.910416666666666,
+    25.85
+   ],
+   "b": [
+    0,
+    -4.410416666666666,
+    25.85
+   ],
+   "caution": null
+  },
+  {
+   "id": "drainOutfallAboveGround",
+   "partId": "drain",
+   "specId": "drainOutfallAboveGround",
+   "status": "published",
+   "text": "6 in",
+   "a": [
+    5.027493750516994,
+    -5.740956001496944,
+    44.963824005987775
+   ],
+   "b": [
+    5.027493750516994,
+    -5.240956001499823,
+    44.963824005987775
+   ],
+   "caution": null
+  },
+  {
+   "id": "frostDepthAtOutlet",
+   "partId": "supplyLine",
+   "specId": "frostDepth",
+   "status": "published",
+   "text": "4 ft 6 in",
+   "a": [
+    0,
+    0.08958333333333357,
+    26.5
+   ],
+   "b": [
+    0,
+    -4.410416666666666,
+    26.5
+   ],
+   "caution": null
+  },
+  {
+   "id": "boxDistance",
+   "partId": "solidPipe",
+   "specId": "boxDistance",
+   "status": "placeholder",
+   "text": "15 ft",
+   "a": [
+    0,
+    -0.8066666666666668,
+    8
+   ],
+   "b": [
+    0,
+    -0.8066666666666668,
+    23
+   ],
+   "caution": null
+  },
+  {
+   "id": "boxFall",
+   "partId": "solidPipe",
+   "specId": "boxFall",
+   "status": "placeholder",
+   "text": "3 ft",
+   "a": [
+    0,
+    -0.8066666666666668,
+    23
+   ],
+   "b": [
+    0,
+    -3.8066666666666666,
+    23
+   ],
+   "caution": null
+  },
+  {
+   "id": "keepClear",
+   "partId": "keepClear",
+   "specId": "keepClear",
+   "status": "published",
+   "text": "at least 100 ft",
+   "a": [
+    0,
+    4.089583333333334,
+    24.75
+   ],
+   "b": [
+    100,
+    4.089583333333334,
+    24.75
+   ],
+   "caution": null
+  }
+ ],
+ "plan": {
+  "checks": [
+   {
+    "id": 1,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "depth": "4 ft",
+     "min": "3 ft",
+     "depthFt": 4,
+     "minFt": 3,
+     "rock": false
+    },
+    "parts": [
+     "cut",
+     "eye",
+     "tightLayer"
+    ]
+   },
+   {
+    "id": 2,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "keyDepth": "1 ft",
+     "below": "0 in",
+     "keyDepthFt": 1,
+     "belowFt": 0,
+     "floorGapFt": 0,
+     "tightThicknessFt": 4,
+     "tightBandDrawnFt": 5.59375
+    },
+    "parts": [
+     "tightLayer",
+     "cut",
+     "gravelBed",
+     "keyTrench"
+    ]
+   },
+   {
+    "id": 3,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "keyDepth": "1 ft",
+     "topGap": "0 in",
+     "keyDepthFt": 0.9999999999999998,
+     "topGapFt": 0,
+     "pointZFt": 8,
+     "wingZFt": 2.716173737301539,
+     "pointDownhill": true
+    },
+    "parts": [
+     "cutoffWall",
+     "keyTrench",
+     "gravelBed"
+    ]
+   },
+   {
+    "id": 4,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "have": "10 in",
+     "min": "10 in",
+     "haveFt": 0.8333333333333331,
+     "minFt": 0.8333333333333334,
+     "belowFt": 0.8333333333333331,
+     "aboveFt": 0.8333333333333335,
+     "sideFt": 2.1875,
+     "endFt": 0.8333333333333334,
+     "below": "10 in",
+     "above": "10 in",
+     "side": "2 ft 2 1/2 in",
+     "end": "10 in"
+    },
+    "parts": [
+     "gravelBed",
+     "collectorPipe"
+    ]
+   },
+   {
+    "id": 5,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "collectorFall": "8%",
+     "solidFall": "20%",
+     "collectorFallRatio": 0.08,
+     "solidFallRatio": 0.2
+    },
+    "parts": [
+     "collectorPipe",
+     "solidPipe"
+    ]
+   },
+   {
+    "id": 6,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "stepsChecked": 27,
+     "badSteps": [],
+     "blockedNow": false
+    },
+    "parts": [
+     "solidPipe",
+     "cutoffWall"
+    ]
+   },
+   {
+    "id": 7,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "tuck": "1 ft",
+     "tuckFt": 1,
+     "coverMarginFt": -1.720643463553233e-13,
+     "soilOverEdgeFt": 2.115161617404203,
+     "soilOverEdge": "2 ft 1 1/2 in"
+    },
+    "parts": [
+     "membrane",
+     "gravelBed",
+     "cutoffWall"
+    ]
+   },
+   {
+    "id": 8,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "cover": "5 ft 1 in",
+     "min": "5 ft",
+     "depth": "1 ft 3 in",
+     "rangeMin": "1 ft",
+     "rangeMax": "1 ft 6 in",
+     "coverFt": 5.067891333304154,
+     "minFt": 5,
+     "depthFt": 1.25,
+     "rangeMinFt": 1,
+     "rangeMaxFt": 1.5
+    },
+    "parts": [
+     "soilCover",
+     "secondMembrane",
+     "gravelBed"
+    ]
+   },
+   {
+    "id": 9,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "inletBelow": "3 ft",
+     "overflowBelowInlet": "4 in",
+     "overflowBelow": "3 ft 4 in",
+     "inletBelowFt": 3,
+     "overflowBelowInletFt": 0.33333333333333304,
+     "overflowBelowFt": 3.333333333333333,
+     "overflowAboveFloorFt": 0.7704166666666667,
+     "inletBelowRimFt": 4.562916666666666,
+     "waterOverOutletFt": 0.1662499999999998,
+     "waterOverOutlet": "2 in",
+     "waterShort": "0 in"
+    },
+    "parts": [
+     "inlet",
+     "overflow",
+     "collectorPipe",
+     "springBox"
+    ]
+   },
+   {
+    "id": 10,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "have": "6 in",
+     "min": "6 in",
+     "haveFt": 0.5,
+     "minFt": 0.5,
+     "drainAboveFloorFt": 0
+    },
+    "parts": [
+     "supplyOutlet",
+     "drain",
+     "springBox"
+    ]
+   },
+   {
+    "id": 11,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "have": "1 ft",
+     "min": "1 ft",
+     "overlap": "2 in",
+     "minOverlap": "2 in",
+     "haveFt": 1,
+     "minFt": 1,
+     "overlapFt": 0.16666666666666666,
+     "minOverlapFt": 0.16666666666666666
+    },
+    "parts": [
+     "springBox",
+     "lid"
+    ]
+   },
+   {
+    "id": 12,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "outletDepth": "4 ft 6 in",
+     "cover": "4 ft 6 in",
+     "frost": "4 ft 6 in",
+     "outletDepthFt": 4.5,
+     "coverFt": 4.5,
+     "frostFt": 4.5
+    },
+    "parts": [
+     "supplyOutlet",
+     "supplyLine",
+     "boxFrostHeight"
+    ]
+   },
+   {
+    "id": 13,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "outfall": "6 in",
+     "need": "6 in",
+     "search": "100 ft",
+     "outfallFt": 0.4999999999971205,
+     "needFt": 0.5,
+     "searchFt": 100,
+     "overflowDaylight": true,
+     "drainDaylight": true,
+     "overflowRunFt": 14.484115116414614
+    },
+    "parts": [
+     "overflow",
+     "drain"
+    ]
+   },
+   {
+    "id": 14,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "distance": "50 ft",
+     "min": "50 ft",
+     "endBelow": "1 1/2 in",
+     "distanceFt": 50,
+     "minFt": 50,
+     "endBelowFt": 0.14447449494969078,
+     "endPocket": "0 in",
+     "endPocketFt": 0,
+     "clearTightFt": 2.2987699380172395,
+     "traces": 33,
+     "caught": 31,
+     "reached": 0,
+     "wrong": false
+    },
+    "parts": [
+     "diversionDitch",
+     "springBox"
+    ]
+   },
+   {
+    "id": 15,
+    "pass": true,
+    "reasons": [],
+    "messages": [],
+    "values": {
+     "inletBelow": "3 ft",
+     "inletBelowFt": 3,
+     "overflowBelowInletFt": 0.33333333333333304,
+     "overflowBelowFt": 3.333333333333333,
+     "overflowAboveFloorFt": 0.7704166666666667,
+     "inletBelowRimFt": 4.562916666666666,
+     "waterOverOutletFt": 0.1662499999999998,
+     "waterOverOutlet": "2 in",
+     "waterShort": "0 in",
+     "overflowDaylight": true
+    },
+    "parts": [
+     "springBox",
+     "inlet",
+     "overflow",
+     "collectorPipe"
+    ]
+   }
+  ],
+  "notes": [
+   {
+    "id": "tightUnderBox",
+    "active": true,
+    "values": {
+     "boxDepth": "2 ft 4 in",
+     "pipeDepth": "1 ft",
+     "frost": "4 ft 6 in",
+     "boxDepthFt": 2.3204166666666666,
+     "pipeDepthFt": 0.9875000000000003,
+     "frostFt": 4.5
+    },
+    "level": "warning",
+    "text": "Downhill of the wall, with these numbers the box pit goes {boxDepth} into the tight layer and the pipe trench {pipeDepth}. The manual says of the tight layer: \"Do not break through. The water can drop away below and be lost.\"",
+    "more": "The manual does not say what to do where the box pit meets the tight layer. The depth of the tight layer is a placeholder: measure on site. The manual's fallback (Stage 5, step 10): if a deeper box is not possible, mound soil over the pipes where they leave the box until they have {frost} of cover.",
+    "check": 2,
+    "showWhen": "boxDepth or pipeDepth is above zero",
+    "question": "Is it acceptable for the box pit and the pipe trench to cut into the tight layer downhill of the wall? The manual does not say.",
+    "parts": [
+     "springBox",
+     "solidPipe",
+     "tightLayer"
+    ],
+    "fallback": false
+   },
+   {
+    "id": "moundHeight",
+    "active": true,
+    "values": {
+     "height": "5 ft 1 in",
+     "cover": "5 ft",
+     "heightFt": 5.068868614041996,
+     "coverFt": 5
+    },
+    "level": "note",
+    "text": "With these numbers, the mounded cover stands {height} above the old ground at its highest. The manual asks for {cover} or more of cover over the gravel, mounded so rain runs off.",
+    "more": null,
+    "check": null,
+    "showWhen": null,
+    "question": null,
+    "parts": [
+     "soilCover"
+    ],
+    "fallback": false
+   },
+   {
+    "id": "tightAtOutlet",
+    "active": true,
+    "values": {
+     "depth": "1 ft 11 1/2 in",
+     "depthFt": 1.96
+    },
+    "level": "note",
+    "text": "The placeholder numbers put the tight layer {depth} under the flat spot at the old outlet. These are placeholders: measure on site.",
+    "more": null,
+    "check": null,
+    "showWhen": null,
+    "question": null,
+    "parts": [
+     "tightLayer",
+     "cut"
+    ],
+    "fallback": false
+   },
+   {
+    "id": "ditchTightBelowBox",
+    "active": true,
+    "values": {
+     "depth": "1 ft",
+     "depthFt": 1
+    },
+    "level": "warning",
+    "text": "Below the spring box, with these numbers the ditch arms cut {depth} into the tight layer. The manual says: \"Do not dig deep enough to uncover flowing groundwater.\"",
+    "more": "The placeholder slopes bring the tight layer up to the surface below the spring box, and the ditch arms run past there to end below the box. The slopes are placeholders: measure on site.",
+    "check": 14,
+    "showWhen": "depth is above zero",
+    "question": "Where the tight layer comes to the surface below the spring box, how should the ditch arms end? The manual says only to keep the ditch floor above flowing groundwater.",
+    "parts": [
+     "diversionDitch",
+     "tightLayer"
+    ],
+    "fallback": false
+   },
+   {
+    "id": "storage",
+    "active": true,
+    "values": {
+     "gallonsText": "52 gal",
+     "waterDepth": "9 in",
+     "gallons": 52.003125000000004,
+     "waterDepthFt": 0.7704166666666667
+    },
+    "level": "note",
+    "text": "With these numbers the spring box holds about {gallonsText}: the water stands {waterDepth} deep, up to the overflow. For scale, the manual lists 135 gal in a 3 by 3 ft box at 2 ft deep.",
+    "more": null,
+    "check": null,
+    "showWhen": null,
+    "question": null,
+    "parts": [
+     "springBox",
+     "overflow"
+    ],
+    "fallback": false
+   },
+   {
+    "id": "pipeAboveGround",
+    "active": false,
+    "values": {
+     "height": "0 in",
+     "heightFt": -2.978674304210062
+    },
+    "level": "warning",
+    "text": "With these numbers the pipe from the wall comes out of the ground before it reaches the spring box. Its top is up to {height} above the finished ground.",
+    "more": "The manual has no rule for this. It says only: \"Solid pipe from the wall on a steady downhill grade.\" In the model, give the pipe more fall, or move the box closer to the wall. The slopes are placeholders: measure on site.",
+    "check": 9,
+    "showWhen": "height is above zero",
+    "question": "Should the pipe from the wall be allowed to run above the finished ground on its way to the box? The manual has no rule for it.",
+    "parts": [
+     "solidPipe",
+     "inlet",
+     "springBox"
+    ],
+    "fallback": false
+   },
+   {
+    "id": "bedAboveGround",
+    "active": true,
+    "values": {
+     "height": "1 1/2 in",
+     "heightFt": 0.11011002862997032
+    },
+    "level": "note",
+    "text": "With these numbers the top of the wall and of the gravel is up to {height} above the original ground. At that spot the bed is not down in the cut, and only the mounded cover is over it. The slopes and the depth of the tight layer are placeholders: measure on site.",
+    "more": null,
+    "check": null,
+    "showWhen": null,
+    "question": null,
+    "parts": [
+     "gravelBed",
+     "cutoffWall",
+     "cut"
+    ],
+    "fallback": false
+   },
+   {
+    "id": "tightAboveOutlet",
+    "active": false,
+    "values": {
+     "height": "0 in",
+     "heightFt": -2.05375
+    },
+    "level": "note",
+    "text": "The placeholder numbers put the tight layer {height} above the flat spot at the old outlet: it would come out of the ground uphill of the outlet. These are placeholders: measure on site.",
+    "more": null,
+    "check": null,
+    "showWhen": null,
+    "question": null,
+    "parts": [
+     "tightLayer",
+     "cut"
+    ],
+    "fallback": false
+   }
+  ]
+ },
+ "errs": []
+}

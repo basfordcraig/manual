@@ -1,0 +1,27 @@
+{
+  "app": "spring-collection-3d",
+  "kind": "site",
+  "formatVersion": 1,
+  "specVersion": 1,
+  "manualDate": "Dec 6, 2026",
+  "exportedAt": "2026-12-06T22:06:38.589Z",
+  "warning": "Learning aid, not an engineered design. Placeholders are not measurements.",
+  "site": {
+    "name": "Upper spring",
+    "note": "North slope, by the old stone wall",
+    "values": {
+      "boxDistance": 20,
+      "boxFall": 4
+    },
+    "design": {},
+    "measured": {
+      "boxDistance": "2026-12-06"
+    },
+    "questions": {
+      "Lowest flow of the year, in gallons per minute": {
+        "done": true,
+        "answer": "1.5 gpm in September"
+      }
+    }
+  }
+}

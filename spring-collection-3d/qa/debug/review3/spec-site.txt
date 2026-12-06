@@ -1,0 +1,337 @@
+{
+ "published": {
+  "label": "Published",
+  "description": "A number or rule from a source named in the manual."
+ },
+ "judgment": {
+  "label": "Judgment",
+  "description": "The manual marks it Judgment. It is the manual author's reasoning, not a published number."
+ },
+ "noNumber": {
+  "label": "No published number",
+  "description": "The manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual, and it can be changed."
+ },
+ "placeholder": {
+  "label": "Placeholder, measure on site",
+  "description": "A site value that has not been measured."
+ },
+ "craig": {
+  "label": "Craig's description",
+  "description": "From Craig's own description of the site. Not measured yet."
+ },
+ "drawn": {
+  "label": "Drawn for illustration",
+  "description": "A size used only so the part can be seen in the model. Not a build size."
+ }
+}
+[
+ {
+  "id": "cutWidthEye",
+  "label": "Cut width at the eye (uphill end)",
+  "shortLabel": "Cut width at the eye",
+  "value": 4.5,
+  "unit": "ft",
+  "min": 4,
+  "max": 5,
+  "step": 0.25,
+  "status": "craig",
+  "manual": {
+   "ref": "Step-by-step install, Stage 3, top view",
+   "quote": "From above, the cut starts at the original outlet and narrows back into the hill to the eye, with the spring's flow led away in the temporary channel.",
+   "source": null,
+   "note": "The manual gives the shape of the cut, not a width. The widths are Craig's description."
+  }
+ },
+ {
+  "id": "cutWidthDownhill",
+  "label": "Cut width at the downhill end",
+  "shortLabel": "Cut width, downhill end",
+  "value": 7.5,
+  "unit": "ft",
+  "min": 7,
+  "max": 8,
+  "step": 0.25,
+  "status": "craig",
+  "note": "Reading not confirmed by Craig: read as the width where the spring's water runs off.",
+  "manual": {
+   "ref": "Step-by-step install, Stage 3, top view",
+   "quote": "From above, the cut starts at the original outlet and narrows back into the hill to the eye, with the spring's flow led away in the temporary channel.",
+   "source": null,
+   "note": "The manual gives the shape of the cut, not a width. The widths are Craig's description."
+  }
+ },
+ {
+  "id": "hillSlope",
+  "label": "Hillside slope above the spring",
+  "shortLabel": "Hill slope above",
+  "value": 25,
+  "unit": "pct",
+  "min": 8,
+  "max": 50,
+  "step": 1,
+  "status": "placeholder"
+ },
+ {
+  "id": "slopeBelowBench",
+  "label": "Hillside slope below the flat spot",
+  "shortLabel": "Hill slope below",
+  "value": 25,
+  "unit": "pct",
+  "min": 0,
+  "max": 50,
+  "step": 1,
+  "status": "placeholder",
+  "note": "Added by the model. The site description gives no slope below the flat spot. Starts equal to the slope above."
+ },
+ {
+  "id": "benchLength",
+  "label": "Flat spot, length (up and down the hill)",
+  "shortLabel": "Flat spot length",
+  "value": 10,
+  "unit": "ft",
+  "min": 4,
+  "max": 30,
+  "step": 0.5,
+  "status": "placeholder"
+ },
+ {
+  "id": "benchWidth",
+  "label": "Flat spot, width (across the hill)",
+  "shortLabel": "Flat spot width",
+  "value": 8,
+  "unit": "ft",
+  "min": 4,
+  "max": 20,
+  "step": 0.5,
+  "status": "placeholder"
+ },
+ {
+  "id": "swaleDepth",
+  "label": "Shallow V dip (swale), depth",
+  "shortLabel": "Shallow V depth",
+  "value": 1.5,
+  "unit": "ft",
+  "min": 0,
+  "max": 4,
+  "step": 0.25,
+  "status": "placeholder"
+ },
+ {
+  "id": "swaleWidth",
+  "label": "Shallow V dip (swale), width",
+  "shortLabel": "Shallow V width",
+  "value": 20,
+  "unit": "ft",
+  "min": 10,
+  "max": 40,
+  "step": 1,
+  "status": "placeholder"
+ },
+ {
+  "id": "depthToTightAtEye",
+  "label": "Depth from original ground to the tight layer at the eye",
+  "shortLabel": "Depth to tight layer",
+  "value": 4,
+  "unit": "ft",
+  "min": 2,
+  "max": 10,
+  "step": 0.25,
+  "status": "placeholder",
+  "manualMinDim": "minWaterEntryDepth",
+  "manual": {
+   "ref": "Stage 3, step 2",
+   "quote": "Until water enters the cut at least 3 feet below the original ground, or you reach rock.",
+   "source": "ncState",
+   "also": [
+    {
+     "ref": "Stage 3, step 4",
+     "quote": "To the tight layer the water is running on.",
+     "source": "epaManual",
+     "sources": [
+      "epaManual",
+      "nrcsHandbook"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "tightIsRock",
+  "label": "The cut ends on rock",
+  "shortLabel": "Cut ends on rock",
+  "value": false,
+  "type": "toggle",
+  "status": "placeholder",
+  "manual": {
+   "ref": "Stage 3, step 2",
+   "quote": "Until water enters the cut at least 3 feet below the original ground, or you reach rock.",
+   "source": "ncState",
+   "also": [
+    {
+     "ref": "Not verified yet, and site questions, Site questions that would change the plan",
+     "quote": "What the water runs out on: clay, hardpan or ledge",
+     "source": null
+    }
+   ]
+  }
+ },
+ {
+  "id": "tightSlope",
+  "label": "Slope of the tight layer (downhill)",
+  "shortLabel": "Tight layer slope",
+  "value": 8,
+  "unit": "pct",
+  "min": 0,
+  "max": 20,
+  "step": 0.5,
+  "status": "placeholder"
+ },
+ {
+  "id": "cutLength",
+  "label": "Length of the cut, old outlet back to the eye",
+  "shortLabel": "Cut length",
+  "value": 12,
+  "unit": "ft",
+  "min": 6,
+  "max": 25,
+  "step": 0.5,
+  "status": "placeholder",
+  "manual": {
+   "ref": "Stage 3, step 3",
+   "quote": "Keep going until the flow gathers into one main opening.",
+   "source": "hart",
+   "note": "The manual gives the rule for how far back to dig, not a length.",
+   "also": [
+    {
+     "ref": "Stage 3, step 1",
+     "quote": "Start at the outlet and dig back into the hill.",
+     "source": "shasta"
+    }
+   ]
+  }
+ },
+ {
+  "id": "eyeToWall",
+  "label": "Distance from the eye down to the point of the wall",
+  "shortLabel": "Eye to wall",
+  "value": 8,
+  "unit": "ft",
+  "min": 4,
+  "max": 20,
+  "step": 0.5,
+  "status": "placeholder",
+  "note": "Kept at least 1 ft shorter than the cut."
+ },
+ {
+  "id": "boxDistance",
+  "label": "Distance from the wall to the spring box",
+  "shortLabel": "Wall to box",
+  "value": 15,
+  "unit": "ft",
+  "min": 8,
+  "max": 40,
+  "step": 0.5,
+  "status": "placeholder",
+  "manual": {
+   "ref": "Stage 5, step 1",
+   "quote": "Downhill of the wall, low enough that the inlet sits below the collector pipe.",
+   "source": "ncState",
+   "note": "The manual gives the rule, not a distance."
+  }
+ },
+ {
+  "id": "boxFall",
+  "label": "Fall from the wall to the spring box",
+  "shortLabel": "Fall to box",
+  "value": 3,
+  "unit": "ft",
+  "min": 0.5,
+  "max": 8,
+  "step": 0.25,
+  "status": "placeholder",
+  "manual": {
+   "ref": "Before you dig, 5. Lay of the site",
+   "quote": "The spring box inlet must sit lower than the collector pipe.",
+   "source": "ncState",
+   "note": "The manual gives the rule, not an amount of fall.",
+   "also": [
+    {
+     "ref": "How a hillside spring system works, When Layout B wins",
+     "quote": "Water comes from a crack in solid ledge where no gravel bed can be built, or the site has too little slope to place a box below the collector.",
+     "source": null
+    }
+   ]
+  }
+ },
+ {
+  "id": "coverDepth",
+  "label": "Soil cover over the gravel",
+  "shortLabel": "Soil cover",
+  "value": 5,
+  "unit": "ft",
+  "min": 3,
+  "max": 8,
+  "step": 0.25,
+  "status": "published",
+  "manualMinDim": "coverMin",
+  "manualValue": 5,
+  "changedLabel": "Your setting. The manual says 5 ft or more.",
+  "manual": {
+   "ref": "Stage 4, step 11",
+   "quote": "5 feet or more of cover, mounded so rain runs off.",
+   "source": "shasta"
+  }
+ },
+ {
+  "id": "boxHeight",
+  "label": "Spring box height",
+  "shortLabel": "Box height",
+  "value": 6,
+  "unit": "ft",
+  "min": 4,
+  "max": 8,
+  "step": 0.25,
+  "status": "judgment",
+  "manualMinDim": "boxMinHeight",
+  "manualValue": 6,
+  "changedLabel": "Your setting. The manual's Judgment is about 6 ft. Its published minimum is 4 ft.",
+  "manual": {
+   "ref": "Dimensions at a glance, Judgment on box height",
+   "quote": "With the Town of Colton's 4 ft 6 in frost depth, plan on about 6 ft so the supply outlet leaves below frost depth.",
+   "source": null,
+   "also": [
+    {
+     "ref": "Stage 5, step 10",
+     "quote": "Use a taller box set deeper, about 6 feet or more, so the supply outlet and the drain leave below frost depth.",
+     "source": null
+    }
+   ]
+  }
+ },
+ {
+  "id": "frostDepth",
+  "label": "Frost depth",
+  "shortLabel": "Frost depth",
+  "value": 4.5,
+  "unit": "ft",
+  "min": 2,
+  "max": 7,
+  "step": 0.25,
+  "status": "published",
+  "manualValue": 4.5,
+  "changedLabel": "Your setting. The Town of Colton permit form prints 4 ft 6 in.",
+  "dimText": "{cover} (frost depth {frost})",
+  "manual": {
+   "ref": "Stage 6, step 1",
+   "quote": "The Town of Colton permit form prints a frost depth of 4 feet 6 inches.",
+   "source": "townOfColton",
+   "also": [
+    {
+     "ref": "Stage 6, step 1",
+     "quote": "Confirm with the code officer that the same depth applies to a water line.",
+     "source": null
+    }
+   ]
+  }
+ }
+]
