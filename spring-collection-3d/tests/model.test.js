@@ -23,20 +23,21 @@ describe('default elevations (hand-checkable from the default site values)', () 
     expect(L.ground.Tplane(0)).toBeCloseTo(L.ground.O(0, 0) - 4, 9);
     expect(L.T0).toBeCloseTo(-1, 2);
   });
-  it('tight layer falls 8% downhill', () => {
-    expect(L.ground.Tplane(8)).toBeCloseTo(L.ground.Tplane(0) - 0.64, 9);
+  it('tight layer falls 25% downhill (a placeholder: it starts equal to the hillside slope)', () => {
+    expect(site.tightSlope).toBe(site.hillSlope);
+    expect(L.ground.Tplane(8)).toBeCloseTo(L.ground.Tplane(0) - 2, 9);
   });
   it('pipe invert at the wall is 10 in above the tight layer there', () => {
     expect(L.invW).toBeCloseTo(L.ground.Tplane(8) + 10 * IN, 9);
-    expect(L.invW).toBeCloseTo(-0.8067, 3);
+    expect(L.invW).toBeCloseTo(-2.1667, 3);
   });
-  it('collector fall is 8% (never flatter than the tight layer, never under 2%)', () => {
-    expect(L.sC).toBeCloseTo(0.08, 9);
+  it('collector fall is 25% (never flatter than the tight layer, never under 2%)', () => {
+    expect(L.sC).toBeCloseTo(0.25, 9);
   });
   it('gravel top = invert at the capped end + 4 in pipe + 10 in gravel', () => {
     expect(L.zCap).toBeCloseTo(10 * IN, 9);
     expect(L.gT).toBeCloseTo(L.collector.invertAt(L.zCap) + 4 * IN + 10 * IN, 9);
-    expect(L.gT).toBeCloseTo(0.9333, 3);
+    expect(L.gT).toBeCloseTo(0.7917, 3);
   });
   it('wall top is level with the gravel top', () => {
     expect(L.wall.top).toBeCloseTo(L.gT, 9);
@@ -49,11 +50,12 @@ describe('default elevations (hand-checkable from the default site values)', () 
     for (const p of L.bed.gravelOutline) expect(L.ground.Ffinal(p[0], p[1])).toBeGreaterThanOrEqual(L.gT + 5 - 1e-9);
     for (let z = 0; z <= 8; z += 0.5) expect(L.ground.Ffinal(0, z)).toBeGreaterThanOrEqual(L.gT + 5 - 1e-9);
   });
-  it('spring box: rim 1 ft above the soil, 6 ft tall inside, inlet 3 ft below the collector, overflow 4 in below the inlet', () => {
+  it('spring box: rim 1 ft above the soil, 6 ft tall inside, inlet 9 in below the collector, overflow 4 in below the inlet', () => {
     const b = L.box;
     expect(b.rim).toBeCloseTo(b.Gpad + 1, 9);
     expect(b.floor).toBeCloseTo(b.rim - 6, 9);
-    expect(b.inletInvert).toBeCloseTo(L.invW - 3, 9);
+    expect(site.boxFall).toBe(0.75);
+    expect(b.inletInvert).toBeCloseTo(L.invW - 0.75, 9);
     expect(b.overflowInvert).toBeCloseTo(b.inletInvert - 4 * IN, 9);
     expect(b.supplyInvert).toBeCloseTo(b.floor + 6 * IN, 9);
     expect(b.drainInvert).toBeCloseTo(b.floor, 9);
@@ -239,6 +241,71 @@ describe('model contents at the defaults', () => {
     expect(byId.get('wallThickness').text).toBe('6 in (4 to 6 in)');
     expect(byId.get('pipeSize').text).toBe('4 in');
   });
+  it('the soil cover line is ONE worked-out number, at the thinnest spot, and is not labelled "Published"', () => {
+    const d = model.dims.find((x) => x.id === 'coverDepth');
+    const tc = L.mound.thinnestCover;
+    // the number check 8 compares with the manual's minimum, drawn where it is found
+    expect(d.measured).toBe(tc.cover);
+    expect(tc.cover).toBeGreaterThanOrEqual(5);
+    expect(tc.cover).toBeLessThan(5.25);
+    expect([d.a[0], d.a[2]]).toEqual(tc.at);
+    expect(d.b[1] - d.a[1]).toBeCloseTo(tc.cover, 9);
+    expect(d.a[1]).toBeCloseTo(L.gT, 9);
+    expect(d.b[1]).toBeCloseTo(L.ground.FmFinal(tc.at[0], tc.at[1]), 6);
+    // no thinner spot anywhere over the gravel
+    for (const p of L.bed.gravelOutline) expect(L.ground.FmFinal(p[0], p[1]) - L.gT).toBeGreaterThanOrEqual(tc.cover - 1e-9);
+    // one size, and which of the two is the manual's
+    expect(d.text).toBe('5 ft 1 in at the thinnest (at least 5 ft)');
+    expect(d.text.match(/\d+ ft/g).length).toBe(2);
+    // worked out from placeholders: it carries the status of its least certain input; only the minimum is Published
+    expect(d.derived).toBe(true);
+    expect(d.status).toBe('placeholder');
+    expect(d.ruleStatus).toBe('published');
+    for (const id of d.inputs) expect([...spec.site, ...spec.dims].some((e) => e.id === id), id).toBe(true);
+    expect(d.inputs.some((id) => spec.site.find((e) => e.id === id)?.status === 'placeholder')).toBe(true);
+    // the depth to the tight layer is the placeholder itself, not the published minimum
+    const w = model.dims.find((x) => x.id === 'waterEntryDepth');
+    expect([w.specId, w.status]).toEqual(['depthToTightAtEye', 'placeholder']);
+    // every other line keeps the status of the number it shows
+    for (const x of model.dims) {
+      if (x.derived) continue;
+      const def = [...spec.site, ...spec.dims, ...spec.drawn].find((e) => e.id === x.specId);
+      expect(x.status, x.id).toBe(def.status ?? 'drawn');
+    }
+  });
+  it('a pipe is hollow on a cut: each pipe has its bore, and the water in it fills the bore', () => {
+    const bores = model.bodies.filter((b) => b.bore);
+    expect(bores.map((b) => b.id).sort()).toEqual(['collectorBore', 'drainBore', 'inletBore', 'overflowBore', 'solidPipeBore', 'supplyLineBore', 'supplyOutletBore']);
+    const radiusOf = (body, axisPts) => {
+      // largest distance of a vertex from the pipe's centre line (a straight run)
+      const [a, b] = axisPts;
+      const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const l2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2;
+      let r = 0;
+      const P = body.positions;
+      for (let i = 0; i < P.length; i += 3) {
+        const ap = [P[i] - a[0], P[i + 1] - a[1], P[i + 2] - a[2]];
+        const t = (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / l2;
+        r = Math.max(r, Math.hypot(ap[0] - t * ab[0], ap[1] - t * ab[1], ap[2] - t * ab[2]));
+      }
+      return r;
+    };
+    for (const b of bores) {
+      const pipe = model.bodies.find((x) => x.id === b.id.replace(/Bore$/, ''));
+      expect(pipe, b.id).toBeTruthy();
+      expect([b.partId, b.material], b.id).toEqual([pipe.partId, pipe.material]);
+    }
+    // the bore of the pipe to the box is the inside of the pipe, and the water rod is a hair inside the bore
+    const sp = L.solidPipe;
+    const boreR = radiusOf(model.bodies.find((b) => b.id === 'solidPipeBore'), sp.points);
+    expect(boreR).toBeGreaterThan(sp.radius - 0.001);
+    expect(boreR).toBeLessThanOrEqual(sp.radius);
+    const water = model.bodies.find((b) => b.id === 'waterInPipes');
+    expect(water).toBeTruthy();
+    // before the pipe is laid there is no bore
+    const early = buildModel(spec, site, spec.steps.find((x) => x.id === '4-1').state, { flows: false });
+    expect(early.bodies.filter((b) => b.bore)).toEqual([]);
+  });
   it('measures what the dimension lines say', () => {
     const d = (id) => model.dims.find((x) => x.id === id);
     const len = (x) => Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1], x.b[2] - x.a[2]);
@@ -355,21 +422,24 @@ describe('sizes the model draws its own way: the collector fall and the side slo
   const dimOf = (m, id) => m.dims.find((d) => d.id === id);
   const fallDef = spec.dims.find((d) => d.id === 'collectorFall');
   it('the collector dimension line and the card show the fall actually drawn, and say it follows the tight layer', () => {
-    // defaults: the tight layer falls 8%, the least fall drawn is 2%: the pipe is drawn at 8%
-    expect(site.tightSlope).toBe(8);
+    // defaults: the tight layer falls 25%, the least fall drawn is 2%: the pipe is drawn at 25%
+    expect(site.tightSlope).toBe(25);
     expect(fallDef.value).toBe(2);
     const ad = model.asDrawn.collectorFall;
     expect(ad).toBe(L.asDrawn ? model.layout.asDrawn.collectorFall : ad);
     expect(ad.specId).toBe('collectorFall');
     expect(ad.basis).toBe('tightLayer');
-    expect(ad.value).toBeCloseTo(0.08, 9);
-    expect(ad.text).toBe('8%, following the tight layer');
+    expect(ad.value).toBeCloseTo(0.25, 9);
+    expect(ad.text).toBe('25%, following the tight layer');
     expect(ad.text).toBe(fillText(fallDef.asDrawn.tightLayer.text, ad.values));
     expect(ad.note).toBe(fillText(fallDef.asDrawn.tightLayer.note, ad.values));
     expect(ad.note).toContain('least fall drawn (2%)');
     expect(`${ad.text} ${ad.note}`).not.toMatch(/[{}]/);
     const d = dimOf(model, 'collectorFall');
-    expect([d.partId, d.specId, d.status, d.kind, d.slopeAs, d.basis]).toEqual(['collectorPipe', 'collectorFall', 'noNumber', 'slope', 'fallPerRun', 'tightLayer']);
+    // the 25% shown is the slope of the tight layer, a placeholder: the line says so, and keeps the status of the
+    // model's own least fall (No published number) beside it
+    expect([d.partId, d.specId, d.status, d.kind, d.slopeAs, d.basis]).toEqual(['collectorPipe', 'collectorFall', 'placeholder', 'slope', 'fallPerRun', 'tightLayer']);
+    expect([d.derived, d.inputs, d.ruleStatus]).toEqual([true, ['collectorFall', 'tightSlope'], 'noNumber']);
     expect(d.text).toBe(ad.text);
     expect(d.text).not.toBe('2%');
     expect(d.note).toBe(ad.note);
@@ -379,7 +449,7 @@ describe('sizes the model draws its own way: the collector fall and the side slo
     expect(d.a[1]).toBeCloseTo(L.collector.invertAt(L.zCap), 9);
     expect(d.b[1]).toBeCloseTo(L.invW, 9);
     expect((d.a[1] - d.b[1]) / (d.b[2] - d.a[2])).toBeCloseTo(d.measured, 9);
-    expect(d.measured).toBeCloseTo(0.08, 9);
+    expect(d.measured).toBeCloseTo(0.25, 9);
     // the same fall the built pipe has, and the one check 5 reports
     const c = L.collector.points;
     expect((c[0][1] - c[1][1]) / (c[1][2] - c[0][2])).toBeCloseTo(d.measured, 9);
@@ -392,6 +462,7 @@ describe('sizes the model draws its own way: the collector fall and the side slo
     expect(ad.note).toContain('(0%)');
     const d = dimOf(flat, 'collectorFall');
     expect([d.text, d.basis, d.measured]).toEqual(['2%, the least fall drawn', 'least', 0.02]);
+    expect([d.status, d.derived]).toEqual(['noNumber', undefined]); // the model's own default, drawn as it is
     expect((d.a[1] - d.b[1]) / (d.b[2] - d.a[2])).toBeCloseTo(0.02, 9);
     // the least-fall slider moved up past the tight layer: drawn at the slider's fall, and it says which
     const moved = buildModel(spec, { tightSlope: 3, design: { collectorFall: 5 } }, FINAL_STATE, { flows: false });
@@ -404,7 +475,7 @@ describe('sizes the model draws its own way: the collector fall and the side slo
   it('the card can show the fall drawn in every build state, before the pipe is laid too', () => {
     for (const st of [EMPTY_STATE, spec.steps.find((x) => x.id === '4-4').state, spec.steps.find((x) => x.id === '4-5').state]) {
       const m = buildModel(spec, site, st, { flows: false });
-      expect(m.asDrawn.collectorFall.text).toBe('8%, following the tight layer');
+      expect(m.asDrawn.collectorFall.text).toBe('25%, following the tight layer');
       expect(!!dimOf(m, 'collectorFall')).toBe(!!st.collector); // the line itself shows once the collector is laid
     }
     expect(buildModel({}, {}, null).asDrawn).toEqual({});
@@ -515,10 +586,10 @@ describe('the ground around the spring box, and the pipe below the wall', () => 
   });
   it('steps 4-3 to 4-9: below the wall the pipe is drawn as laid, over open ground; nothing is put under it', () => {
     // how far the underside of the solid pipe is above the ground under it, between the wall and the old outlet
+    const gapAt = (LL, z) => LL.solidPipe.invertAt(z) - LL.W.pipeWallDrawn - LL.stackAt(0, z, {}).top;
     const gapUnder = (LL) => {
-      const st = {};
       let gap = 0;
-      for (let z = LL.zWd + 0.05; z <= LL.zOut; z += 0.05) gap = Math.max(gap, LL.solidPipe.invertAt(z) - LL.W.pipeWallDrawn - LL.stackAt(0, z, st).top);
+      for (let z = LL.zWd + 0.05; z <= LL.zOut; z += 0.05) gap = Math.max(gap, gapAt(LL, z));
       return gap;
     };
     const open = [];
@@ -533,11 +604,19 @@ describe('the ground around the spring box, and the pipe below the wall', () => 
     }
     expect(open).toEqual(['4-3', '4-4', '4-5', '4-6', '4-7', '4-8', '4-9']);
     // those are the steps whose model note says so. The gap comes from where the manual puts the pipe: at the wall
-    // it rests on the 10 in of gravel, so just below the wall it is a little under 10 in above the floor of the cut
+    // it rests on the 10 in of gravel, so just below the wall it is about 10 in above the floor of the cut. From there
+    // to the old outlet the floor of the cut follows the tight layer (25%) and the pipe falls 5%, so the gap grows
     for (const id of open) expect(spec.steps.find((s) => s.id === id).modelNote, id).toContain('drawn as laid');
     const at45 = buildModel(spec, site, spec.steps.find((s) => s.id === '4-5').state, { flows: false });
-    expect(gapUnder(at45.layout)).toBeGreaterThan(8 * IN);
-    expect(gapUnder(at45.layout)).toBeLessThan(10 * IN);
+    const nearWall = gapAt(at45.layout, at45.layout.zWd + 0.05);
+    expect(nearWall).toBeGreaterThan(8 * IN);
+    expect(nearWall).toBeLessThan(12 * IN);
+    const run = at45.layout.zOut - at45.layout.zWd;
+    expect(gapUnder(at45.layout)).toBeGreaterThan(nearWall);
+    expect(gapUnder(at45.layout)).toBeLessThan(nearWall + (site.tightSlope / 100 - at45.layout.solidPipe.grade) * run + 0.2);
+    // with the tight layer as flat as the pipe, the gap stays what it is at the wall
+    const flat = buildLayout(spec, resolveSite(spec, { tightSlope: 5 }), spec.steps.find((s) => s.id === '4-5').state);
+    expect(gapUnder(flat)).toBeLessThan(11 * IN);
     // no body is invented to carry it: only ground, the wall, the pipes and the open water are drawn
     expect(at45.bodies.map((b) => b.partId).filter((p, i, a) => a.indexOf(p) === i).sort()).toEqual(['collectorPipe', 'cutoffWall', 'diversionDitch', 'groundwater', 'nativeSoil', 'solidPipe', 'tightLayer']);
     // once the cover goes on (step 4-10) the pipe is buried

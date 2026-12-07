@@ -34,16 +34,19 @@ const OVERLAY_KEYS = ['water', 'runoff', 'frost', 'dimensions'];
 
 // Pinned: [default, status, unit]. Statuses are from the brief's tables and the manual. Changing a number or a status
 // here is a decision for the owner, not a side effect of an edit.
+// Review 3 (findings 7, 28, 35): two placeholder defaults were changed so that the defaults keep a real margin on
+// checks 2, 9, 14 and 15. tightSlope 8 -> 25 (it starts equal to the hillside slope; range up to 40) and
+// boxFall 3 ft -> 9 in. Both are placeholders ("measure on site"), and both changes are listed for the owner.
 const SITE_PINNED = {
   cutWidthEye: [4.5, 'craig', 'ft'], cutWidthDownhill: [7.5, 'craig', 'ft'], hillSlope: [25, 'placeholder', 'pct'], slopeBelowBench: [25, 'placeholder', 'pct'],
   benchLength: [10, 'placeholder', 'ft'], benchWidth: [8, 'placeholder', 'ft'], swaleDepth: [1.5, 'placeholder', 'ft'], swaleWidth: [20, 'placeholder', 'ft'],
-  depthToTightAtEye: [4, 'placeholder', 'ft'], tightIsRock: [false, 'placeholder', undefined], tightSlope: [8, 'placeholder', 'pct'], cutLength: [12, 'placeholder', 'ft'],
-  eyeToWall: [8, 'placeholder', 'ft'], boxDistance: [15, 'placeholder', 'ft'], boxFall: [3, 'placeholder', 'ft'],
+  depthToTightAtEye: [4, 'placeholder', 'ft'], tightIsRock: [false, 'placeholder', undefined], tightSlope: [25, 'placeholder', 'pct'], cutLength: [12, 'placeholder', 'ft'],
+  eyeToWall: [8, 'placeholder', 'ft'], boxDistance: [15, 'placeholder', 'ft'], boxFall: [0.75, 'placeholder', 'ft'],
   coverDepth: [5, 'published', 'ft'], boxHeight: [6, 'judgment', 'ft'], frostDepth: [4.5, 'published', 'ft'],
 };
 const SITE_RANGES = {
   cutWidthEye: [4, 5, 0.25], cutWidthDownhill: [7, 8, 0.25], hillSlope: [8, 50, 1], slopeBelowBench: [0, 50, 1], benchLength: [4, 30, 0.5], benchWidth: [4, 20, 0.5],
-  swaleDepth: [0, 4, 0.25], swaleWidth: [10, 40, 1], depthToTightAtEye: [2, 10, 0.25], tightSlope: [0, 20, 0.5], cutLength: [6, 25, 0.5], eyeToWall: [4, 20, 0.5],
+  swaleDepth: [0, 4, 0.25], swaleWidth: [10, 40, 1], depthToTightAtEye: [2, 10, 0.25], tightSlope: [0, 40, 0.5], cutLength: [6, 25, 0.5], eyeToWall: [4, 20, 0.5],
   boxDistance: [8, 40, 0.5], boxFall: [0.5, 8, 0.25], coverDepth: [3, 8, 0.25], boxHeight: [4, 8, 0.25], frostDepth: [2, 7, 0.25],
 };
 // [value, status, unit, bound]
@@ -77,20 +80,21 @@ const PART_STATUS_PINNED = {
 // Every way each check can fail, from the build contract (section 7). Each needs its own true sentence in the spec.
 const FAIL_REASONS = {
   1: ['tooShallow'],
-  2: ['notOnTight', 'cutsIntoTight', 'noKey', 'keyThrough'],
+  2: ['notOnTight', 'cutsIntoTight', 'noKey', 'keyThrough', 'trenchInTight', 'pitInTight', 'pitThroughTight'],
   3: ['pointNotDownhill', 'notKeyed', 'topNotLevel'],
   4: ['tooLittleGravel'],
   5: ['collectorNotFalling', 'solidNotFalling'],
   6: ['pipeMissingAtStep', 'pipeBlocked', 'boxWithoutOverflow'],
   7: ['notCovered', 'edgeNotInSoil'],
   8: ['coverTooThin', 'secondMembraneDepth'],
-  9: ['inletNotBelowCollector', 'overflowNotBelowInlet', 'overflowNotBelowCollector', 'inletBelowFloor', 'inletAboveRim', 'outletAboveWater'],
+  9: ['inletNotBelowCollector', 'overflowNotBelowInlet', 'overflowNotBelowCollector', 'inletBelowFloor', 'inletAboveRim', 'outletAboveWater', 'pipeOutOfGround'],
   10: ['outletTooLow', 'drainNotAtFloor'],
   11: ['topTooLow', 'lidOverlapTooSmall'],
   12: ['outletAboveFrost', 'lineAboveFrost'],
   13: ['overflowNoDaylight', 'drainNoDaylight', 'outfallHeight'],
   14: ['highPointTooClose', 'highPointNotTopCentre', 'lowSpot', 'armEndPonds', 'armTowardSpring', 'armEndsTooHigh', 'bermWrongSide', 'groundwater', 'runoffReachesSpring'],
-  15: ['tooLittleFall', 'overflowNoDaylight', 'inletBelowFloor', 'inletAboveRim', 'outletAboveWater'],
+  // check 15 is about fall only: a pipe that arrives too low or too high for the box is check 9's business, said once
+  15: ['tooLittleFall', 'overflowNoDaylight'],
 };
 
 /** The manual's numbered steps: [{ stage, stageName, step, name, judgment, body }] */
@@ -837,7 +841,9 @@ describe('build steps', () => {
       '4-8': { membrane1: true }, '4-9': { clayCap: true }, '4-10': { fillLower: true, membrane2: true }, '4-11': { fillTop: true },
       // 5-3: the overflow goes in with the inlet (as the pipe goes in with the wall at 4-3), so the spring is never dammed
       '5-1': { box: true }, '5-3': { inlet: true, overflow: true }, '5-5': { supply: true }, '5-6': { drain: true },
-      '5-7': { vent: true }, '5-8': { lid: true }, '5-9': { pad: true, channel: 'none' },
+      // 5-7: the vent goes through the lid, so the lid is shown with it (a vent over an open box is not a picture
+      // of anything); the manual's own lid step, 5-8, keeps its card and says the lid went on with the vent
+      '5-7': { vent: true, lid: true }, '5-9': { pad: true, channel: 'none' },
       '6-1': { supplyLine: true }, '7-1': { keepClear: true },
     };
     let state = { ...steps[0].state };
@@ -907,7 +913,12 @@ describe('checks', () => {
     // boxDistance 40 ft with boxFall 0.5 ft puts the pipe above the box top.
     const fall = spec.site.find((e) => e.id === 'boxFall');
     expect(fall.max).toBeGreaterThan(spec.site.find((e) => e.id === 'boxHeight').max - spec.dims.find((d) => d.id === 'boxTopAboveGround').value);
-    for (const id of [9, 15]) {
+    // these are said once, under check 9; check 15 is about fall only and points there
+    const c15 = spec.checks.find((x) => x.id === 15);
+    expect(c15.failReasons.map((r) => r.id)).toEqual(['tooLittleFall', 'overflowNoDaylight']);
+    expect(c15.scope).toContain('is check 9.');
+    expect(c15.scope).toMatch(/not above its top, not below its floor/);
+    for (const id of [9]) {
       const c = spec.checks.find((x) => x.id === id);
       const reason = Object.fromEntries(c.failReasons.map((r) => [r.id, r.text]));
       expect(reason.inletBelowFloor, `check ${id}`).toContain('arrives too low for this box');
@@ -929,12 +940,18 @@ describe('checks', () => {
   it('check 2 claims only what it tests: the works from the eye to the wall', () => {
     const c = spec.checks.find((x) => x.id === 2);
     expect(c.title).toBe('The collection works sit on the tight layer');
-    expect(c.pass).toMatch(/^From the eye to the wall, /);
-    expect(c.fail).toMatch(/^From the eye to the wall, /);
-    // at the default numbers the box pit and the pipe trench are below the top of the tight layer downhill of the wall,
-    // so a passing check must not say "everything" or "nothing breaks through"
+    // the check now also looks downhill of the wall (the pipe trench and the box pit), and says so: it claims those
+    // two, by name, and nothing wider ("everything", "nothing breaks through")
+    expect(c.pass).toContain('Downhill of the wall, the pipe trench and the box pit stay out of it.');
+    expect(c.fail).toContain('From the eye to the wall: ');
+    expect(c.fail).toContain('Or, downhill of the wall: ');
     expect(`${c.title} ${c.pass}`).not.toMatch(/[Ee]verything|nothing breaks through|[Nn]othing cuts/);
-    expect(c.scope).toContain('From the eye to the wall');
+    expect(c.scope).toContain('From the eye to the wall this is the manual\'s rule.');
+    // downhill of the wall the manual has no rule: the scope says the model takes the safer reading, and what is still not looked at
+    expect(c.scope).toContain('the model takes the safer reading');
+    expect(c.scope).toContain('Not looked at: the trenches for the supply line, the overflow and the drain below the box.');
+    for (const id of ['trenchInTight', 'pitInTight']) expect(c.failReasons.find((r) => r.id === id).text, id).toContain('so the model takes the safer reading');
+    expect(c.parts).toEqual(expect.arrayContaining(['solidPipe', 'springBox']));
     expect(c.advisory).toBe('tightUnderBox');
     const a = spec.advisories.find((x) => x.id === 'tightUnderBox');
     expect(a.check).toBe(2);
@@ -942,7 +959,8 @@ describe('checks', () => {
     expect(a.showWhen.length).toBeGreaterThan(0);
     // the warning gives the reason in the manual's words, says the depth is a placeholder, and puts the open point as a question
     expect(a.text).toContain('"Do not break through. The water can drop away below and be lost."');
-    expect(a.more).toContain('placeholder: measure on site');
+    expect(a.more).toContain('The depth and the slope of the tight layer are placeholders: measure on site.');
+    expect(a.more).toContain('Until that is settled the model takes the safer reading, and check 2 fails.');
     expect(a.more).toContain('The manual does not say what to do where the box pit meets the tight layer.');
     expect(a.text.length, 'the first lines of a warning stay short').toBeLessThanOrEqual(260);
     expect(a.question).toMatch(/\?/);
@@ -1007,7 +1025,7 @@ describe('checks', () => {
   });
 
   it('has the three advisories of the build contract, then the ditch and storage notes, then the three the kernel used to carry, each with a text and parts', () => {
-    expect(spec.advisories.map((a) => a.id)).toEqual(['tightUnderBox', 'moundHeight', 'tightAtOutlet', 'ditchTightBelowBox', 'storage', 'pipeAboveGround', 'bedAboveGround', 'tightAboveOutlet']);
+    expect(spec.advisories.map((a) => a.id)).toEqual(['tightUnderBox', 'moundHeight', 'tightAtOutlet', 'ditchTightBelowBox', 'storage', 'pipeAboveGround', 'bedAboveGround', 'tightAboveOutlet', 'frostNoMargin', 'wingsPastEye']);
     for (const a of spec.advisories) {
       expect(a.text.length).toBeGreaterThan(0);
       expect(a.parts.length, a.id).toBeGreaterThan(0);
@@ -1016,7 +1034,10 @@ describe('checks', () => {
       if (a.level === 'warning') {
         expect(spec.checks.find((c) => c.id === a.check).advisory, a.id).toBe(a.id);
         expect(a.showWhen.length, a.id).toBeGreaterThan(0);
-        expect(`${a.text} ${a.more}`, `${a.id} says its numbers are placeholders`).toMatch(/placeholders?: measure on site/);
+        // a warning says where its numbers stand. All but one hang on placeholders; the frost warning hangs on the
+        // manual's own numbers (a published frost depth and a Judgment on the box height), and says that instead
+        if (a.id === 'frostNoMargin') expect(a.more, a.id).toContain('The manual\'s box height is a Judgment: "about 6 feet or more".');
+        else expect(`${a.text} ${a.more}`, `${a.id} says its numbers are placeholders`).toMatch(/placeholders?: measure on site/);
         expect(a.text.length, `${a.id}.text`).toBeLessThanOrEqual(260);
         expect(a.question, a.id).toMatch(/\?$|\? /);
       }
@@ -1035,17 +1056,21 @@ describe('checks', () => {
     expect(c9.fail).toContain('The water stands at the overflow level, and the supply outlet leaves from below it.');
     expect(c9.manualRef.split('; ')).toContain('Step-by-step install, Stage 5, 3D cutaway');
     expect(quoteIsAtRef(manualText, 'Step-by-step install, Stage 5, 3D cutaway', 'The box cut in half: the water stands at the overflow level, and the supply outlet leaves from below it.')).toBe(true);
+    expect(r9.text).toContain('In the model, use less fall to the box or a taller box.');
+    expect(r9.text).not.toMatch(/Layout B|[Nn]ot enough fall/);
+    // it is said once, under check 9: check 15 (fall) no longer repeats it, and its scope sends the reader to check 9
     const c15 = spec.checks.find((c) => c.id === 15);
-    const r15 = c15.failReasons.find((r) => r.id === 'outletAboveWater');
-    expect(r15.text).toContain('arrives too low for this box');
-    expect(r15.text).toContain('This is not a lack of fall.');
-    expect(r15.text).not.toMatch(/Layout B|[Nn]ot enough fall/);
-    expect(c15.fail).toContain('the water would stand below the supply outlet');
+    expect(c15.failReasons.find((r) => r.id === 'outletAboveWater')).toBeUndefined();
+    expect(c15.scope).toContain('not so low that the water stands below the supply outlet');
     // the pocket at the end of a ditch arm: the manual's "Limits" step
     const r14 = spec.checks.find((c) => c.id === 14).failReasons.find((r) => r.id === 'armEndPonds');
     expect(r14.text).toContain('Leave no low spots where water ponds.');
     expect(r14.text).toContain('{endPocket}');
-    // the pipe above ground is a warning under check 9: the manual has no rule for it, and the note says so
+    // the pipe above ground fails check 9 and has a warning under it: the manual has no rule for it, and both say so
+    const rUp = c9.failReasons.find((r) => r.id === 'pipeOutOfGround');
+    expect(rUp.text).toContain('The manual has no rule for this');
+    expect(rUp.text).toContain("the model's own reading");
+    expect(rUp.text).toContain('{pipeUp}');
     expect(c9.advisory).toBe('pipeAboveGround');
     expect(c9.scope).toContain('pipeAboveGround');
     const a = spec.advisories.find((x) => x.id === 'pipeAboveGround');
@@ -1080,12 +1105,19 @@ describe('checks', () => {
   });
 
   it('the ditch note covers where the tight layer comes to the surface below the box, in the manual\'s words', () => {
-    // With the default placeholder slopes (tight layer 8%, ground below the flat spot 25%) the tight layer reaches the
-    // surface about 16 ft below the flat spot, and the ditch arms must run past there to end below the box.
+    // With the default placeholder slopes the tight layer runs parallel to the ground below the flat spot (both 25%)
+    // and never reaches the surface. With a flatter tight layer (8%, well inside the slider) it reaches the surface
+    // about 16 ft below the flat spot, inside the drawn site, and the ditch arms must run past there to end below the box.
     const d = (id) => spec.site.find((e) => e.id === id).value;
-    const outcropBelowBench = (d('depthToTightAtEye') - d('cutLength') * d('hillSlope') / 100 + d('tightSlope') / 100 * (d('cutLength') + d('benchLength'))) / ((d('slopeBelowBench') - d('tightSlope')) / 100);
-    expect(outcropBelowBench).toBeGreaterThan(0);
-    expect(outcropBelowBench).toBeLessThan(spec.drawn.find((x) => x.id === 'siteDownhill').value);
+    const outcropBelowBench = (tight) => (d('depthToTightAtEye') - d('cutLength') * d('hillSlope') / 100 + tight / 100 * (d('cutLength') + d('benchLength'))) / ((d('slopeBelowBench') - tight) / 100);
+    expect(d('tightSlope')).toBe(d('slopeBelowBench'));
+    expect(Number.isFinite(outcropBelowBench(d('tightSlope')))).toBe(false);
+    const tightRange = spec.site.find((e) => e.id === 'tightSlope');
+    expect(tightRange.min).toBeLessThanOrEqual(8);
+    expect(outcropBelowBench(8)).toBeGreaterThan(0);
+    expect(outcropBelowBench(8)).toBeLessThan(spec.drawn.find((x) => x.id === 'siteDownhill').value);
+    expect(spec.checks.find((c) => c.id === 14).advisory).toBe('ditchTightBelowBox');
+    expect(spec.checks.find((c) => c.id === 14).failReasons.find((r) => r.id === 'groundwater').text).toContain('{tightCut}');
     const a = spec.advisories.find((x) => x.id === 'ditchTightBelowBox');
     expect(a.text).toContain('"Do not dig deep enough to uncover flowing groundwater."');
     expect(spec.checks.find((c) => c.id === 14).scope).toContain('ditchTightBelowBox');

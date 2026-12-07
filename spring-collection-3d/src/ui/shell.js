@@ -368,7 +368,9 @@ export function createShell(app, root) {
   }
   function updateHint() {
     // not over a build step or a mistake, and not once a panel is open: it is for the first look
-    hint.hidden = !(app.ui.hint && !shell.current && !(app.step && app.step()) && (!app.demo || app.demo === 'none'));
+    // with no 3D picture there is no part to tap: the hint would point at nothing
+    const noPicture = !!(app.viewer && app.viewer.unavailable);
+    hint.hidden = !(app.ui.hint && !noPicture && !shell.current && !(app.step && app.step()) && (!app.demo || app.demo === 'none'));
   }
   function updateSwitches() {
     const o = app.overlaysNow();

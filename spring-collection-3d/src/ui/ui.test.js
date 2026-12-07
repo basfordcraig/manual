@@ -4,7 +4,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseFtIn, parseNumber, parseWithUnit, readEntry, snapToStep, nudge, fmtValue, fmtRange, sliderOf, splitFtIn } from './units.js';
+import { parseFtIn, parseNumber, parseWithUnit, parseWholeLength, readEntry, snapToStep, nudge, fmtValue, fmtRange, sliderOf, splitFtIn } from './units.js';
 import { defaultsSite, measurableIds, measuredCount, designDefs, overridesOf, valueOf, statusOfValue, uniqueName, nextSiteName, copySite, sanitizeSite, exportSite, parseImport, siteAsText, isChanged, DEFAULTS_NAME, MEASURED_LABEL } from './sites.js';
 import { planFor, derivedRows, keyNumbers, planAsLines, scopeText } from './derived.js';
 import { defaultState, loadState, saveState, STORE_KEY } from './store.js';
@@ -241,6 +241,24 @@ describe('typed values, as people write them', () => {
     expect(parseFtIn('4', '7-1/2"')).toBeCloseTo(4 + 7.5 / 12, 9);
     expect(parseNumber('-3')).toBe(-3); // a minus sign is still a minus sign
     expect(parseFtIn('-3', '0')).toBeNull();
+  });
+  it('reads a whole length typed into the first box, and never guesses between two inch values', () => {
+    expect(parseWholeLength('16\' 6"')).toEqual({ feet: 16, inches: 6 });
+    expect(parseWholeLength('21 ft 3 in')).toEqual({ feet: 21, inches: 3 });
+    expect(parseWholeLength('4 ft 7 1/2')).toEqual({ feet: 4, inches: 7.5 });
+    expect(parseWholeLength('10"')).toEqual({ feet: 0, inches: 10 });
+    expect(parseWholeLength("6''")).toEqual({ feet: 0, inches: 6 });
+    expect(parseWholeLength('4')).toBeNull();
+    expect(parseWholeLength("4'")).toBeNull();
+    expect(parseWholeLength('four ft 2 in')).toBeNull();
+    const s = sliderOf(firstFt);
+    const whole = Math.floor(s.min) + 1;
+    if (whole + 0.25 <= s.max) {
+      expect(readEntry(firstFt, { feet: `${whole}' 3"`, inches: '' })).toMatchObject({ ok: true, value: whole + 0.25 });
+      expect(readEntry(firstFt, { feet: `${whole} ft 3 in`, inches: '0' })).toMatchObject({ ok: true, value: whole + 0.25 });
+      expect(readEntry(firstFt, { feet: `${whole}' 3"`, inches: '3' })).toMatchObject({ ok: true, value: whole + 0.25 });
+      expect(readEntry(firstFt, { feet: `${whole}' 3"`, inches: '6' })).toMatchObject({ ok: false, field: 'inches' });
+    }
   });
   it('still refuses what is not a number, and says which box', () => {
     expect(readEntry(firstFt, { feet: 'four', inches: '2' })).toMatchObject({ ok: false, field: 'feet' });

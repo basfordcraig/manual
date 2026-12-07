@@ -125,9 +125,23 @@ export function openSiteSheet(app) {
       if (rec.note) kids.push(h('p', null, h('b', null, 'Note: '), rec.note));
       kids.push(h('h2', null, 'Site values'));
       kids.push(h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', null, 'Value'), h('th', null, 'Now'), h('th', null, 'Status'))), h('tbody', null, (spec.site || []).map(inputRow))));
+      // a pick inside a range the manual gives is kept apart from a size the manual is silent on
+      const fromManual = (d) => !!(d.slider && d.slider.from === 'manual');
+      const picks = designDefs(spec).filter(fromManual);
+      const noNumber = designDefs(spec).filter((d) => !fromManual(d));
+      const sizeTable = (defs, row) => h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', null, 'Size'), h('th', null, 'Now'), h('th', null, 'Status'))), h('tbody', null, defs.map(row)));
+      if (picks.length) {
+        const pickRow = (def) => {
+          const st = statusOfValue(spec, def, rec);
+          const range = typeof def.rangeMin === 'number' && typeof def.rangeMax === 'number' ? `The manual says ${fmtValue(def, def.rangeMin)} to ${fmtValue(def, def.rangeMax)}` : '';
+          return h('tr', null, h('td', null, def.label), h('td', { class: 'num' }, fmtValue(def, valueOf(def, rec))), h('td', null, statusChip(st.key, st.short || st.label), h('span', { class: 'fine block' }, st.key === 'changed' ? st.label : `The model’s pick inside the manual’s range. ${range}.`)));
+        };
+        kids.push(h('h2', null, 'Sizes the model picks inside the manual’s range'));
+        kids.push(sizeTable(picks, pickRow));
+      }
       kids.push(h('h2', null, 'Sizes the manual gives no number for'));
       kids.push(h('p', { class: 'fine' }, statuses.noNumber ? statuses.noNumber.description : ''));
-      kids.push(h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', null, 'Size'), h('th', null, 'Now'), h('th', null, 'Status'))), h('tbody', null, designDefs(spec).map(inputRow))));
+      kids.push(sizeTable(noNumber, inputRow));
       if (plan) {
         kids.push(h('h2', null, 'Sizes the model works out from these values'));
         kids.push(

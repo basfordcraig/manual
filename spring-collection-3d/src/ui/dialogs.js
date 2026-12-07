@@ -2,7 +2,7 @@
 // toast line. Built on <dialog>, so focus stays inside and Escape closes.
 
 import { h, add } from './dom.js';
-import { fmtRange, fmtValue, readEntry, sliderOf, splitFtIn } from './units.js';
+import { fmtRange, fmtValue, parseWholeLength, readEntry, sliderOf, splitFtIn } from './units.js';
 import { layerOpened, layerClosed } from './back.js';
 
 function openDialog(build) {
@@ -159,7 +159,14 @@ export function valueDialog({ def, value, statusLabel }) {
       first.focus();
       first.select();
     }, 30);
-    const read = () => readEntry(def, { feet: fields.feet && fields.feet.value, inches: fields.inches && fields.inches.value, number: fields.number && fields.number.value });
+    // The inches box opens holding the inches of the value as it stands. While nobody has typed in it, a
+    // whole length typed into the first box (16' 6") is what was meant, so the old inches do not count.
+    let inchesTyped = false;
+    if (fields.inches) fields.inches.addEventListener('input', () => (inchesTyped = true));
+    const read = () => {
+      const whole = ftIn && !inchesTyped && parseWholeLength(fields.feet.value);
+      return readEntry(def, { feet: fields.feet && fields.feet.value, inches: whole ? '' : fields.inches && fields.inches.value, number: fields.number && fields.number.value });
+    };
     return h(
       'form',
       {

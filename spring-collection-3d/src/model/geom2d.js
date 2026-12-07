@@ -122,37 +122,6 @@ export function polygonFromHalfPlanes(planes, big = 1000) {
   return poly;
 }
 
-/** Mitred offset of a simple polygon. delta > 0 moves edges outward. */
-export function offsetPolygon(poly, delta) {
-  const n = poly.length;
-  const sign = polygonArea(poly) >= 0 ? 1 : -1;
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const p0 = poly[(i + n - 1) % n];
-    const p1 = poly[i];
-    const p2 = poly[(i + 1) % n];
-    let e1x = p1[0] - p0[0];
-    let e1z = p1[1] - p0[1];
-    let e2x = p2[0] - p1[0];
-    let e2z = p2[1] - p1[1];
-    const l1 = Math.hypot(e1x, e1z) || 1;
-    const l2 = Math.hypot(e2x, e2z) || 1;
-    e1x /= l1;
-    e1z /= l1;
-    e2x /= l2;
-    e2z /= l2;
-    // outward normals (for CCW: (dz, -dx))
-    const n1x = sign * e1z;
-    const n1z = -sign * e1x;
-    const n2x = sign * e2z;
-    const n2z = -sign * e2x;
-    const k = 1 + n1x * n2x + n1z * n2z;
-    const s = k > 0.05 ? delta / k : delta / 0.05;
-    out.push([p1[0] + (n1x + n2x) * s, p1[1] + (n1z + n2z) * s]);
-  }
-  return out;
-}
-
 /** Points along a closed polygon, about `spacing` apart, each edge sampled with its ends. */
 export function samplePolygon(poly, spacing, includeCorners = true) {
   const pts = [];
@@ -166,18 +135,6 @@ export function samplePolygon(poly, spacing, includeCorners = true) {
       const t = k / m;
       pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
     }
-  }
-  return pts;
-}
-
-/** Points along an open segment (both ends included). */
-export function sampleSegment(a, b, spacing) {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const m = Math.max(1, Math.ceil(len / spacing));
-  const pts = [];
-  for (let k = 0; k <= m; k++) {
-    const t = k / m;
-    pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
   }
   return pts;
 }

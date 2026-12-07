@@ -2,12 +2,14 @@
 // Peel and Pull apart sliders, see-through soil and the scale helpers.
 
 import { h, setKids, toggle, guardRange } from '../dom.js';
+import { formatFeetInches } from '../../model/index.js';
 
 export function createLayersPanel(app) {
   const spec = app.spec;
   const parts = spec.parts || [];
   const rows = new Map();
   const swatches = new Map();
+  const rowEls = new Map();
 
   // ------------------------------------------------------------- sliders
   const peelOut = h('output', { class: 'slider-out' });
@@ -30,7 +32,7 @@ export function createLayersPanel(app) {
     },
   });
   const helpers = {
-    person: toggle({ label: '6 ft person', onchange: (on) => app.setHelper('person', on) }),
+    person: toggle({ label: `${formatFeetInches(((spec.drawn || []).find((d) => d.id === 'personHeight') || { value: 6 }).value)} person`, onchange: (on) => app.setHelper('person', on) }),
     shovel: toggle({ label: 'Shovel', onchange: (on) => app.setHelper('shovel', on) }),
     grid: toggle({ label: '1 ft grid', onchange: (on) => app.setHelper('grid', on) }),
   };
@@ -51,7 +53,11 @@ export function createLayersPanel(app) {
         h('span', { class: 'layer-text' }, p.name, p.helper ? h('span', { class: 'fine' }, ' (helper layer)') : null),
       );
       rows.set(p.id, t);
-      return h('div', { class: 'layer-row' }, info, t);
+      const none = h('span', { class: 'layer-none', hidden: true }, 'Nothing drawn for it in this picture');
+      info.querySelector('.layer-text').appendChild(none);
+      const row = h('div', { class: 'layer-row' }, info, t);
+      rowEls.set(p.id, { row, none, input: t.input });
+      return row;
     }),
   ];
   setKids(
@@ -104,6 +110,22 @@ export function createLayersPanel(app) {
     for (const [k, t] of Object.entries(helpers)) t.input.checked = !!ui.helpers[k];
     for (const [id, t] of rows) t.input.checked = ui.visible[id] !== false;
   }
+  /** A part with nothing drawn in the model as it stands (a build-step part in the finished system): its switch has nothing to hide, and says so. */
+  function markEmpty() {
+    const v = app.viewer;
+    if (!v || typeof v.hasDrawable !== 'function' || !app.model) return;
+    for (const [id, r] of rowEls) {
+      let has = true;
+      try {
+        has = !!v.hasDrawable(id);
+      } catch (e) {
+        has = true;
+      }
+      r.row.classList.toggle('is-empty', !has);
+      r.none.hidden = has;
+      r.input.disabled = !has;
+    }
+  }
   function paintSwatches() {
     if (!app.viewer || !app.viewer.hatchSwatch) return;
     for (const { el: sw, material } of swatches.values()) {
@@ -117,6 +139,7 @@ export function createLayersPanel(app) {
     }
   }
   app.on('ui', sync);
+  app.on('model', markEmpty);
   app.on('themeApplied', () => setTimeout(paintSwatches, 0));
   let painted = false;
   app.on('model', () => {
@@ -130,6 +153,7 @@ export function createLayersPanel(app) {
     title: 'Layers',
     onShow: () => {
       sync();
+      markEmpty();
       paintSwatches();
     },
   };

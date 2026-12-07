@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "audit": "node scripts/build-audit.mjs",
-    "qa": "node scripts/qa-screenshots.mjs"
+    "qa": "node scripts/qa-screenshots.mjs",
+    "qa:offline": "node scripts/qa-offline.mjs"
   },
   "dependencies": {
     "delaunator": "5.1.0",

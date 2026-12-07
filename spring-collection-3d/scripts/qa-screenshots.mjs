@@ -28,6 +28,7 @@ const SCALE = Number(arg('scale')) || 2;
 const PORT = Number(arg('port')) || DEFAULT_PORT;
 
 const GROUPS = [
+  ['first', '00', 'The first visit, and what Reset goes back to'],
   ['views', '01', 'View buttons at both zoom levels'],
   ['sections', '02', 'The four cross sections'],
   ['firstcard', '03', 'The first card: Stage 1 and the New York approval check'],
@@ -72,9 +73,25 @@ const server = await serveDir(DIST, PORT);
 console.log(`Serving dist/ at ${server.origin}  (Chromium ${browser.version()}${launchArgs.length ? ', software WebGL' : ''})`);
 fs.mkdirSync(QA_DIR, { recursive: true });
 
-/** A fresh browser profile (nothing remembered) with one page on the app. */
-async function openApp({ viewport = PHONE, touch = true, scale = SCALE, dark = false } = {}) {
+// What a very first visit shows is its own picture (the "first" group): the collection works cut open at
+// the corner, with name tags and a hint. Every other picture starts from the plain finished system, as a
+// visitor has it who switched the cut and the name tags off and put the hint away: this saved state is
+// put in place before the app loads, and the app treats it like any state saved on an earlier visit.
+const PLAIN_START = { v: 1, ui: { section: { mode: 'none' }, nameTags: false, hint: false } };
+
+/** A fresh browser profile with one page on the app. first: true = nothing remembered at all (a first visit). */
+async function openApp({ viewport = PHONE, touch = true, scale = SCALE, dark = false, first = false } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, isMobile: touch, hasTouch: touch, colorScheme: dark ? 'dark' : 'light' });
+  if (!first) {
+    await context.addInitScript((state) => {
+      try {
+        const KEY = 'spring-collection-3d:v1';
+        if (!window.localStorage.getItem(KEY)) window.localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        /* storage blocked: the app then starts as on a first visit */
+      }
+    }, PLAIN_START);
+  }
   const page = await context.newPage();
   watchPage(page, sink, { tag: () => where });
   await page.goto(`${server.origin}/`);
@@ -327,6 +344,22 @@ async function dragModel(ui, dx, dy) {
   for (let i = 1; i <= 10; i++) await page.mouse.move(x + (dx * i) / 10, y + (dy * i) / 10);
   await page.mouse.up();
 }
+/** My site keeps its values in folded groups: open the group a value is in (a tap on its heading), if it is closed. */
+async function showValue(ui, id) {
+  const row = `.vrow[data-id="${id}"]`;
+  if ((await ui.page.locator(row).count()) !== 1) throw new Error(`Expected one My site row for ${id}`);
+  const closed = await ui.page.evaluate((sel) => {
+    const d = document.querySelector(sel).closest('details');
+    return !!d && !d.open;
+  }, row);
+  if (closed) {
+    const sum = ui.page.locator(`details:has(> .vrows ${row}) > summary`);
+    await sum.scrollIntoViewIfNeeded();
+    await ui.tap(sum);
+    await sleep(150);
+  }
+  await ui.page.locator(row).scrollIntoViewIfNeeded();
+}
 async function setRange(ui, selector, value) {
   // a range input takes fill(): the browser sets the value and fires input and change, as a drag does
   const loc = ui.page.locator(selector);
@@ -337,6 +370,45 @@ async function setRange(ui, selector, value) {
 
 // ------------------------------------------------------------------- groups
 const groupFns = {
+  // 00 ------------------------------------------------------- first visit
+  async first() {
+    let ui = await openApp({ first: true });
+    let f = await shot(ui, 'first-visit', 'A very first visit, nothing remembered: the collection works, cut open at the corner, close on the bed, with name tags on the main parts and a one-line hint.');
+    const want = ['Soil cover', 'Clay cap', 'Membrane', 'Gravel bed', 'Collector pipe', 'Cutoff wall (dam)', 'Tight layer'];
+    const tagsNow = () => ui.page.evaluate(() => [...document.querySelectorAll('.scv-label')].filter((el) => el.style.display !== 'none' && el.style.visibility !== 'hidden').map((el) => el.textContent.trim().replace(/\s+/g, ' ')));
+    const tags = await tagsNow();
+    const missing = want.filter((w) => !tags.some((t) => t.includes(w)));
+    if (f.section !== 'corner') problem(`First visit: the section is "${f.section}", not the corner cutaway.`);
+    if (missing.length) problem(`First visit: no name tag on screen for ${missing.join(', ')}.`);
+    if (!(await ui.page.locator('.hint').isVisible())) problem('First visit: the one-line hint is not shown.');
+    // the hint goes away with its X, for good
+    await ui.tap('.hint .hint-x');
+    await sleep(200);
+    if (await ui.page.locator('.hint').isVisible().catch(() => false)) problem('The hint is still shown after its X was tapped.');
+    // turned by hand, a part switched to, then Reset
+    await dragModel(ui, 140, -50);
+    await ui.tap(zoomBtn(ui, 'Whole site'));
+    await settle(ui.page);
+    await shot(ui, 'first-visit-moved-away', 'The same visit after the hint was put away, the model turned by hand and "Whole site" chosen (before Reset).');
+    await ui.tap(viewBtn(ui, 'Reset'));
+    f = await shot(ui, 'reset-goes-back-to-the-first-view', 'After the Reset button: back to the first view (collection works, corner cutaway, name tags). The hint stays away.');
+    if (f.section !== 'corner' || f.zoom !== 'works') problem(`Reset: section=${f.section}, zoom=${f.zoom}; expected the corner cutaway at the "Collection works" zoom.`);
+    // a tap on a name tag opens that part's card
+    await openTab(ui, 'steps');
+    await shot(ui, 'first-view-with-a-panel-open', 'The first view with a panel open (Steps): the name tags that still fit above the panel.');
+    await ui.close();
+    // the first visit in the dark theme, on a phone on its side, and on a desktop
+    ui = await openApp({ first: true, dark: true });
+    await shot(ui, 'first-visit-dark', 'A first visit with the phone set to dark.');
+    await ui.close();
+    ui = await openApp({ first: true, viewport: { width: PHONE.height, height: PHONE.width } });
+    await shot(ui, 'first-visit-landscape', 'A first visit with the phone on its side (915 x 412).');
+    await ui.close();
+    ui = await openApp({ first: true, viewport: { width: 1280, height: 800 }, touch: false, scale: 1 });
+    await shot(ui, 'first-visit-desktop', 'A first visit on a desktop (1280 x 800).');
+    await ui.close();
+  },
+
   // 01 ------------------------------------------------------------- views
   async views() {
     const ui = await openApp();
@@ -354,19 +426,21 @@ const groupFns = {
       await settle(ui.page);
       for (const [label, id, words] of VIEWS) {
         await ui.tap(viewBtn(ui, label));
-        const f = await shot(ui, `view-${zoomId}-${id}`, `${words} at the "${zoomLabel}" zoom. Finished system, nothing switched on.`);
+        const f = await shot(ui, `view-${zoomId}-${id}`, `${words} at the "${zoomLabel}" zoom. Finished system, no cut, nothing switched on.`);
         if (f.dir !== id || f.zoom !== zoomId) problem(`View button "${label}" at "${zoomLabel}": the viewer reports dir=${f.dir}, zoom=${f.zoom}.`);
+        if (f.section !== 'none') problem(`View button "${label}" at "${zoomLabel}": a cut is on (${f.section}); these pictures are meant to have none.`);
       }
-      // Reset is only worth a picture after the model has been moved by hand
+      // turned by hand, then back to the named view with its own button (Reset has its own pictures in group 00:
+      // it goes back to the first view, with the corner cutaway)
       await dragModel(ui, 130, -60);
       await settle(ui.page);
       const moved = await ui.page.evaluate(() => window.__viewer.state.userMoved);
       if (!moved) note(`A pointer drag on the model at "${zoomLabel}" did not register as a hand move.`);
-      await shot(ui, `view-${zoomId}-turned-by-hand`, `The model turned by hand (a drag) at the "${zoomLabel}" zoom, before Reset.`);
-      await ui.tap(viewBtn(ui, 'Reset'));
-      const f = await shot(ui, `view-${zoomId}-reset`, `After the Reset button, pressed at the "${zoomLabel}" zoom with the model turned by hand.`);
-      if (f.userMoved) problem('Reset did not put the camera back on a named view.');
-      if (f.zoom !== zoomId) note(`Reset pressed at "${zoomLabel}" left the zoom at "${f.zoom}".`);
+      await shot(ui, `view-${zoomId}-turned-by-hand`, `The model turned by hand (a drag) at the "${zoomLabel}" zoom.`);
+      await ui.tap(viewBtn(ui, '3D'));
+      const f = await shot(ui, `view-${zoomId}-3d-again`, `After the "3D" button, pressed at the "${zoomLabel}" zoom with the model turned by hand: back on the named view.`);
+      if (f.userMoved) problem('The "3D" button did not put the camera back on a named view.');
+      if (f.zoom !== zoomId) note(`"3D" pressed at "${zoomLabel}" left the zoom at "${f.zoom}".`);
     }
     await ui.close();
   },
@@ -432,6 +506,11 @@ const groupFns = {
     await closePanel(ui);
     await dragModel(ui, -150, 40);
     await shot(ui, 'section-length-turned-by-hand', 'Lengthwise cut with the model turned by hand: the cut face seen from another side.');
+    await openTab(ui, 'sections');
+    await ui.tap(ui.page.locator('.panel-sections .btn', { hasText: 'Face the cut' }));
+    await closePanel(ui);
+    const ff = await shot(ui, 'section-length-face-the-cut', 'After "Face the cut" in the Sections panel: the camera is back square-on to the cut face.');
+    if (ff.userMoved) problem('"Face the cut" did not put the camera back on the framing of the cut.');
     await ui.close();
   },
 
@@ -522,6 +601,7 @@ const groupFns = {
     // A failed check, made with the real slider controls, then tapped
     ui = await openApp();
     await openTab(ui, 'site');
+    await showValue(ui, 'boxHeight');
     const minus = ui.page.locator('.vrow[data-id="boxHeight"] .nudge').first();
     const valueText = () => ui.page.locator('.vrow[data-id="boxHeight"] .vrow-value-text').textContent();
     let guard = 0;
@@ -638,7 +718,10 @@ const groupFns = {
       if (!moved) problem(`A double tap on "${nameOf(high.id)}" at (${high.x}, ${high.y}), clear of the card, did not move the camera.`);
       await shot(ui, `double-tap-${high.id}`, `After a double tap on "${nameOf(high.id)}" in the upper half of the screen: the camera centres on the spot${moved ? '' : ' (the camera did NOT move)'}, and the part's card is open.`);
       await closePanel(ui);
-      await ui.tap(viewBtn(ui, 'Reset'));
+      // back to the framing of the cut (Reset would go to the first view, with the corner cutaway)
+      await openTab(ui, 'sections');
+      await ui.tap(ui.page.locator('.panel-sections .btn', { hasText: 'Face the cut' }));
+      await closePanel(ui);
       await settle(ui.page);
     }
     const low = await findPart(ui, ['gravelBed', 'cutoffWall', 'clayCap', 'backfill', 'tightLayer', 'nativeSoil'], { minY: cardTop + 20 });
@@ -844,7 +927,7 @@ const groupFns = {
       await ui.tap(sw);
     }
     for (const name of ['Soil cover', 'Second membrane', 'Clay cap']) {
-      const row = ui.page.locator('.layer-row', { has: ui.page.locator('.layer-text', { hasText: new RegExp(`^${name}$`) }) }).locator('label.sw');
+      const row = ui.page.locator('.layer-row', { has: ui.page.locator('.layer-text', { hasText: new RegExp(`^${name}(?:Nothing drawn for it in this picture)?$`) }) }).locator('label.sw');
       await row.scrollIntoViewIfNeeded();
       await ui.tap(row);
     }
@@ -942,7 +1025,7 @@ const groupFns = {
     let ui = await openApp();
     await openTab(ui, 'site');
     await sheetTall(ui);
-    for (const title of ['Sizes the manual gives no number for', 'Share and back up']) {
+    for (const title of ['Sizes the model picks', 'Share and back up']) {
       const sum = ui.page.locator('.panel-site details.group > summary', { hasText: title });
       await sum.scrollIntoViewIfNeeded();
       await ui.tap(sum);
@@ -954,6 +1037,7 @@ const groupFns = {
       await shot(ui, `my-site-${title}`, `My site, the folded group "${title}" opened (panel dragged tall).`);
     }
     // a typed value: first one outside the range (refused), then a good one
+    await showValue(ui, 'boxDistance');
     const valueBtn = ui.page.locator('.vrow[data-id="boxDistance"] .vrow-value');
     await valueBtn.scrollIntoViewIfNeeded();
     await ui.tap(valueBtn);

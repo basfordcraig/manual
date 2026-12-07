@@ -89,15 +89,22 @@ export function createInfoPanel(app) {
     // sizes the model has for this part right now
     const dims = ((app.model && app.model.dims) || []).filter((d) => d.partId === partId);
     const seen = new Set();
+    const workedIds = new Set(); // sizes shown above as worked out: not listed a second time below
     const sizeRows = [];
     for (const d of dims) {
       const def = siteDefs.get(d.specId) || dimDefs.get(d.specId);
       const key = `${d.specId}|${d.text}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const s = def ? app.statusOf(def) : { key: d.status, short: (statuses[d.status] || {}).label || d.status, label: (statuses[d.status] || {}).label || d.status };
+      // A size the model works out (the thinnest cover, a fall that follows the tight layer) carries the
+      // status of its least certain input, as its label in the picture does: only the bracketed minimum is
+      // the manual's number. Any other size carries the status of its own entry in the data file.
+      const plain = (k) => (statuses[k] || {}).label || k;
+      const worked = d.derived ? { key: d.status, short: 'Worked out', label: `Worked out. Least certain input: ${plain(d.status)}` } : null;
+      const s = worked || (def ? app.statusOf(def) : { key: d.status, short: plain(d.status), label: plain(d.status) });
+      if (worked) workedIds.add(d.specId);
       sizeRows.push(
-        h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, (def && (def.shortLabel || def.label)) || d.id), h('span', { class: 'kv-v' }, d.text), statusChip(s.key, s.short || s.label, s.label), d.caution || (def && def.caution) ? h('span', { class: 'fine kv-note' }, d.caution || def.caution) : null, d.note ? h('span', { class: 'fine kv-note' }, d.note) : null),
+        h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, (def && (def.shortLabel || def.label)) || d.id), h('span', { class: 'kv-v' }, d.text), statusChip(s.key, s.short || s.label, s.label), worked ? h('span', { class: 'fine kv-note' }, worked.label) : null, d.caution || (def && def.caution) ? h('span', { class: 'fine kv-note' }, d.caution || def.caution) : null, d.note ? h('span', { class: 'fine kv-note' }, d.note) : null),
       );
     }
     for (const id of part.siteValues || []) {
@@ -119,7 +126,10 @@ export function createInfoPanel(app) {
       const s = app.statusOf(def);
       sizeRows.push(h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, def.shortLabel || def.label), h('span', { class: 'kv-v' }, boundText(def, v)), statusChip(s.key, s.short || s.label, s.label), def.caution ? h('span', { class: 'fine kv-note' }, def.caution) : null));
     }
-    const live = liveRows(partId);
+    // the same size is not shown twice: a worked-out row above stands for its twin in the list below
+    const TWIN = { coverDepth: 'cover', collectorFall: 'collectorFall' };
+    const twins = new Set([...workedIds].map((id) => TWIN[id]).filter(Boolean));
+    const live = liveRows(partId).filter((r) => !twins.has(r.id));
     if (sizeRows.length || live.length) {
       kids.push(h('h3', { class: 'group-head' }, 'In the model now'));
       kids.push(h('div', { class: 'kv-list' }, sizeRows, live.map((r) => h('div', { class: 'kv' }, h('span', { class: 'kv-k' }, r.label), h('span', { class: 'kv-v' }, r.value), statusChip(r.status.key, 'Worked out', r.status.label), h('span', { class: 'fine kv-note' }, r.status.label, r.detail ? `. ${r.detail}` : '')))));

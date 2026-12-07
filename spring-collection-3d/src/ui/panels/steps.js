@@ -150,7 +150,11 @@ export function createStepsPanel(app) {
     const i = step ? steps.indexOf(step) : -1;
     nav.hidden = !step;
     backBtn.disabled = i <= 0;
-    nextBtn.firstChild.textContent = step && i + 1 >= steps.length ? 'Finished system' : 'Next';
+    const last = !!step && i + 1 >= steps.length;
+    nextBtn.firstChild.textContent = last ? 'Finished system' : 'Next';
+    // on the last step Next already reads "Finished system": one button with those words, not two
+    doneBtn.hidden = last;
+    nav.classList.toggle('is-last', last);
     if (step) renderCard(step);
     else renderIntro();
     const showList = !step || listOpen;

@@ -1,7 +1,7 @@
 // My site: how the model is set to one spring. One slider per site value, with
 // exact feet-and-inches entry, a "Measured" tick per value, named sites saved on
 // the device, the manual's site questions, sharing with no server, and the
-// sizes the manual gives no number for. A placeholder is never shown as a fact:
+// sizes the model picks (inside the manual's range, or where the manual gives no number). A placeholder is never shown as a fact:
 // every value carries its status until the owner ticks it as measured.
 
 import { h, icon, ICONS, setKids, statusChip, toggle, debounce, guardRange } from '../dom.js';
@@ -274,7 +274,16 @@ export function createSitePanel(app) {
     g.count = h('span', { class: 'fine' });
     g.el = h('details', { class: 'group vgroup' }, h('summary', null, h('span', { class: 'group-title' }, g.title), g.count), h('div', { class: 'vrows' }, g.defs.map(valueRow)));
   }
-  const designRows = h('div', { class: 'vrows' }, design.map(valueRow));
+  // Two kinds of size, kept apart: a pick inside a range the manual gives is not a size the manual is silent on.
+  const fromManual = (d) => !!(d.slider && d.slider.from === 'manual');
+  const picks = design.filter(fromManual);
+  const noNumber = design.filter((d) => !fromManual(d));
+  const designRows = h(
+    'div',
+    { class: 'vrows' },
+    picks.length ? [h('h4', { class: 'vsub' }, 'The manual gives a range. The model picks a size inside it'), picks.map(valueRow)] : null,
+    noNumber.length ? [h('h4', { class: 'vsub' }, 'The manual gives a rule but no number'), h('p', { class: 'fine' }, 'The size here is the model’s default, not a build size.'), noNumber.map(valueRow)] : null,
+  );
   const resetBtn = h(
     'button',
     {
@@ -365,7 +374,7 @@ export function createSitePanel(app) {
     // Which values were moved is said by name, and stays on screen until it is read.
     infoDialog({
       title: `Loaded as "${out.site.name}"`,
-      text: `${n === 1 ? 'One value was' : `${n} values were`} outside the range this model draws. ${n === 1 ? 'It was' : 'Each was'} moved to the nearest end of its range, and ${n === 1 ? 'is' : 'none is'} marked as measured${n === 1 ? ' no longer' : ''}: check ${n === 1 ? 'it' : 'them'} against your notes.`,
+      text: `${n === 1 ? 'One value was' : `${n} values were`} outside the range this model draws. ${n === 1 ? 'It was' : 'Each was'} moved to the nearest end of its range, and ${n === 1 ? 'its Measured tick was' : 'their Measured ticks were'} cleared: check ${n === 1 ? 'it' : 'them'} against your notes.`,
       lines: out.notes,
     });
   }
@@ -431,7 +440,7 @@ export function createSitePanel(app) {
 
   const designSummary = h('span', { class: 'fine' });
   const storedNote = h('p', { class: 'fine' });
-  const designGroup = h('details', { class: 'group' }, h('summary', null, h('span', { class: 'group-title' }, 'Sizes the manual gives no number for'), designSummary), h('p', { class: 'fine' }, 'The model needs a size to draw these parts. Where the manual gives a rule but no number, the size here is the model’s default, not a build size. Where the manual does give a range, it is shown.'), designRows);
+  const designGroup = h('details', { class: 'group' }, h('summary', null, h('span', { class: 'group-title' }, 'Sizes the model picks'), designSummary), h('p', { class: 'fine' }, 'The model needs a size to draw these parts. None of them is a measurement of your site.'), designRows);
   const el = h(
     'div',
     { class: 'panel panel-site' },

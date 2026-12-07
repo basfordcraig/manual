@@ -1,29 +1,41 @@
 # QA screenshots
 
-Made by `npm run qa` (scripts/qa-screenshots.mjs) on 2026-12-06, from the built app in `dist/` (version 1.0.0).
+Made by `npm run qa` (scripts/qa-screenshots.mjs) on 2026-12-07, from the built app in `dist/` (version 1.0.0).
 A hidden Chromium 158.0.8127.88 taps the real buttons, switches and sliders. Phone pictures are 412 x 915 CSS px at device scale factor 2 (824 x 1830 px files); each landscape and desktop picture says its own size.
 Before each picture the script waits until no model is being built and no camera move is under way, draws one more frame, and checks that the 3D canvas holds a picture.
 
-**This run:** 189 pictures, 0 console or page errors, 0 other failures, 0 console warnings, 17 notes. Took 1167 s.
+**This run:** 192 pictures, 0 console or page errors, 0 other failures, 0 console warnings, 16 notes. Took 1380 s.
 
 The pictures are what the app drew. Whether the drawing is right is for a person to judge: the notes at the end list what the script measured (labels on top of each other, labels under a bar, small tap targets), not what looks wrong.
+
+## 00. The first visit, and what Reset goes back to
+
+| Picture | What it shows |
+| --- | --- |
+| [00-01-first-visit.png](00-01-first-visit.png) | A very first visit, nothing remembered: the collection works, cut open at the corner, close on the bed, with name tags on the main parts and a one-line hint. |
+| [00-02-first-visit-moved-away.png](00-02-first-visit-moved-away.png) | The same visit after the hint was put away, the model turned by hand and "Whole site" chosen (before Reset). |
+| [00-03-reset-goes-back-to-the-first-view.png](00-03-reset-goes-back-to-the-first-view.png) | After the Reset button: back to the first view (collection works, corner cutaway, name tags). The hint stays away. |
+| [00-04-first-view-with-a-panel-open.png](00-04-first-view-with-a-panel-open.png) | The first view with a panel open (Steps): the name tags that still fit above the panel. |
+| [00-05-first-visit-dark.png](00-05-first-visit-dark.png) | A first visit with the phone set to dark. |
+| [00-06-first-visit-landscape.png](00-06-first-visit-landscape.png) | A first visit with the phone on its side (915 x 412). |
+| [00-07-first-visit-desktop.png](00-07-first-visit-desktop.png) | A first visit on a desktop (1280 x 800). |
 
 ## 01. View buttons at both zoom levels
 
 | Picture | What it shows |
 | --- | --- |
-| [01-01-view-works-3d.png](01-01-view-works-3d.png) | 3D view at the "Collection works" zoom. Finished system, nothing switched on. |
-| [01-02-view-works-top.png](01-02-view-works-top.png) | Top view, straight down at the "Collection works" zoom. Finished system, nothing switched on. |
-| [01-03-view-works-side.png](01-03-view-works-side.png) | Side view at the "Collection works" zoom. Finished system, nothing switched on. |
-| [01-04-view-works-front.png](01-04-view-works-front.png) | Front view, looking uphill at the "Collection works" zoom. Finished system, nothing switched on. |
-| [01-05-view-works-turned-by-hand.png](01-05-view-works-turned-by-hand.png) | The model turned by hand (a drag) at the "Collection works" zoom, before Reset. |
-| [01-06-view-works-reset.png](01-06-view-works-reset.png) | After the Reset button, pressed at the "Collection works" zoom with the model turned by hand. |
-| [01-07-view-site-3d.png](01-07-view-site-3d.png) | 3D view at the "Whole site" zoom. Finished system, nothing switched on. |
-| [01-08-view-site-top.png](01-08-view-site-top.png) | Top view, straight down at the "Whole site" zoom. Finished system, nothing switched on. |
-| [01-09-view-site-side.png](01-09-view-site-side.png) | Side view at the "Whole site" zoom. Finished system, nothing switched on. |
-| [01-10-view-site-front.png](01-10-view-site-front.png) | Front view, looking uphill at the "Whole site" zoom. Finished system, nothing switched on. |
-| [01-11-view-site-turned-by-hand.png](01-11-view-site-turned-by-hand.png) | The model turned by hand (a drag) at the "Whole site" zoom, before Reset. |
-| [01-12-view-site-reset.png](01-12-view-site-reset.png) | After the Reset button, pressed at the "Whole site" zoom with the model turned by hand. |
+| [01-01-view-works-3d.png](01-01-view-works-3d.png) | 3D view at the "Collection works" zoom. Finished system, no cut, nothing switched on. |
+| [01-02-view-works-top.png](01-02-view-works-top.png) | Top view, straight down at the "Collection works" zoom. Finished system, no cut, nothing switched on. |
+| [01-03-view-works-side.png](01-03-view-works-side.png) | Side view at the "Collection works" zoom. Finished system, no cut, nothing switched on. |
+| [01-04-view-works-front.png](01-04-view-works-front.png) | Front view, looking uphill at the "Collection works" zoom. Finished system, no cut, nothing switched on. |
+| [01-05-view-works-turned-by-hand.png](01-05-view-works-turned-by-hand.png) | The model turned by hand (a drag) at the "Collection works" zoom. |
+| [01-06-view-works-3d-again.png](01-06-view-works-3d-again.png) | After the "3D" button, pressed at the "Collection works" zoom with the model turned by hand: back on the named view. |
+| [01-07-view-site-3d.png](01-07-view-site-3d.png) | 3D view at the "Whole site" zoom. Finished system, no cut, nothing switched on. |
+| [01-08-view-site-top.png](01-08-view-site-top.png) | Top view, straight down at the "Whole site" zoom. Finished system, no cut, nothing switched on. |
+| [01-09-view-site-side.png](01-09-view-site-side.png) | Side view at the "Whole site" zoom. Finished system, no cut, nothing switched on. |
+| [01-10-view-site-front.png](01-10-view-site-front.png) | Front view, looking uphill at the "Whole site" zoom. Finished system, no cut, nothing switched on. |
+| [01-11-view-site-turned-by-hand.png](01-11-view-site-turned-by-hand.png) | The model turned by hand (a drag) at the "Whole site" zoom. |
+| [01-12-view-site-3d-again.png](01-12-view-site-3d-again.png) | After the "3D" button, pressed at the "Whole site" zoom with the model turned by hand: back on the named view. |
 
 ## 02. The four cross sections
 
@@ -44,6 +56,7 @@ The pictures are what the app drew. Whether the drawing is right is for a person
 | [02-13-section-cross-past-the-wall.png](02-13-section-cross-past-the-wall.png) | Crosswise cut moved with the slider: at the downhill end of the slider (past the wall). The panel reads "28 ft 6 in downhill of the eye". |
 | [02-14-section-level-at-the-flat-spot.png](02-14-section-level-at-the-flat-spot.png) | Level cut moved with the slider. The panel reads "Level with the flat spot". |
 | [02-15-section-length-turned-by-hand.png](02-15-section-length-turned-by-hand.png) | Lengthwise cut with the model turned by hand: the cut face seen from another side. |
+| [02-16-section-length-face-the-cut.png](02-16-section-length-face-the-cut.png) | After "Face the cut" in the Sections panel: the camera is back square-on to the cut face. |
 
 ## 03. The first card: Stage 1 and the New York approval check
 
@@ -100,9 +113,9 @@ The pictures are what the app drew. Whether the drawing is right is for a person
 | [04-40-step-6-1-trench.png](04-40-step-6-1-trench.png) | Step 6-1: Stage 6 (Run the supply line), "Trench". Steps panel open with the step text. The step asks for: side, length, frost. |
 | [04-41-step-6-1-trench-panel-closed.png](04-41-step-6-1-trench-panel-closed.png) | Step 6-1 again with the panel closed: the step bar (Back, name, Next) and the model on the whole screen. |
 | [04-42-step-6-2-pipe.png](04-42-step-6-2-pipe.png) | Step 6-2: Stage 6 (Run the supply line), "Pipe". Steps panel open with the step text. The step asks for: 3d, length. |
-| [04-43-step-6-3-grade.png](04-43-step-6-3-grade.png) | Step 6-3: Stage 6 (Run the supply line), "Grade". Steps panel open with the step text. The step asks for: side, length, frost. |
-| [04-44-step-6-4-bedding.png](04-44-step-6-4-bedding.png) | Step 6-4: Stage 6 (Run the supply line), "Bedding". Steps panel open with the step text. The step asks for: 3d, length. |
-| [04-45-step-6-5-raw-water-tap.png](04-45-step-6-5-raw-water-tap.png) | Step 6-5: Stage 6 (Run the supply line), "Raw water tap". Steps panel open with the step text. The step asks for: 3d, length. |
+| [04-43-step-6-3-grade.png](04-43-step-6-3-grade.png) | Step 6-3: Stage 6 (Run the supply line), "Grade". Steps panel open with the step text. The step asks for: side, length, water, dimensions. |
+| [04-44-step-6-4-bedding.png](04-44-step-6-4-bedding.png) | Step 6-4: Stage 6 (Run the supply line), "Bedding". Steps panel open with the step text. The step asks for: 3d, corner, frost. |
+| [04-45-step-6-5-raw-water-tap.png](04-45-step-6-5-raw-water-tap.png) | Step 6-5: Stage 6 (Run the supply line), "Raw water tap". Steps panel open with the step text. The step asks for: 3d, none. |
 | [04-46-step-7-1-protect.png](04-46-step-7-1-protect.png) | Step 7-1: Stage 7 (Finish), "Protect". Steps panel open with the step text. The step asks for: top, none. |
 | [04-47-step-7-1-protect-panel-closed.png](04-47-step-7-1-protect-panel-closed.png) | Step 7-1 again with the panel closed: the step bar (Back, name, Next) and the model on the whole screen. |
 | [04-48-step-7-2-record.png](04-48-step-7-2-record.png) | Step 7-2: Stage 7 (Finish), "Record". Steps panel open with the step text. The step asks for: 3d, none. |
@@ -129,29 +142,23 @@ The pictures are what the app drew. Whether the drawing is right is for a person
 | [05-13-my-site-panel.png](05-13-my-site-panel.png) | The My site panel at the defaults. As it opens: the model stays visible above it. |
 | [05-14-my-site-panel-tall-1.png](05-14-my-site-panel-tall-1.png) | The My site panel at the defaults. Panel dragged tall, top of the list. |
 | [05-15-my-site-panel-tall-2.png](05-15-my-site-panel-tall-2.png) | The My site panel at the defaults. Panel dragged tall, scrolled down (page 2). |
-| [05-16-my-site-panel-tall-3.png](05-16-my-site-panel-tall-3.png) | The My site panel at the defaults. Panel dragged tall, scrolled down (page 3). |
-| [05-17-my-site-panel-tall-4.png](05-17-my-site-panel-tall-4.png) | The My site panel at the defaults. Panel dragged tall, scrolled down (page 4). |
-| [05-18-my-site-panel-tall-5.png](05-18-my-site-panel-tall-5.png) | The My site panel at the defaults. Panel dragged tall, scrolled down (page 5). |
-| [05-19-my-site-panel-tall-6.png](05-19-my-site-panel-tall-6.png) | The My site panel at the defaults. Panel dragged tall, scrolled down (page 6). |
-| [05-20-my-site-panel-tall-7.png](05-20-my-site-panel-tall-7.png) | The My site panel at the defaults. Panel dragged tall, scrolled down (page 7). |
-| [05-21-my-site-panel-tall-8.png](05-21-my-site-panel-tall-8.png) | The My site panel at the defaults. Panel dragged tall, scrolled down (page 8). |
-| [05-22-my-site-box-height-lowered.png](05-22-my-site-box-height-lowered.png) | My site after the Box height value was stepped down to 4 ft with its minus button (a new saved site is made; the defaults stay). |
-| [05-23-checks-panel-with-a-failure.png](05-23-checks-panel-with-a-failure.png) | The Checks panel with Box height at 4 ft: failing check(s) 9, 12, 15. |
-| [05-24-checks-failed-check-tapped.png](05-24-checks-failed-check-tapped.png) | A failed check tapped: it opens, and the parts involved are highlighted and centred in the model above. |
-| [05-25-checks-failed-check-tapped-tall.png](05-25-checks-failed-check-tapped-tall.png) | The same failed check with the panel dragged tall: its sentence, the manual quote and the part chips. |
-| [05-26-checks-failed-check-model.png](05-26-checks-failed-check-model.png) | The model after the failed check was tapped, panel closed: the highlighted parts. |
-| [05-27-mistake-ditch-aimed-at-the-spring.png](05-27-mistake-ditch-aimed-at-the-spring.png) | "Right and wrong": a ditch aimed at the spring, switched on in the Checks panel. Failing check(s): 14. Panel closed. |
-| [05-28-mistake-ditch-aimed-at-the-spring-checks.png](05-28-mistake-ditch-aimed-at-the-spring-checks.png) | The Checks panel while that mistake is shown. |
-| [05-29-mistake-blocked-pipe.png](05-29-mistake-blocked-pipe.png) | "Right and wrong": a blocked pipe that dams the spring, switched on in the Checks panel. Failing check(s): 6. Panel closed. |
-| [05-30-mistake-blocked-pipe-checks.png](05-30-mistake-blocked-pipe-checks.png) | The Checks panel while that mistake is shown. |
-| [05-31-mistakes-off-again.png](05-31-mistakes-off-again.png) | After "Show it right": back to the finished system. |
-| [05-32-part-card-cutoffwall.png](05-32-part-card-cutoffwall.png) | A part card, opened by tapping the part on the cut face: "Cutoff wall (dam)". The part is highlighted in the model. |
-| [05-33-part-card-cutoffwall-tall-1.png](05-33-part-card-cutoffwall-tall-1.png) | The "Cutoff wall (dam)" card with the panel dragged tall: what it does, size, sizes in the model now, status. |
-| [05-34-part-card-cutoffwall-tall-2.png](05-34-part-card-cutoffwall-tall-2.png) | The "Cutoff wall (dam)" card scrolled down (page 2): material note and where it is in the manual. |
-| [05-35-part-card-cutoffwall-tall-3.png](05-35-part-card-cutoffwall-tall-3.png) | The "Cutoff wall (dam)" card scrolled down (page 3): material note and where it is in the manual. |
-| [05-36-double-tap-soilcover.png](05-36-double-tap-soilcover.png) | After a double tap on "Soil cover" in the upper half of the screen: the camera centres on the spot, and the part's card is open. |
-| [05-37-double-tap-low-gravelbed.png](05-37-double-tap-low-gravelbed.png) | After a double tap on "Gravel bed" in the lower half of the screen: the first tap opened the card; the camera did NOT centre on the part. |
-| [05-38-part-card-collector-pipe-tall.png](05-38-part-card-collector-pipe-tall.png) | The "Collector pipe" card, opened from the Layers list, panel dragged tall. |
+| [05-16-my-site-box-height-lowered.png](05-16-my-site-box-height-lowered.png) | My site after the Box height value was stepped down to 4 ft with its minus button (a new saved site is made; the defaults stay). |
+| [05-17-checks-panel-with-a-failure.png](05-17-checks-panel-with-a-failure.png) | The Checks panel with Box height at 4 ft: failing check(s) 9, 12. |
+| [05-18-checks-failed-check-tapped.png](05-18-checks-failed-check-tapped.png) | A failed check tapped: it opens, and the parts involved are highlighted and centred in the model above. |
+| [05-19-checks-failed-check-tapped-tall.png](05-19-checks-failed-check-tapped-tall.png) | The same failed check with the panel dragged tall: its sentence, the manual quote and the part chips. |
+| [05-20-checks-failed-check-model.png](05-20-checks-failed-check-model.png) | The model after the failed check was tapped, panel closed: the highlighted parts. |
+| [05-21-mistake-ditch-aimed-at-the-spring.png](05-21-mistake-ditch-aimed-at-the-spring.png) | "Right and wrong": a ditch aimed at the spring, switched on in the Checks panel. Failing check(s): 14. Panel closed. |
+| [05-22-mistake-ditch-aimed-at-the-spring-checks.png](05-22-mistake-ditch-aimed-at-the-spring-checks.png) | The Checks panel while that mistake is shown. |
+| [05-23-mistake-blocked-pipe.png](05-23-mistake-blocked-pipe.png) | "Right and wrong": a blocked pipe that dams the spring, switched on in the Checks panel. Failing check(s): 6. Panel closed. |
+| [05-24-mistake-blocked-pipe-checks.png](05-24-mistake-blocked-pipe-checks.png) | The Checks panel while that mistake is shown. |
+| [05-25-mistakes-off-again.png](05-25-mistakes-off-again.png) | After "Show it right": back to the finished system. |
+| [05-26-part-card-cutoffwall.png](05-26-part-card-cutoffwall.png) | A part card, opened by tapping the part on the cut face: "Cutoff wall (dam)". The part is highlighted in the model. |
+| [05-27-part-card-cutoffwall-tall-1.png](05-27-part-card-cutoffwall-tall-1.png) | The "Cutoff wall (dam)" card with the panel dragged tall: what it does, size, sizes in the model now, status. |
+| [05-28-part-card-cutoffwall-tall-2.png](05-28-part-card-cutoffwall-tall-2.png) | The "Cutoff wall (dam)" card scrolled down (page 2): material note and where it is in the manual. |
+| [05-29-part-card-cutoffwall-tall-3.png](05-29-part-card-cutoffwall-tall-3.png) | The "Cutoff wall (dam)" card scrolled down (page 3): material note and where it is in the manual. |
+| [05-30-double-tap-soilcover.png](05-30-double-tap-soilcover.png) | After a double tap on "Soil cover" in the upper half of the screen: the camera centres on the spot, and the part's card is open. |
+| [05-31-double-tap-low-gravelbed.png](05-31-double-tap-low-gravelbed.png) | After a double tap on "Gravel bed" in the lower half of the screen: the first tap opened the card, and the camera moved. |
+| [05-32-part-card-collector-pipe-tall.png](05-32-part-card-collector-pipe-tall.png) | The "Collector pipe" card, opened from the Layers list, panel dragged tall. |
 
 ## 06. Switches: Dimensions, Water, Runoff, Frost, See-through
 
@@ -210,13 +217,14 @@ The pictures are what the app drew. Whether the drawing is right is for a person
 | [08-03-about-card-tall-2.png](08-03-about-card-tall-2.png) | The About card: a learning aid, not an engineered design, and the manual’s opening warnings. Panel dragged tall, scrolled down (page 2). |
 | [08-04-about-card-tall-3.png](08-04-about-card-tall-3.png) | The About card: a learning aid, not an engineered design, and the manual’s opening warnings. Panel dragged tall, scrolled down (page 3). |
 | [08-05-about-card-tall-4.png](08-05-about-card-tall-4.png) | The About card: a learning aid, not an engineered design, and the manual’s opening warnings. Panel dragged tall, scrolled down (page 4). |
-| [08-06-dark-theme-about.png](08-06-dark-theme-about.png) | Dark theme, just switched on in the About card ("Light or dark"). |
-| [08-07-dark-theme-3d.png](08-07-dark-theme-3d.png) | Dark theme: finished system, 3D view, "Collection works" zoom. |
-| [08-08-dark-theme-sections-panel.png](08-08-dark-theme-sections-panel.png) | Dark theme: lengthwise cut with Dimensions on, Sections panel open. |
-| [08-09-dark-theme-lengthwise-cut.png](08-09-dark-theme-lengthwise-cut.png) | Dark theme: lengthwise cut with Dimensions on, panel closed. |
-| [08-10-dark-theme-water-side.png](08-10-dark-theme-water-side.png) | Dark theme: lengthwise cut, Water on, Side view. |
-| [08-11-dark-theme-checks.png](08-11-dark-theme-checks.png) | Dark theme: the Checks panel. |
-| [08-12-dark-theme-step.png](08-12-dark-theme-step.png) | Dark theme: a build step (2-1) with the Steps panel open. |
+| [08-06-about-card-tall-5.png](08-06-about-card-tall-5.png) | The About card: a learning aid, not an engineered design, and the manual’s opening warnings. Panel dragged tall, scrolled down (page 5). |
+| [08-07-dark-theme-about.png](08-07-dark-theme-about.png) | Dark theme, just switched on in the About card ("Light or dark"). |
+| [08-08-dark-theme-3d.png](08-08-dark-theme-3d.png) | Dark theme: finished system, 3D view, "Collection works" zoom. |
+| [08-09-dark-theme-sections-panel.png](08-09-dark-theme-sections-panel.png) | Dark theme: lengthwise cut with Dimensions on, Sections panel open. |
+| [08-10-dark-theme-lengthwise-cut.png](08-10-dark-theme-lengthwise-cut.png) | Dark theme: lengthwise cut with Dimensions on, panel closed. |
+| [08-11-dark-theme-water-side.png](08-11-dark-theme-water-side.png) | Dark theme: lengthwise cut, Water on, Side view. |
+| [08-12-dark-theme-checks.png](08-12-dark-theme-checks.png) | Dark theme: the Checks panel. |
+| [08-13-dark-theme-step.png](08-13-dark-theme-step.png) | Dark theme: a build step (2-1) with the Steps panel open. |
 
 ## 09. Landscape phone and desktop
 
@@ -234,7 +242,7 @@ The pictures are what the app drew. Whether the drawing is right is for a person
 
 | Picture | What it shows |
 | --- | --- |
-| [10-01-my-site-sizes-the-manual-gives-no-number-for.png](10-01-my-site-sizes-the-manual-gives-no-number-for.png) | My site, the folded group "Sizes the manual gives no number for" opened (panel dragged tall). |
+| [10-01-my-site-sizes-the-model-picks.png](10-01-my-site-sizes-the-model-picks.png) | My site, the folded group "Sizes the model picks" opened (panel dragged tall). |
 | [10-02-my-site-share-and-back-up.png](10-02-my-site-share-and-back-up.png) | My site, the folded group "Share and back up" opened (panel dragged tall). |
 | [10-03-typed-value-refused.png](10-03-typed-value-refused.png) | The "type an exact value" box for the box distance, with 99 ft typed: refused with "Outside the range this model draws: 8 ft to 40 ft". |
 | [10-04-typed-value-set.png](10-04-typed-value-set.png) | After typing 22 ft 6 in: the row reads "22 ft 6 in", a saved site was made, and the model is redrawn. |
@@ -243,7 +251,7 @@ The pictures are what the app drew. Whether the drawing is right is for a person
 | [10-07-site-sheet.png](10-07-site-sheet.png) | The Site sheet page as it opens on the phone, with its Print button. |
 | [10-08-site-sheet-as-printed.png](10-08-site-sheet-as-printed.png) | The Site sheet under the browser's print rules (print media), whole page in one picture. On paper: top bar hidden, tab bar hidden, 3D canvas hidden, Print button hidden. |
 | [10-09-keyboard-focus.png](10-09-keyboard-focus.png) | Keyboard only, desktop: Top view chosen with Enter, Checks opened with Enter, then Tab once: where the focus ring is. |
-| [10-10-section-chosen-under-a-tall-panel.png](10-10-section-chosen-under-a-tall-panel.png) | The lengthwise cut chosen while the Sections panel was dragged tall, then the panel closed. The camera stands 8.1 times as far away as when the same cut is chosen with the panel at its usual height. |
+| [10-10-section-chosen-under-a-tall-panel.png](10-10-section-chosen-under-a-tall-panel.png) | The lengthwise cut chosen while the Sections panel was dragged tall, then the panel closed. The camera stands 1.0 times as far away as when the same cut is chosen with the panel at its usual height. |
 | [10-11-no-3d-graphics.png](10-11-no-3d-graphics.png) | What a device with no 3D graphics gets (the app opened with ?noWebGL=1): a plain message in place of the model. |
 | [10-12-no-3d-graphics-checks.png](10-12-no-3d-graphics-checks.png) | No 3D graphics: the Checks panel still opens and works. |
 
@@ -273,22 +281,21 @@ None.
 ## Notes measured on the way
 
 - Failed check tapped: highlighted parts inlet, overflow, collectorPipe, springBox; name tags on screen: Inlet, Overflow, Spring box.
-- Double tap on "Gravel bed" low on the phone screen at (160, 517), 120 ms between the taps: the camera did NOT move. The card opened by the first tap covers that spot, so the second tap lands on the card.
-- Dimensions on at the works zoom, 3D, no cut: 3 of 30 dimension labels on screen.
+- Double tap on "Gravel bed" low on the phone screen at (220, 523), 120 ms between the taps: the camera moved. The card opened by the first tap covers that spot, so the second tap lands on the card.
+- Dimensions on at the works zoom, 3D, no cut: 6 of 30 dimension labels on screen.
 - Dimensions on with the lengthwise cut: 5 of 30 dimension labels on screen.
-- Dimensions on, lengthwise cut, Side view: 6 of 30 dimension labels on screen.
-- Dimensions on with a panel open: 4 of 30 dimension labels on screen.
-- Dimensions on at the whole-site zoom: 2 of 30 dimension labels on screen.
+- Dimensions on, lengthwise cut, Side view: 7 of 30 dimension labels on screen.
+- Dimensions on with a panel open: 6 of 30 dimension labels on screen.
+- Dimensions on at the whole-site zoom: 3 of 30 dimension labels on screen.
 - Peel order (slider 1 to 8): Top of the soil cover > Second membrane > Backfill > Clay cap > Membrane > Gravel bed > Cutoff wall (dam), Collector pipe, Solid pipe through the wall > Undisturbed soil, Spring box, Diversion ditch and berm.
 - Landscape step picture is step 4-3.
-- Desktop, lengthwise cut, Dimensions on: 11 of 30 dimension labels on screen.
+- Desktop, lengthwise cut, Dimensions on: 12 of 30 dimension labels on screen.
 - Desktop step picture is step 4-7.
 - Site sheet: the Print button asks the browser to print (window.print called once). The print dialog itself cannot be shown by a hidden browser.
-- Site sheet under print rules: the sheet's text is 7326 px tall; the printed page is 7326 px tall (page body overflow: visible). If the second number is much smaller, the printout is cut off after the first screenful.
+- Site sheet under print rules: the sheet's text is 7414 px tall; the printed page is 7414 px tall (page body overflow: visible). If the second number is much smaller, the printout is cut off after the first screenful.
 - Keyboard: 40 presses of Tab from a fresh page reach, in order: Collection works > Whole site > 3D view > Top view > Side view > Front, looking uphill > Reset the view > ShowingFinished system > Dimensions > Water > Runoff > Frost > See-through > Steps > Layers > Sections > My site > Checks > About > Collection works > Whole site > 3D view > …. Controls with no visible focus ring: 0 of 38.
 - Keyboard: the 3D canvas has tabindex=null, role=null, aria-label="Interactive 3D model". Arrow keys on it do NOT turn the model (the view buttons are the keyboard way to change the view).
 - Screen reader basics (read from the page, not heard): page language "en", 1 main heading, landmarks: header, section, nav; 3 live regions; controls with no name: none. The 3D picture itself has no text alternative beyond the panels.
-- A section chosen while the panel is dragged tall is framed for the strip left above the panel, and stays that way after the panel is closed: camera distance 642 against 80 with the panel at its usual height (8.1 times as far). The "Collection works" button still shows as pressed. Picture: section-chosen-under-a-tall-panel.
 
 ## Tap targets under 44 px
 

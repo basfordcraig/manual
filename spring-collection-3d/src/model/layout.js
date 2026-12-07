@@ -705,12 +705,28 @@ export function buildLayout(spec, siteIn, stateIn, opts) {
       }
     }
     if (any) {
+      // One fill level for each grid square: the level of the hollow at its corners.
+      // A square on the rim also has corners outside the hollow. Where the ground at
+      // one of those is lower (the side the hollow spills to), the fill stops at that
+      // ground: it never stands as a lip above the ground the water runs away over.
+      const cell = new Float64Array(nx * nz).fill(-Infinity);
+      for (let k = 0; k < nz - 1; k++) {
+        for (let i = 0; i < nx - 1; i++) {
+          const c = k * nx + i;
+          let lv = -Infinity;
+          let low = Infinity;
+          for (const q of [c, c + 1, c + nx, c + nx + 1]) {
+            if (level[q] > lv) lv = level[q];
+            if (level[q] === -Infinity && banked[q] < low) low = banked[q];
+          }
+          cell[c] = Math.min(lv, low);
+        }
+      }
       padHollow = (x, z) => {
         const i = Math.floor((x - gx0) / h);
         const k = Math.floor((z - gz0) / h);
         if (i < 0 || k < 0 || i >= nx - 1 || k >= nz - 1) return -Infinity;
-        const c = k * nx + i;
-        return Math.max(level[c], level[c + 1], level[c + nx], level[c + nx + 1]);
+        return cell[k * nx + i];
       };
     }
   }

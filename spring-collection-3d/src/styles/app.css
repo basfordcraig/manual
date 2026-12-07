@@ -234,7 +234,7 @@ p {
 }
 .stepchip-k {
   display: block;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--soft);
   text-transform: uppercase;
@@ -243,32 +243,15 @@ p {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* the step name may take two lines; only a third is cut */
+/* the step name may take two lines; only a third is cut. A line breaks between words, never inside one,
+   unless a single word is wider than the chip */
 .stepchip-t {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  overflow-wrap: anywhere;
-}
-/* with the close button beside it the chip is narrow: the stage goes on the first line of the name */
-.stepchip-box.has-x .stepchip-k {
-  display: inline;
-  margin-right: 4px;
-  white-space: nowrap;
-}
-.stepchip-box.has-x .stepchip-t {
-  display: inline;
-}
-.stepchip-box.has-x .stepchip {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  align-content: center;
+  overflow-wrap: break-word;
 }
 .stepchip-x {
   flex: none;
@@ -422,7 +405,7 @@ p {
 }
 .stepbar-kicker {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--soft);
   font-weight: 600;
 }
@@ -464,7 +447,7 @@ p {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .tab-ico {
@@ -672,7 +655,7 @@ p {
   padding: 1px 8px 2px;
   border: 1.5px solid var(--soft);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.35;
   white-space: nowrap;
@@ -1217,7 +1200,7 @@ p {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -1837,6 +1820,10 @@ p {
   list-style: none;
   padding-left: 0;
 }
+/* room for a two-figure number ("10." to "15."): on paper the sheet has no padding of its own */
+.sheet-checks {
+  padding-left: 30px;
+}
 .sheet-checks .is-fail b {
   color: var(--fail);
 }
@@ -1937,7 +1924,7 @@ p {
     font-size: 12px;
   }
   .tab {
-    font-size: 10.5px;
+    font-size: 11.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2031,6 +2018,12 @@ p {
   padding-left: 8px;
   padding-right: 8px;
 }
+.step-nav.is-last {
+  grid-template-columns: 1fr auto 1fr;
+}
+.step-nav .step-exit[hidden] {
+  display: none;
+}
 .step-nav .step-exit {
   max-width: 92px;
   white-space: normal;
@@ -2083,4 +2076,28 @@ p {
   :root[data-text] .page-body > * {
     zoom: 1;
   }
+}
+
+/* Sections: back to facing the cut after the model was turned by hand */
+.btn-face {
+  margin-top: 8px;
+}
+/* My site: the two kinds of size the model picks */
+.vsub {
+  margin: 12px 0 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+/* Layers: a part with nothing drawn in the model as it stands */
+.layer-row.is-empty .layer-text,
+.layer-row.is-empty .swatch {
+  opacity: 0.5;
+}
+.layer-none {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+}
+.layer-none[hidden] {
+  display: none;
 }

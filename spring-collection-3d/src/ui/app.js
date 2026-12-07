@@ -373,7 +373,7 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     let changed = false;
     const dims = model.dims.map((d) => {
       const def = defs.get(d.specId);
-      if (!def) return d;
+      if (!def || d.derived) return d; // a worked-out size keeps the status of its least certain input
       const s = statusOfValue(spec, def, rec);
       if (s.key !== 'measured' && s.key !== 'changed') return d;
       changed = true;
@@ -545,6 +545,11 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     if (ui.nameTags && ((sec.mode && sec.mode !== before) || typeof sec.crossZ === 'number')) relabel();
     persist();
     app.emit('ui', { section: true });
+  };
+  /** Turn back to face the cut squarely, after the model has been turned by hand. */
+  app.faceCut = () => {
+    app.viewer.faceCut({ animate: true });
+    app.emit('ui', { zoom: true });
   };
   app.setNameTags = (on) => {
     ui.nameTags = !!on;

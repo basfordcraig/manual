@@ -21,6 +21,8 @@ export function createSectionsPanel(app) {
     MODES.map(([id, label, sub]) => (modeBtns[id] = h('button', { class: 'mode-btn', type: 'button', 'aria-pressed': 'false', onclick: () => app.setSection({ mode: id }) }, h('span', { class: 'mode-label' }, label), h('span', { class: 'mode-sub' }, sub)))),
   );
 
+  // After the model has been turned by hand: back to looking at the cut face squarely.
+  const faceBtn = h('button', { class: 'btn btn-block btn-face', type: 'button', onclick: () => app.faceCut() }, 'Face the cut');
   const crossOut = h('output', { class: 'slider-out' });
   const cross = h('input', { type: 'range', class: 'range', step: 0.25, 'aria-label': 'Crosswise cut position' });
   // A slider answers only to a sideways drag (a thumb scrolling the panel changes nothing), and
@@ -54,7 +56,7 @@ export function createSectionsPanel(app) {
   const levelBlock = h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Level cut: height'), levelOut), h('div', { class: 'range-row' }, level, pipeBtn), h('p', { class: 'fine' }, 'Dragging this one switches to the level cut.'));
 
   const key = h('div', { class: 'key-grid' });
-  const el = h('div', { class: 'panel panel-sections' }, modes, crossBlock, levelBlock, h('h3', { class: 'group-head' }, 'Key to the cut faces'), key, h('p', { class: 'fine' }, 'Each material has its own colour and its own pattern.'));
+  const el = h('div', { class: 'panel panel-sections' }, modes, faceBtn, crossBlock, levelBlock, h('h3', { class: 'group-head' }, 'Key to the cut faces'), key, h('p', { class: 'fine' }, 'Each material has its own colour and its own pattern.'));
 
   function ranges() {
     const r = (app.viewer && app.viewer.sectionRanges) || { crossZ: [-5, 30, 4], levelY: [-6, 7, -0.4] };
@@ -77,6 +79,7 @@ export function createSectionsPanel(app) {
     const sec = app.sectionNow();
     const r = ranges();
     for (const [id, b] of Object.entries(modeBtns)) b.setAttribute('aria-pressed', String(sec.mode === id));
+    faceBtn.disabled = sec.mode === 'none';
     const vs = (app.viewer && app.viewer.state && app.viewer.state.section) || {};
     cross.min = String(r.crossZ[0]);
     cross.max = String(r.crossZ[1]);

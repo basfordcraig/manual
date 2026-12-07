@@ -108,7 +108,17 @@ export function buildDims(L) {
   // than the least fall): a line along the pipe, with the data file's words for which it is
   {
     const ad = L.asDrawn.collectorFall;
-    add('collectorFall', 'collectorPipe', 'collectorFall', [0, inv(zCap), zCap], [0, inv(zW), zW], [-0.6, 0, 0], L.collector.slope, ['collector'], ad.text, { kind: 'slope', slopeAs: 'fallPerRun', basis: ad.basis, note: ad.note });
+    // Drawn following the tight layer, the fall shown IS the slope of the tight layer (a site value), so
+    // the line carries that number's status; drawn at the least fall, it is the model's own default.
+    const follows = ad.basis === 'tightLayer';
+    const inputs = follows ? ['collectorFall', 'tightSlope'] : ['collectorFall'];
+    add('collectorFall', 'collectorPipe', 'collectorFall', [0, inv(zCap), zCap], [0, inv(zW), zW], [-0.6, 0, 0], L.collector.slope, ['collector'], ad.text, {
+      kind: 'slope',
+      slopeAs: 'fallPerRun',
+      basis: ad.basis,
+      note: ad.note,
+      ...(follows ? { derived: true, inputs, status: leastCertain(spec, inputs), ruleStatus: statusOf(spec, 'collectorFall') } : {}),
+    });
   }
   // side slope of the cut: up the left bank, square to the foot of the bank, from the floor to the original ground
   {
@@ -148,13 +158,13 @@ export function buildDims(L) {
     // status of its least certain input, not "Published": only the minimum in
     // brackets is the manual's number.
     const tc = L.mound.thinnestCover;
-    const basis = ['coverDepth', 'moundSideSlope', 'depthToTightAtEye', 'tightSlope', 'cutLength', 'eyeToWall', 'hillSlope', 'slopeBelowBench', 'benchLength', 'benchWidth', 'swaleDepth', 'swaleWidth'];
+    const inputs = ['coverDepth', 'moundSideSlope', 'depthToTightAtEye', 'tightSlope', 'cutLength', 'eyeToWall', 'hillSlope', 'slopeBelowBench', 'benchLength', 'benchWidth', 'swaleDepth', 'swaleWidth'];
     const words = (entryOf(spec, 'coverDepth') || {}).dimText;
     const text = words ? fillText(words, { cover: formatFeetInches(tc.cover), min: formatFeetInches(rules.coverMin) }) : dimText(tc.cover, { bound: 'min' }, rules.coverMin);
     add('coverDepth', 'soilCover', 'coverDepth', [tc.at[0], gT, tc.at[1]], [tc.at[0], gT + tc.cover, tc.at[1]], [0.9, 0, 0], tc.cover, ['fillTop'], text, {
       derived: true,
-      basis,
-      status: leastCertain(spec, basis),
+      inputs,
+      status: leastCertain(spec, inputs),
       ruleStatus: statusOf(spec, 'coverMin'),
     });
   }

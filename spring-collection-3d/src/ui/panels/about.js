@@ -132,7 +132,7 @@ export function createAboutPanel(app) {
       h(
         'ul',
         { class: 'plain-list' },
-        Object.values(sources).map((s) => h('li', null, h('b', null, s.name), s.title && s.title !== s.name ? `: ${s.title}` : '', s.detail ? h('span', { class: 'fine block' }, s.detail) : null)),
+        Object.values(sources).map((s) => h('li', null, s.title && s.title.startsWith(s.name) ? [h('b', null, s.name), s.title.slice(s.name.length)] : [h('b', null, s.name), s.title && s.title !== s.name ? `: ${s.title}` : ''], s.detail ? h('span', { class: 'fine block' }, s.detail) : null)),
       ),
     ),
   );

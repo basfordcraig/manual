@@ -119,6 +119,27 @@ export function parseFtIn(feetText, inchText) {
   return f + i / 12;
 }
 
+/**
+ * A whole length typed in one go, the way people write it: 16' 6", 21 ft 3 in, 4 ft 7 1/2, or 10" alone.
+ * -> { feet, inches }, or null when the text is not of that kind (a bare number is not: it is feet).
+ */
+export function parseWholeLength(text) {
+  const s = String(text === null || text === undefined ? '' : text).trim();
+  if (!s) return null;
+  const m = /^(.*?\d)\s*(?:'|\u2019|\u2032|ft\.?|feet|foot)\s*(\d.*)$/i.exec(s);
+  if (m) {
+    const f = parseNumber(m[1]);
+    const i = parseWithUnit(m[2], 'in');
+    if (f !== null && i !== null && f >= 0 && i >= 0) return { feet: f, inches: i };
+    return null;
+  }
+  if (UNIT_MARKS.in.test(s) && !/^\s*$/.test(s.replace(UNIT_MARKS.in, ''))) {
+    const i = parseWithUnit(s, 'in');
+    if (i !== null && i >= 0) return { feet: 0, inches: i };
+  }
+  return null;
+}
+
 /** Split a value in feet into whole feet and inches (to 1/16 in) for the entry fields. */
 export function splitFtIn(ft) {
   const total = Math.round(Math.abs(ft) * 12 * 16) / 16;
@@ -157,7 +178,18 @@ export function readEntry(def, fields) {
   const s = sliderOf(def);
   let v;
   if (def.unit === 'ft' || def.unit === 'in') {
-    const ft = parseFtIn(fields.feet, fields.inches);
+    // a whole length typed into the first box (16' 6", 21 ft 3 in, 10") is read as written
+    const whole = parseWholeLength(fields.feet);
+    let ft;
+    if (whole) {
+      const second = String(fields.inches === null || fields.inches === undefined ? '' : fields.inches).trim();
+      const other = second === '' ? 0 : parseWithUnit(second, 'in');
+      // inches in both boxes that disagree: never guess which one was meant
+      if (other === null || (other !== 0 && Math.abs(other - whole.inches) > 1e-9)) {
+        return { ok: false, field: 'inches', message: 'Inches are in both boxes and they differ. Clear the second box, or type only feet in the first.' };
+      }
+      ft = whole.feet + whole.inches / 12;
+    } else ft = parseFtIn(fields.feet, fields.inches);
     if (ft === null) {
       // say which box could not be read, so the dialog can put the cursor back in it
       const field = parseWithUnit(fields.feet, 'ft') === null || parseWithUnit(fields.feet, 'ft') < 0 ? 'feet' : 'inches';

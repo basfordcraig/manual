@@ -114,7 +114,8 @@ function fallbackViewer(container, spec, themeName, why) {
     getCamera: () => null,
     dispose: () => root.remove(),
   };
-  for (const k of ['setModel', 'setVisible', 'setPeel', 'setExplode', 'setSeeThrough', 'setSection', 'setOverlays', 'setView', 'setZoomLevel', 'frame', 'focusPart', 'highlight', 'setCamera', 'resize', 'renderNow']) api[k] = noop;
+  for (const k of ['setModel', 'setVisible', 'setPeel', 'setExplode', 'setSeeThrough', 'setSection', 'setOverlays', 'setView', 'setZoomLevel', 'frame', 'focusPart', 'highlight', 'setCamera', 'resize', 'renderNow', 'faceCut']) api[k] = noop;
+  api.hasDrawable = () => true; // nothing is drawn here at all: no layer switch is greyed for it
   // keep the message in the part of the screen the bars and the open panel leave free
   api.setInsets = (i) => {
     const px = (v) => `${Math.max(0, Math.round(Number(v) || 0)) + 24}px`;
@@ -1763,6 +1764,9 @@ export function createViewer(container, opts = {}) {
     hasDrawable(partId) {
       if (entries.some((e) => e.partId === partId && !e.body.ghost)) return true;
       if (entries.some((e) => e.skins.some((sk) => sk.partId === partId))) return true;
+      // a marker or a dimension line of the part is hidden by its switch too (the eye, the cut, the box height)
+      const m = S.model;
+      if (m && ((m.markers || []).some((mk) => mk.partId === partId) || (m.dims || []).some((d) => d.partId === partId))) return true;
       return overlays.hasPart(partId);
     },
     get sectionRanges() {

@@ -195,12 +195,25 @@ async function setThings(page) {
   await tapOne(page, '.pill-frost');
   await tapOne(page, '.pill-see');
   await tapOne(page, '.tab[data-tab="sections"]');
-  await tapOne(page, page.locator('.mode-btn', { has: page.locator('.mode-label', { hasText: /^Corner cutaway$/ }) }));
+  await tapOne(page, page.locator('.mode-btn', { has: page.locator('.mode-label', { hasText: /^Level$/ }) }));
   await tapOne(page, '.tab[data-tab="layers"]');
   const helper = page.locator('.helper-row label.sw', { hasText: '6 ft person' });
   await helper.scrollIntoViewIfNeeded();
   await tapOne(page, helper);
   await tapOne(page, '.tab[data-tab="site"]');
+  // My site keeps its values in folded groups: open the two that hold the values changed here
+  for (const id of ['boxDistance', 'coverDepth']) {
+    const closed = await page.evaluate((sel) => {
+      const d = document.querySelector(sel).closest('details');
+      return !!d && !d.open;
+    }, `.vrow[data-id="${id}"]`);
+    if (closed) {
+      const sum = page.locator(`details:has(> .vrows .vrow[data-id="${id}"]) > summary`);
+      await sum.scrollIntoViewIfNeeded();
+      await tapOne(page, sum);
+      await sleep(150);
+    }
+  }
   const plus = page.locator('.vrow[data-id="boxDistance"] .nudge').nth(1);
   await plus.scrollIntoViewIfNeeded();
   await tapOne(page, plus);

@@ -1136,7 +1136,7 @@
             "text": "The fact sheet says a DEC-registered water well contractor installs it. NYSDOH counts springs as water well contracting.",
             "source": "NYSDOH Fact Sheet 5, NYSDOH Fact Sheet 6",
             "sources": ["nysdohFs5", "nysdohFs6"],
-            "sourceNote": "The first sentence is from the fact sheet named in the line above (NYSDOH Fact Sheet 5). The link in this line is NYSDOH Fact Sheet 6."
+            "sourceNote": "The first sentence is from the fact sheet named in the line above (NYSDOH Fact Sheet 5). In the manual, this line links to NYSDOH Fact Sheet 6."
           },
           {
             "name": "Self-install",
@@ -1970,12 +1970,12 @@
         {
           "id": "trenchInTight",
           "when": "Downhill of the wall, the trench for the pipe to the box goes below the top of the tight layer.",
-          "text": "Downhill of the wall, the trench for the pipe to the box cuts {trenchDepth} into the tight layer. The manual says of the tight layer: do not break through. It has no rule for the ground downhill of the wall, so the model takes the safer reading. In the model, use less fall to the box."
+          "text": "Downhill of the wall, the trench for the pipe to the box cuts {trenchDepth} into the tight layer. The manual says: do not break through. It has no rule downhill of the wall, so the model takes the safer reading. In the model, use less fall to the box."
         },
         {
           "id": "pitInTight",
           "when": "Downhill of the wall, the pit for the spring box goes below the top of the tight layer, but not through the layer as it is drawn.",
-          "text": "The pit for the spring box goes {pitDepth} into the tight layer. The manual says of the tight layer: do not break through. It has no rule for the box pit, so the model takes the safer reading. The depth and the slope of the tight layer are placeholders: measure on site."
+          "text": "The pit for the spring box goes {pitDepth} into the tight layer. The manual says: do not break through. It has no rule for the box pit, so the model takes the safer reading. The depth and the slope of the tight layer are placeholders: measure on site."
         },
         {
           "id": "pitThroughTight",
@@ -2000,7 +2000,7 @@
       "id": 3,
       "title": "The wall is a V, keyed in, level with the gravel",
       "pass": "The cutoff wall (dam) is a V with its point downhill. It is keyed {keyDepth} into the tight layer, and its top is level with the top of the gravel.",
-      "fail": "The cutoff wall (dam) is not right. Its point must be downhill, it must be keyed into the tight layer (now {keyDepth}), and its top must be level with the top of the gravel (now off by {topGap}).",
+      "fail": "The cutoff wall (dam) is not right. Its point must be downhill, it must be keyed into the tight layer (at its shallowest spot its bottom is now {keyWhere} the top of the tight layer), and its top must be level with the top of the gravel (now off by {topGap}).",
       "failReasons": [
         {
           "id": "pointNotDownhill",
@@ -2010,7 +2010,7 @@
         {
           "id": "notKeyed",
           "when": "The wall bottom is not below the top of the tight layer along its whole footprint.",
-          "text": "The cutoff wall (dam) is not keyed into the tight layer along its whole length (now {keyDepth}). It must go deep enough to prevent underflow (water passing under the wall)."
+          "text": "The cutoff wall (dam) is not keyed into the tight layer along its whole length: at its shallowest spot its bottom is {keyWhere} the top of the tight layer. It must go deep enough to prevent underflow (water passing under the wall)."
         },
         {
           "id": "topNotLevel",
@@ -2023,6 +2023,7 @@
       "manual": { "ref": "Dimensions at a glance, Cutoff wall shape", "quote": "A V seen from above: point downhill, wings into the hill", "source": "nrcsHandbook", "also": [{ "ref": "Stage 4, step 3", "quote": "Top of wall level with the top of the gravel.", "source": null }] },
       "values": {
         "keyDepth": "How far the wall goes into the tight layer.",
+        "keyWhere": "Where the bottom of the wall is at its shallowest spot, against the top of the tight layer, in words: \"6 in below\", \"4 in above\" or \"level with\".",
         "topGap": "Difference between the top of the wall and the top of the gravel."
       }
     },
@@ -2189,7 +2190,7 @@
         {
           "id": "pipeOutOfGround",
           "when": "Between the wall and the box, the top of the solid pipe is above the finished ground.",
-          "text": "The pipe from the wall comes out of the ground before it reaches the spring box. Its top is up to {pipeUp} above the finished ground. The manual has no rule for this: that this pipe stays buried is the model's own reading. In the model, give the pipe more fall, or move the box closer to the wall."
+          "text": "The pipe from the wall comes out of the ground before the spring box: its top is up to {pipeUp} above the finished ground. The manual has no rule for this: it is the model's own reading. In the model, give the pipe more fall, or move the box closer."
         }
       ],
       "parts": ["inlet", "overflow", "collectorPipe", "springBox"],
@@ -2291,8 +2292,8 @@
     {
       "id": 13,
       "title": "Overflow and drain reach daylight",
-      "pass": "The overflow and the drain both reach daylight (come out at the ground surface) downhill. The drain outfall (its open end) is {outfall} above ground.",
-      "fail": "The overflow or the drain does not reach daylight (come out at the ground surface) within {search} downhill, or the drain outfall (its open end) is not {need} above ground (now {outfall}).",
+      "pass": "The overflow and the drain both reach daylight (come out at the ground surface) downhill. The drain outfall (its open end) is {outfallWhere} the ground.",
+      "fail": "The overflow or the drain does not reach daylight (come out at the ground surface) within {search} downhill, or the drain outfall (its open end) is not {need} above ground (now {outfallWhere} the ground).",
       "failReasons": [
         {
           "id": "overflowNoDaylight",
@@ -2307,14 +2308,14 @@
         {
           "id": "outfallHeight",
           "when": "The drain outfall is not the manual height above the ground.",
-          "text": "The drain outfall (its open end) is {outfall} above ground. The manual says {need}."
+          "text": "The drain outfall (its open end) is {outfallWhere} the ground. The manual says {need} above ground."
         }
       ],
       "parts": ["overflow", "drain"],
       "manualRef": "Stage 5, step 4; Stage 5, step 6; Stage 5 drawings, label \"To daylight downhill\"",
       "manual": { "ref": "Stage 5, step 6", "quote": "At the lowest point, valve outside the box, screened outfall 6 inches above ground.", "source": "epaManual", "sources": ["epaManual", "kingCounty"], "also": [{ "ref": "Stage 5, step 4", "quote": "Screened end, emptying onto a rock apron.", "source": "ncState", "sources": ["ncState", "nrcs574", "epaManual"] }] },
       "values": {
-        "outfall": "Height of the drain outfall above the ground.",
+        "outfallWhere": "Where the drain outfall is against the ground, in words: \"6 in above\", \"2 in below\" or \"level with\".",
         "need": "The manual height (dims drainOutfallAboveGround).",
         "search": "How far downhill the model looks for daylight (drawn daylightSearch)."
       }
@@ -2323,7 +2324,7 @@
       "id": 14,
       "title": "The ditch carries runoff away from the spring",
       "pass": "The high point of the ditch is at the top center, {distance} above the spring (minimum {min}). Both arms run downhill, away from the spring, and end {endBelow} below the spring box. The berm is on the downhill edge. Runoff is never led toward the spring.",
-      "fail": "The ditch is wrong. Its high point must be at the top center, at least {min} above the spring (now {distance}). Both arms must run downhill, away from the spring, and end below the level of the spring box (the higher arm end is now {endWhere} the lowest part of the box). The berm goes on the downhill edge. Do not dig deep enough to uncover flowing groundwater (the ditch floor now cuts {tightCut} into the tight layer). Leave no low spots where water ponds (now {endPocket} at an arm end). Runoff is never led toward the spring.",
+      "fail": "The ditch is wrong. Its high point must be at the top center, at least {min} above the spring (now {distance}). Both arms must run downhill, away from the spring, and end below the level of the spring box (the higher arm end is now {endWhere} the lowest part of the box). The berm goes on the downhill edge. Do not dig deep enough to uncover flowing groundwater. Leave no low spots where water ponds. Runoff is never led toward the spring. Now: the ditch floor cuts {tightCut} into the tight layer at its deepest, and water would stand {endPocket} deep at an arm end.",
       "failReasons": [
         {
           "id": "highPointTooClose",

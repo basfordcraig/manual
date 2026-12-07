@@ -5,8 +5,8 @@ You can turn it, cut it open, peel it layer by layer, step through the build, an
 numbers from your own site to see what changes.
 
 **This is a learning aid, not an engineered design.** Every number on screen says where it comes
-from: published, judgment, no published number, placeholder, or Craig's description. Placeholders
-are not measurements. Check any number against the manual and its sources before building to it.
+from: published, judgment, no published number, placeholder, Craig's description, or drawn for
+illustration (all nine tags the app shows are listed in part 3). Placeholders are not measurements. Check any number against the manual and its sources before building to it.
 
 Everything in the model comes from the install manual (`spec/manual.md`). The manual is the single
 source of truth. Where the model had to pick a size the manual does not give, the app says so.
@@ -124,9 +124,12 @@ The two ways do not share saved sites. To move a site from one to the other, use
     check) comes first, then Stages 2 to 7. To leave the steps, tap **Finished system** (beside
     Back and Next, and first in the step list), or the X on the step name in the top bar.
   - **Layers**: every part with a switch, a "Peel" slider that removes layers from the top down,
-    "Pull apart", and the switch for the name tags on the cut faces.
+    "Pull apart", and the switch for the name tags on the cut faces. A part that is not in the
+    picture just now (not built yet at this step, or taken out again, like the temporary channel
+    in the finished system) has its switch greyed, with "Nothing drawn for it in this picture".
   - **Sections**: cut the model lengthwise, crosswise, level, or as a corner cutaway. Each
-    material has its own colour and pattern on the cut face, with a key.
+    material has its own colour and pattern on the cut face, with a key. Choosing a cut turns
+    the picture to face it. If you have turned the picture since, **Face the cut** turns it back.
   - **My site**: your own numbers (see below).
   - **Checks**: the manual's 15 rules as a pass or fail list, heads-up notes, and two mistakes
     shown on purpose (a ditch aimed at the spring, and a blocked pipe that dams the spring).
@@ -162,10 +165,13 @@ three are added by the app from what you do in My site.
 
 - The site values are in four groups (the cut and the wall; the tight layer and the cover; the
   ground around it; the spring box and frost). Tap a group to open it. Each heading says how
-  many of its values are measured.
+  many of its values are measured. A fifth group, **Sizes the model picks**, holds the sizes
+  the manual gives as a range or as a rule with no number. The model has to pick one to draw
+  the part; each says which of the two it is.
 - Each value has a slider, minus and plus buttons, and a box you can tap to type an exact value.
   Feet and inches can be typed as `4` and `7 1/2`, `7-1/2` or `7.5`, with or without `'`, `"`,
-  `ft` or `in`; a percent with or without `%`. A value outside what the model can draw is
+  `ft` or `in`; a percent with or without `%`. A whole length typed into the first box, such as
+  `16' 6"` or `21 ft 3 in`, is read as written. A value outside what the model can draw is
   refused, with the range shown.
 - After you drag a slider the app says what changed, with **Undo**.
 - Tick **Measured** when a value comes from a real measurement on site. It is then shown as
@@ -207,17 +213,18 @@ The automatic tests know the starting values on purpose, so that nobody changes 
 Changing one therefore makes some tests fail until they are brought into line. That is the tests
 doing their job, not a sign the app is broken. As a worked example, changing the distance from
 the wall to the spring box from 15 ft to 20 ft, and nothing else, was tried on a copy of this
-project:
+project (on 2026-12-07, with the tests as they are now):
 
-- `npm test` then reported **8 failed, 291 passed**.
-- One of the 8 is the dimension audit being out of date. `npm run audit` fixes that one.
-- The other 7 stay failed until a developer updates them:
+- `npm test` then reported **9 failed, 319 passed**.
+- One of the 9 is the dimension audit being out of date. `npm run audit` fixes that one.
+- The other 8 stay failed until a developer updates them:
   - `tests/spec.test.js`: "keeps every pinned site value: id, default, status, unit and slider
     range". It holds a list of every starting value. The new value has to be written there too.
   - `tests/model.test.js`: one test that works out the spring box heights from the starting
     values.
-  - `tests/checks.test.js`: five tests that start from the starting values and then push one
-    value until a check fails. With a different start, their numbers no longer fit.
+  - `tests/checks.test.js`: six tests. One reads the worked-out numbers at the starting values;
+    five start from the starting values and then push one value until a check fails. With a
+    different start, their numbers no longer fit.
 
 So: a change to a starting value is a small job for someone who can read the tests, not a
 one-line edit. Other values touch other tests. If you only need to see what a different number
@@ -240,8 +247,13 @@ does, use My site.
    remove commas, quotes or brackets. Do not change `"status"`, `"manual"` or `"quote"` unless the
    manual changed: they say where the number comes from, and the quote must be in the manual
    word for word.
-4. Save the file.
-5. In a terminal, in this folder, run these three, in this order:
+4. Search the file for the old number as well. Some numbers are also written inside a sentence
+   (the "size" line of a part's card, the words of a build step, a check's sentence). Changing
+   the value does not change those sentences. `npm test` catches a part's "size" line that was
+   left behind; nothing catches the others, so read each place the old number turns up and
+   change the ones that mean this size. Words quoted from the manual (`"quote"`) stay as they are.
+5. Save the file.
+6. In a terminal, in this folder, run these three, in this order:
 
    ```
    npm run audit
@@ -258,7 +270,7 @@ does, use My site.
      that fails for any other reason means the change broke a rule of the manual: undo it.
    - `npm run build` makes the app again: the `dist` folder (the installable app) and
      `spring-collection-3d-offline.html` (the single file). Build only once the tests pass.
-6. Open the result as in part 1 and look at it.
+7. Open the result as in part 1 and look at it.
 
 If the manual itself changes, replace `spec/manual.md`, update the data file to match, and follow
 the same steps.
@@ -282,7 +294,7 @@ the same steps.
 | `scripts/make-icons.mjs` | Redraws the icons in `public/icons/`. Only needed if the icon changes. |
 | `scripts/build-audit.mjs` | Makes `qa/dimension-audit.md` (`npm run audit`). |
 | `scripts/qa-screenshots.mjs` | Takes the QA screenshots (`npm run qa`): drives the built app in a hidden Chrome at phone size and saves a picture of every view, panel and step into `qa/`. |
-| `scripts/qa-offline.mjs` | Checks the offline promise for the built app and for the single file, and writes `qa/offline-report.md`. Run it with `node scripts/qa-offline.mjs`. |
+| `scripts/qa-offline.mjs` | Checks the offline promise for the built app and for the single file, and writes `qa/offline-report.md` (`npm run qa:offline`). |
 | `scripts/qa-lib.mjs` | Helpers shared by the two QA scripts. Not run by itself. |
 | `scripts/debug-sections.mjs` | Draws flat section drawings straight from the calculation into `qa/debug/`, to check the shapes without the 3D viewer. For developers. |
 | `tests/`, `src/ui/ui.test.js` | Automatic tests. |
@@ -341,12 +353,12 @@ npm run qa
 on the machine.
 
 ```
-node scripts/qa-offline.mjs
+npm run qa:offline
 ```
 
 Checks the offline promise: it opens the built app and the single file, cuts the network, opens
-them again and uses them, and writes what it found to `qa/offline-report.md`. It has no `npm run`
-name; run it as written. It also needs Playwright.
+them again and uses them, and writes what it found to `qa/offline-report.md`. (The same as
+`node scripts/qa-offline.mjs`.) It also needs Playwright.
 
 None of these is a phone. To check the offline promise by hand on the real thing: open the app
 once, turn on airplane mode, close the app and open it again. It should start and work as before.

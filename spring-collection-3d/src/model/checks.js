@@ -35,6 +35,18 @@ function ff(v) {
   return formatFeetInches(Math.abs(v));
 }
 
+/** A small size to the nearest 1/4 in ("1 1/4 in"): pipe sizes come in quarters, and ff() rounds to halves. */
+function ffQuarter(v) {
+  if (!Number.isFinite(v)) return '';
+  const q = Math.round(Math.abs(v) * 48);
+  if (q === 0) return '0 in';
+  const feet = Math.floor(q / 48);
+  const whole = Math.floor((q - feet * 48) / 4);
+  const frac = ['', '1/4', '1/2', '3/4'][q % 4];
+  const inch = [whole > 0 ? String(whole) : '', frac].filter(Boolean).join(' ');
+  return [feet > 0 ? `${feet} ft` : '', inch ? `${inch} in` : ''].filter(Boolean).join(' ');
+}
+
 /** Where something sits, from how far BELOW the other thing it is: "3 in below", "3 in above", "level with". */
 function where(below) {
   if (!Number.isFinite(below)) return '';
@@ -179,7 +191,7 @@ export function evaluateChecks(spec, site, layout) {
     push(
       3,
       { pointNotDownhill: !pointDownhill, notKeyed: !(keyMin > EPS), topNotLevel: !(topGap < 1e-6) },
-      { keyDepth: ff(keyMin), topGap: ff(topGap), keyDepthFt: keyMin, topGapFt: topGap, pointZFt: L.zW, wingZFt: wingZ, pointDownhill },
+      { keyDepth: ff(keyMin), keyWhere: where(keyMin), topGap: ff(topGap), keyDepthFt: keyMin, topGapFt: topGap, pointZFt: L.zW, wingZFt: wingZ, pointDownhill },
       ['cutoffWall', 'keyTrench', 'gravelBed'],
     );
   }
@@ -421,6 +433,7 @@ export function evaluateChecks(spec, site, layout) {
       { overflowNoDaylight: !L.overflow.daylight, drainNoDaylight: !L.drain.daylight, outfallHeight: !!L.drain.daylight && !(Math.abs(h - need) < 2e-3) },
       {
         outfall: ff(h),
+        outfallWhere: where(-h),
         need: ff(need),
         search: ff(W.daylightSearch),
         outfallFt: h,
@@ -584,7 +597,7 @@ export function buildNotes(layout) {
       values: {
         cover: ff(cover),
         frost: ff(frost),
-        topAbove: ff(Math.max(0, topAbove)),
+        topAbove: ffQuarter(Math.max(0, topAbove)),
         boxHeight: ff(L.S.boxHeight),
         top: ff(L.D.boxTopAboveGround),
         aboveFloor: ff(L.D.supplyOutletAboveFloor),

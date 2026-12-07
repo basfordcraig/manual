@@ -106,13 +106,3 @@ export function saveState(state) {
   }
 }
 
-/** The theme to use before the app has loaded (also done inline in index.html). */
-export function storedTheme() {
-  try {
-    const raw = window.localStorage.getItem(STORE_KEY);
-    const t = raw ? JSON.parse(raw).theme : null;
-    return t === 'light' || t === 'dark' ? t : 'system';
-  } catch (e) {
-    return 'system';
-  }
-}
