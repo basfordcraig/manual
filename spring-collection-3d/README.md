@@ -11,8 +11,9 @@ illustration (all nine tags the app shows are listed in part 3). Placeholders ar
 Everything in the model comes from the install manual (`spec/manual.md`). The manual is the single
 source of truth. Where the model had to pick a size the manual does not give, the app says so.
 
-**There is no public address yet.** To use it today, open the single file, or run it from this
-folder. Both are described below. See "Not published yet" at the end of part 1.
+**Live address: https://spring-collection-3d.netlify.app** Open it in Chrome on the phone, then
+install it (part 2, way 1). After the first visit it works with no signal. The single file in this
+folder is the backup way in.
 
 What has and has not been tried: every test and every picture in `qa/` was made in a hidden Chrome
 on the build machine, set to a phone's screen size. **Nothing in this file has been tried on a real
@@ -47,24 +48,37 @@ Open `http://127.0.0.1:4199/` in Chrome. To stop it, press Ctrl and C in the ter
 
 While changing the code, `npm run dev` gives a page that refreshes itself as you save.
 
-### Not published yet
+### C. On the web
 
-The app is built so that it can be put on a web address and installed from there like any app.
-That has not been done in a way anyone can use:
+The app is published at **https://spring-collection-3d.netlify.app**. Anyone with the address can
+open it; there is no log-in. It is hosted on Craig's Netlify account as the project
+`spring-collection-3d`, and Craig approved publishing it there and saving the project to GitHub
+(`RUNLOG.md` has the dates). The page makes no requests to any other site.
 
-- During the build, a copy was sent to a Netlify project named `spring-collection-3d`. That
-  address asks for the Netlify team's log-in, so it is not a public link. Do not rely on it.
-- The project was also pushed to a branch on GitHub.
-
-Neither step has a recorded go-ahead from Craig. `RUNLOG.md` says what was done and when. Whether
-to publish, and where, is Craig's decision. Once there is a public address, write it here, and
-part 2, way 2 becomes usable.
+Tried: opened at phone size in Chrome on the build machine, then reloaded with the network cut. It
+came back and worked. Not tried yet: a real phone.
 
 ---
 
 ## 2. Put it on an Android phone
 
-### Way 1: copy the single file to the phone (works today; not tried on a phone yet)
+### Way 1: install it as an app from the web address (the easy way)
+
+1. Turn on Wi-Fi or mobile data, just for this first step.
+2. Open **https://spring-collection-3d.netlify.app** in **Chrome**. Wait until the model shows.
+3. Tap Chrome's menu (the three dots, top right) and choose **Add to Home screen** or
+   **Install app**. Or, in the app, tap **About** (bottom right), then **Install on this phone**
+   if that button shows.
+4. Tap **Install**. An icon named "Spring 3D" should appear on the home screen.
+5. Open the icon once while still online. After that it works with no signal: turn on airplane
+   mode and open it again to see for yourself.
+
+Tried: in Chrome on the build machine the app saves itself on the first visit and then opens and
+works with the network cut, both from the build folder (`qa/offline-report.md`, 30 checks) and from
+the live address. Not tried yet: the install steps themselves on an Android phone, and the
+home-screen icon.
+
+### Way 2: copy the single file to the phone (the backup way; not tried on a phone yet)
 
 1. Connect the phone to the computer with a USB cable. On the phone, choose **File transfer**.
 2. Copy `spring-collection-3d-offline.html` into the phone's **Download** folder.
@@ -81,23 +95,6 @@ This way needs no internet at any point. What to know:
   file of its own.
 - If you move or rename the single file, Chrome may treat it as a different page and your saved
   sites may not follow. **Save file** is the safe copy.
-
-### Way 2: install it as an app from a web address (cannot be done yet)
-
-This needs a public address, and there is none yet (see "Not published yet" above). When there is
-one, the steps are expected to be:
-
-1. Turn on Wi-Fi or mobile data, just for this first step.
-2. Open the address in **Chrome**. Wait until the model shows.
-3. Tap **About** (bottom right), then **Install on this phone**.
-   If that button is not there, tap Chrome's menu (the three dots, top right) and choose
-   **Add to Home screen** or **Install app**.
-4. Tap **Install**. An icon named "Spring 3D" should appear on the home screen.
-5. Turn on airplane mode and open the icon once, to see for yourself that it works with no signal.
-
-Tried: in Chrome on the build machine the app saves itself on the first visit and then opens and
-works with the network cut (`qa/offline-report.md`, 30 checks). Not tried yet: the install steps
-themselves on an Android phone, and the home-screen icon.
 
 The two ways do not share saved sites. To move a site from one to the other, use
 **Save file** and **Load file**, or **Copy as text** and **Paste a site**, in My site.
