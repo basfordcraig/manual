@@ -11,6 +11,7 @@ import { planAsLines, planFor } from '../derived.js';
 import { confirmDialog, promptDialog, pasteDialog, valueDialog, infoDialog, toast } from '../dialogs.js';
 import { siteQuestionsHeading } from '../manual-extract.js';
 import { openComparePage, openSiteSheet } from '../pages.js';
+import { NAMES } from '../labels.js';
 
 // The site values in the order they are measured on the ground, a handful at a time. The titles
 // are the app's own headings; a value the list does not name goes under "Other values".
@@ -33,12 +34,12 @@ export function createSitePanel(app) {
   // ------------------------------------------------------------- site picker
   const picker = h('select', { class: 'field select', 'aria-label': 'Site' });
   picker.addEventListener('change', () => sites.select(picker.value));
-  const btnNew = h('button', { class: 'btn', type: 'button', onclick: () => newSite() }, icon(ICONS.plus, 18), 'New site');
+  const btnNew = h('button', { class: 'btn', type: 'button', onclick: () => newSite() }, icon(ICONS.plus, 18), NAMES.newSite);
   const btnRename = h('button', { class: 'btn btn-small', type: 'button', onclick: () => renameSite(sites.active.id) }, 'Rename');
   const btnDup = h('button', { class: 'btn btn-small', type: 'button', onclick: () => duplicateSite() }, 'Duplicate');
   const btnDelete = h('button', { class: 'btn btn-small', type: 'button', onclick: () => deleteSite() }, 'Delete');
-  const btnCompare = h('button', { class: 'btn btn-small', type: 'button', 'aria-label': 'Compare sites', onclick: () => openComparePage(app) }, 'Compare');
-  const btnSheet = h('button', { class: 'btn btn-small', type: 'button', onclick: () => openSiteSheet(app) }, 'Site sheet');
+  const btnCompare = h('button', { class: 'btn btn-small', type: 'button', 'aria-label': 'Compare sites', onclick: () => openComparePage(app) }, NAMES.compare);
+  const btnSheet = h('button', { class: 'btn btn-small', type: 'button', onclick: () => openSiteSheet(app) }, NAMES.siteSheet);
   const progressText = h('span', { class: 'progress-text' });
   const progressBar = h('span', { class: 'progress-bar', 'aria-hidden': 'true' }, h('span', { class: 'progress-fill' }));
   const defaultsNote = h('p', { class: 'fine' });
@@ -219,7 +220,7 @@ export function createSitePanel(app) {
       'div',
       { class: `vrow ${isToggle ? 'vrow-toggle' : ''}`, dataset: { id: def.id } },
       isToggle ? control : [h('div', { class: 'vrow-head' }, h('span', { class: 'vrow-label' }, def.label), valueBtn), control],
-      h('div', { class: 'vrow-meta' }, chipBox, tick ? h('label', { class: 'tick', for: tick.id }, tick, h('span', { class: 'tick-box', 'aria-hidden': 'true' }, icon(ICONS.pass, 14)), h('span', null, isToggle ? 'Checked on site' : 'Measured')) : null),
+      h('div', { class: 'vrow-meta' }, chipBox, tick ? h('label', { class: 'tick', for: tick.id }, tick, h('span', { class: 'tick-box', 'aria-hidden': 'true' }, icon(ICONS.pass, 14)), h('span', null, isToggle ? 'Checked on site' : NAMES.measured)) : null),
       statusLine,
       facts.length ? h('p', { class: 'fine' }, facts.join(' ')) : null,
       hint,
@@ -450,11 +451,11 @@ export function createSitePanel(app) {
       h('div', { class: 'site-pick' }, picker, btnNew),
       // everything that acts on the whole site, in reach without scrolling
       h('div', { class: 'btn-row site-tools', role: 'group', 'aria-label': 'This site' }, btnRename, btnDup, btnDelete, resetBtn),
-      h('div', { class: 'btn-row site-tools', role: 'group', 'aria-label': 'Share and back up' }, small('Copy as text', copyText, 'Copy site as text'), small('Save file', saveFile, 'Save site file'), small('Load file', () => fileInput.click(), 'Load site file'), btnSheet, btnCompare),
+      h('div', { class: 'btn-row site-tools', role: 'group', 'aria-label': 'Share and back up' }, small(NAMES.copyAsText, copyText, 'Copy site as text'), small(NAMES.saveFile, saveFile, 'Save site file'), small(NAMES.loadFile, () => fileInput.click(), 'Load site file'), btnSheet, btnCompare),
       h('div', { class: 'progress' }, progressText, progressBar),
       defaultsNote,
     ),
-    h('h3', { class: 'group-head' }, 'Site values'),
+    h('h3', { class: 'group-head' }, NAMES.siteValues),
     groups.map((g) => g.el),
     h('h3', { class: 'group-head' }, 'Note for this site'),
     note,

@@ -50,7 +50,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 /**
  * item: { id, kind:'dim'|'marker'|'name'|'frost', world:[x,y,z], priority, partId,
- *         text, caption, tag, tagStatus, absent, hidden }
+ *         text, caption, tag, tagStatus, absent, hidden,
+ *         sight?: () => boolean   can the point be seen from where the camera is now? }
  */
 export class LabelLayer {
   constructor(parent) {
@@ -155,6 +156,8 @@ export class LabelLayer {
       if (!n) continue;
       const inView = (w) => project(w, p) && !(p.x < left - 4 || p.x > right + 4 || p.y < top - 4 || p.y > bottom + 4);
       let ok = !it.hidden && inView(it.world);
+      // a point that can only be seen from one side (a tag on a cut face) is asked about at each camera
+      if (ok && it.sight && !it.sight()) ok = false;
       // a label that belongs to a long line (the frost line) may sit at another point of it
       if (!ok && !it.hidden && it.alts) for (let i = 0; i < it.alts.length && !ok; i++) ok = inView(it.alts[i]);
       const x = p.x;

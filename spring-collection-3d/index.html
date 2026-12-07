@@ -35,13 +35,14 @@
       .boot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; font-weight: 600; opacity: 0.75; }
       .topbar { position: absolute; top: 0; left: 0; right: 0; padding: 4px 6px; }
       .title { display: inline-block; margin: 0; font-size: 14.5px; line-height: 44px; padding: 0 10px; font-weight: 750; }
+      .titlebox { display: inline-flex; }
     </style>
   </head>
   <body>
     <div id="app" class="app is-booting">
       <div id="stage" class="stage"></div>
       <header id="topbar" class="topbar">
-        <div class="tb-row tb-title"><h1 class="title">Spring Collection 3D</h1></div>
+        <div class="tb-row tb-title"><div class="titlebox"><h1 class="title">Spring Collection 3D</h1></div></div>
       </header>
       <div id="boot" class="boot" role="status">Loading the model&hellip;</div>
     </div>

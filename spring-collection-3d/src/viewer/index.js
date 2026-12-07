@@ -447,6 +447,7 @@ export function createViewer(container, opts = {}) {
       bodiesRoot.remove(sl.mesh);
     }
     seals.length = 0;
+    dropNotchFloor();
     if (sealHost.capGeo) for (const k of Object.keys(sealHost.capGeo)) sealHost.capGeo[k].dispose();
     sealHost.capGeo = null;
   }
@@ -603,6 +604,97 @@ export function createViewer(container, opts = {}) {
     bodiesRoot.add(mesh);
     seals[i] = { mesh };
     return seals[i];
+  }
+
+  // The corner cutaway takes a quarter of the ground away, all the way down. Seen from above, the
+  // page then shows through under the two cut faces, as if the block of ground stood on nothing.
+  // So the notch gets a floor: the tight layer, cut along its own underside, from the two faces out
+  // to the edge of the land. One sheet in the tight layer's cut pattern (nothing else is that deep).
+  const NOTCH_FLOOR_LIFT = 0.05; // feet above the underside of the tight layer as drawn: a view setting, not a size
+  const NOTCH_FLOOR_SHADE = 0.9; // a little darker than the faces, so the three planes read as three
+  let notchFloor = null; // { mesh, key }
+  function dropNotchFloor() {
+    if (!notchFloor) return;
+    bodiesRoot.remove(notchFloor.mesh);
+    notchFloor.mesh.geometry.dispose();
+    notchFloor.mesh.material.dispose();
+    notchFloor = null;
+  }
+  /** Height of the notch's floor at (x, z). */
+  function notchFloorAt(x, z) {
+    return S.model.layout.stackAt(x, z, tmpStack).base + NOTCH_FLOOR_LIFT;
+  }
+  /** Is the notch's floor in the picture right now? */
+  function notchFloorOn() {
+    return !!(notchFloor && notchFloor.mesh.visible);
+  }
+  function syncNotchFloor() {
+    const L = S.model && S.model.layout;
+    const tight = entryById.get('tight');
+    const s = sectionNow();
+    const R = L && L.siteRect;
+    const want = !!(L && tight && s.mode === 'corner' && R.x0 < LENGTH_X && R.z1 > s.zc);
+    if (!want) {
+      if (notchFloor) notchFloor.mesh.visible = false;
+      return;
+    }
+    const key = `${s.zc}`;
+    if (!notchFloor || notchFloor.key !== key || notchFloor.model !== S.model) {
+      // rows are closer together near the two faces, where the picture is looked at from close by
+      const steps = (a, b, n) => {
+        const out = [];
+        for (let i = 0; i <= n; i++) out.push(a + (b - a) * Math.pow(i / n, 1.8));
+        return out;
+      };
+      const xs = steps(LENGTH_X, R.x0, 28);
+      const zs = steps(s.zc, R.z1, 32);
+      const pos = new Float32Array(xs.length * zs.length * 3);
+      const uv = new Float32Array(xs.length * zs.length * 2);
+      let k = 0;
+      for (const z of zs) {
+        for (const x of xs) {
+          pos[3 * k] = x;
+          pos[3 * k + 1] = notchFloorAt(x, z);
+          pos[3 * k + 2] = z;
+          uv[2 * k] = x;
+          uv[2 * k + 1] = z;
+          k++;
+        }
+      }
+      const idx = [];
+      const nx = xs.length;
+      for (let j = 0; j + 1 < zs.length; j++) {
+        for (let i = 0; i + 1 < nx; i++) {
+          const a = j * nx + i;
+          idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      geo.computeBoundingSphere();
+      geo.computeBoundingBox();
+      if (notchFloor) {
+        notchFloor.mesh.geometry.dispose();
+        notchFloor.mesh.geometry = geo;
+      } else {
+        const mat = new THREE.MeshBasicMaterial({ map: texFor('tight', 'hatch'), side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.name = 'notchFloor';
+        mesh.renderOrder = -2;
+        bodiesRoot.add(mesh);
+        notchFloor = { mesh };
+      }
+      notchFloor.key = key;
+      notchFloor.model = S.model;
+    }
+    notchFloor.mesh.visible = tight.group.visible;
+    // the same tone as the tight layer's cut faces (paler while another part is being pointed out)
+    const fc = notchFloor.mesh.material.color;
+    if (S.highlight.size > 0 && !S.highlight.has(tight.partId)) fc.set(S.theme.bg).lerp(new THREE.Color(0xffffff), 0.55);
+    else fc.setScalar(1);
+    fc.multiplyScalar(NOTCH_FLOOR_SHADE);
   }
 
   /**
@@ -803,6 +895,7 @@ export function createViewer(container, opts = {}) {
       e.group.visible = entryVisible(e);
       for (const sk of e.skins) sk.mesh.visible = S.visible[sk.partId] !== false;
     }
+    syncNotchFloor();
     shadowDirty = true;
   }
   function applyExplode() {
@@ -925,6 +1018,7 @@ export function createViewer(container, opts = {}) {
         }
       }
     }
+    syncNotchFloor();
     shadowDirty = true;
   }
 
@@ -960,6 +1054,52 @@ export function createViewer(container, opts = {}) {
     }
     if (S.seeThrough || S.explode > 0.02) return true;
     return p[1] >= visibleTop(p[0], p[2]) - 0.2;
+  }
+
+  /**
+   * A point that only a cut shows (it is under the ground, on or just behind a cut face): can the
+   * eye see it from where the camera is now? The face has to be turned toward the eye, and none of
+   * the ground left standing may be in the way. A name tag on a cut face is hidden when this says
+   * no, so that a model turned round by hand has no tags pointing at plain grass.
+   * Any other point: true (this test is not about it).
+   */
+  const SIGHT_REACH = 60; // feet: ground further off than this from the point is not looked for
+  function inSight(p) {
+    const m = S.model;
+    const s = sectionNow();
+    if (!m || !m.layout || s.mode === 'none' || s.mode === 'level') return true;
+    const x = p[0];
+    const y = p[1];
+    const z = p[2];
+    if (!nearCut(x, y, z)) return true;
+    if (S.seeThrough || S.explode > 0.02) return true;
+    if (y >= visibleTop(x, z) - 0.2) return true; // on top of the ground: seen from above, cut or no cut
+    const eye = camera.position;
+    // the face (or the two faces of the corner cutaway) the point is on, each looked at from its open side
+    const onLength = s.mode !== 'cross' && x >= LENGTH_X - 0.06 && x - LENGTH_X <= 2 && (s.mode === 'length' || z > s.zc - 0.06);
+    const onCross = s.mode !== 'length' && z <= s.zc + 0.06 && s.zc - z <= 0.8 && (s.mode === 'cross' || x < LENGTH_X + 0.06);
+    const R = m.layout.siteRect;
+    const yMax = m.layout.extents.site.max[1] + 1;
+    const clear = (sx, sz) => {
+      // from the point on the face (sx, y, sz) toward the eye: is any standing ground in the way?
+      const dx = eye.x - sx;
+      const dy = eye.y - y;
+      const dz = eye.z - sz;
+      const len = Math.hypot(dx, dy, dz);
+      if (!(len > 1e-6)) return true;
+      const reach = Math.min(len, SIGHT_REACH);
+      for (let d = 0.25; d < reach; d += d < 8 ? 0.5 : 1.5) {
+        const qx = sx + (dx * d) / len;
+        const qy = y + (dy * d) / len;
+        const qz = sz + (dz * d) / len;
+        if (qy > yMax || qx < R.x0 || qx > R.x1 || qz < R.z0 || qz > R.z1) return true;
+        if (!removed(qx, qy, qz, 0) && qy < visibleTop(qx, qz) - 0.05) return false;
+      }
+      return true;
+    };
+    if (onLength && eye.x < LENGTH_X && clear(LENGTH_X - 0.01, z)) return true;
+    if (onCross && eye.z > s.zc && clear(x, s.zc + 0.01)) return true;
+    return false;
   }
 
   // A few points spread over a part's own bodies: where its name tag may sit when the part's
@@ -1046,6 +1186,7 @@ export function createViewer(container, opts = {}) {
     offsetOfPart,
     maxOffset: () => offsetOfRank(MAX_RANK),
     exposed,
+    inSight,
     removed: (p) => S.section.mode !== 'none' && removed(p[0], p[1], p[2], 0.06),
     section: () => ({ ...sectionNow(), lengthX: LENGTH_X }),
     layerTags,
@@ -1062,7 +1203,8 @@ export function createViewer(container, opts = {}) {
     const s = sectionNow();
     if (s.mode === 'length' && x < LENGTH_X) return -Infinity;
     if (s.mode === 'cross' && z > s.zc) return -Infinity;
-    if (s.mode === 'corner' && x < LENGTH_X && z > s.zc) return -Infinity;
+    // in the notch of the corner cutaway the eye stays above the notch's floor
+    if (s.mode === 'corner' && x < LENGTH_X && z > s.zc) return notchFloorOn() ? notchFloorAt(x, z) : -Infinity;
     const top = stackTop(x, z);
     return s.mode === 'level' ? Math.min(top, s.ly) : top;
   }
@@ -1090,7 +1232,7 @@ export function createViewer(container, opts = {}) {
     onDoubleTap: (info) => onTap(info, true),
   });
 
-  function dirOf(name) {
+  function dirOf(name, preset = S.preset) {
     const portrait = rig.width / rig.height < 0.85;
     const sec = S.section.mode;
     switch (name) {
@@ -1109,6 +1251,19 @@ export function createViewer(container, opts = {}) {
         if (sec === 'corner') return { theta: rad(-45), phi: rad(68) };
         // pulled apart: from the side, so the layers stand clear of each other
         if (S.explode > 0.02) return { theta: rad(-52), phi: rad(77) };
+        // The whole site is a nearly square block. Seen at the works' slant it is a wide, low shape:
+        // small on a tall screen, and lost in the middle of a wide one. So a tall screen looks down
+        // on it more steeply, and a wide free area looks at it a little flatter.
+        if (preset === 'site') {
+          const u = rig._usable();
+          return portrait ? { theta: rad(-24), phi: rad(48) } : { theta: rad(-50), phi: rad(clamp(60 + (u.w / u.h - 1.5) * 12, 60, 68)) };
+        }
+        // See-through soil: the buried works are a long, narrow run from the bed to the box. A tall
+        // screen looks nearly along it, a very wide free area more from the side, so it fills either.
+        if (preset === 'works' && S.seeThrough && buriedFit()) {
+          const u = rig._usable();
+          return { theta: rad(portrait ? -12 : -clamp(50 + (u.w / u.h - 2) * 14, 50, 72)), phi: rad(60) };
+        }
         // with no cut, a tall screen looks more along the works
         return { theta: rad(portrait ? -24 : -50), phi: rad(60) };
     }
@@ -1201,13 +1356,6 @@ export function createViewer(container, opts = {}) {
     const L = S.model.layout;
     const b = L.box;
     switch (name) {
-      case 'site': {
-        const R = L.siteRect;
-        const O = L.ground.O;
-        const lo = Math.min(O(0, R.z1), O(R.x1, R.z1)) - 2;
-        const hi = Math.max(O(0, R.z0), O(R.x1, R.z0)) + 2;
-        return { min: [R.x0, lo, R.z0], max: [R.x1, hi, R.z1] };
-      }
       case 'box':
         return { min: [b.x0 - 3, Math.min(b.bottom, L.drain.end[1]) - 0.5, b.z0 - 3.5], max: [b.x1 + 3, b.rim + 2, b.z1 + 5] };
       case 'ditch': {
@@ -1254,18 +1402,19 @@ export function createViewer(container, opts = {}) {
     const cx = (box.min[0] + box.max[0]) / 2;
     const cz = (box.min[2] + box.max[2]) / 2;
     const pts = [];
-    if (name === 'works' || name === 'site') {
+    if (name === 'works') {
       // long and on a slope: follow the ground instead of a box full of air and of earth nobody sees
+      // (the whole site has its own fit: siteFit)
       const deep = S.section.mode !== 'none' || S.peel > 0 || S.seeThrough;
       const O = L.ground.O;
-      const head = name === 'site' ? 2 : 1.5;
+      const head = 1.5;
       for (const fx of [0, 0.5, 1]) {
         for (const fz of [0, 0.5, 1]) {
           const x = box.min[0] + (box.max[0] - box.min[0]) * fx;
           const z = box.min[2] + (box.max[2] - box.min[2]) * fz;
           const o = O(x, z);
           const top = sec.mode === 'level' ? Math.min(o + head, sec.ly) : o + head;
-          pts.push([x, top + lift, z], [x, deep && name === 'works' ? Math.min(o - 1, box.min[1]) : Math.min(o, top) - 1, z]);
+          pts.push([x, top + lift, z], [x, deep ? Math.min(o - 1, box.min[1]) : Math.min(o, top) - 1, z]);
         }
       }
       return { centre: [cx, O(cx, cz) + lift / 2, cz], points: pts };
@@ -1273,20 +1422,89 @@ export function createViewer(container, opts = {}) {
     for (let i = 0; i < 8; i++) pts.push([i & 1 ? box.max[0] : box.min[0], i & 2 ? box.max[1] + lift : box.min[1], i & 4 ? box.max[2] : box.min[2]]);
     return { centre: [cx, (box.min[1] + box.max[1] + lift) / 2, cz], points: pts };
   }
+  /**
+   * The whole block of ground, edge to edge and top to underside (the keep-clear ring lies on it),
+   * less what a cut has taken away. These points are put in the middle of the free part of the
+   * screen and fill it (rig.fitView), whichever way the block is looked at.
+   */
+  function siteFit() {
+    const L = S.model.layout;
+    const R = L.siteRect;
+    const sec = sectionNow();
+    const lift = offsetOfRank(MAX_RANK);
+    const x0 = sec.mode === 'length' ? Math.max(R.x0, LENGTH_X) : R.x0;
+    const z1 = sec.mode === 'cross' ? Math.max(R.z0 + 1, Math.min(R.z1, sec.zc)) : R.z1;
+    const pts = [];
+    const N = 10;
+    for (let i = 0; i <= N; i++) {
+      for (let j = 0; j <= N; j++) {
+        const x = x0 + ((R.x1 - x0) * i) / N;
+        const z = R.z0 + ((z1 - R.z0) * j) / N;
+        const st = L.stackAt(x, z, tmpStack);
+        pts.push([x, sec.mode === 'level' ? Math.min(st.top, sec.ly) : st.top, z]);
+        if (i === 0 || j === 0 || i === N || j === N) pts.push([x, st.base, z]);
+      }
+    }
+    const ring = L.state.keepClear && L.keepClear && L.keepClear.outline;
+    if (ring) for (const q of ring) if (q[0] >= x0 && q[1] <= z1) pts.push([q[0], stackTop(q[0], q[1]), q[1]]);
+    if (lift > 0) pts.push([0, L.Ecrest + lift, (L.zCap + L.zW) / 2]);
+    // the middle of the block that is shown, at the ground: what a turn by hand should go round
+    const px = (x0 + R.x1) / 2;
+    const pz = (R.z0 + z1) / 2;
+    return { points: pts, tight: true, margin: 1.04, pivot: [px, stackTop(px, pz), pz] };
+  }
+  /**
+   * With the soil see-through: the buried works themselves (gravel bed, wall, pipes to the box, the
+   * box and where its pipes leave it), so that they fill the free part of the screen instead of
+   * sitting small in a picture framed for the ground over them. Null while none of them is built.
+   */
+  const BURIED_PARTS = new Set(['gravelBed', 'cutoffWall', 'collectorPipe', 'solidPipe', 'inlet', 'springBox', 'lid']);
+  function buriedFit() {
+    const L = S.model.layout;
+    const pts = [];
+    const corners = (min, max) => {
+      for (let i = 0; i < 8; i++) pts.push([i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]]);
+    };
+    let boxIn = false;
+    for (const e of entries) {
+      if (!BURIED_PARTS.has(e.partId) || e.body.ghost || !e.group.visible) continue;
+      if (e.partId === 'springBox' && e.slab) continue; // the soil banked round the box is soil
+      corners(e.body.bbox.min, e.body.bbox.max);
+      if (e.id === 'boxShell') boxIn = true;
+    }
+    if (!pts.length) return null;
+    if (boxIn) {
+      const b = L.box;
+      corners([b.x0 - 1.5, b.bottom, b.z1], [b.x1 + 1.5, b.floor + 1, b.z1 + 3]);
+    }
+    return { points: pts, tight: true, margin: 1.12 };
+  }
   /** What a named view has to keep in the picture: the cut face with a cut on, the stack when pulled apart. */
   function fitFor(preset) {
     const bedLike = preset === 'works' || preset === 'bed';
     if (bedLike && S.section.mode !== 'none') return { ...cutFit(), margin: 1.04 };
     if (bedLike && S.explode > 0.02) return { ...stackFit(), margin: 1.06 };
-    return { ...presetFit(preset), margin: preset === 'site' ? 1.02 : 1.1 };
+    if (preset === 'site') return siteFit();
+    if (preset === 'works' && S.seeThrough) {
+      const f = buriedFit();
+      if (f) return f;
+    }
+    return { ...presetFit(preset), margin: 1.1 };
   }
   function goFrame(preset, dirName, animate = true) {
     if (!S.model || !S.model.layout) return;
     const f = fitFor(preset);
     const g = rig.goal();
-    const d = dirName ? dirOf(dirName) : { theta: g.theta, phi: g.phi };
+    const d = dirName ? dirOf(dirName, preset) : { theta: g.theta, phi: g.phi };
     if (dirName) rig.userMoved = false;
     layoutFresh = true;
+    if (f.tight) {
+      const to = rig.fitView(f.points, d.theta, d.phi, f.margin, f.pivot);
+      // a named view is never further out than the camera may go
+      if (to.distance > rig.maxDistance) rig.maxDistance = to.distance * 1.5;
+      rig.goTo({ target: to.target, distance: to.distance, theta: d.theta, phi: d.phi }, { animate });
+      return;
+    }
     rig.goTo({ target: f.centre, distance: rig.fitPoints(f.points, f.centre, d.theta, d.phi, f.margin), theta: d.theta, phi: d.phi }, { animate });
   }
   function updateBounds() {
@@ -1307,8 +1525,17 @@ export function createViewer(container, opts = {}) {
       below: 12,
       above: 8 + S.explode * lift,
     };
-    const box = presetBox('site');
-    rig.maxDistance = rig.fitDistance(box, rad(-40), rad(60), 1) * 1.5;
+    // as far out as half as far again as the whole site needs, from whichever named side needs the most
+    const site = siteFit();
+    let far = 0;
+    for (const name of ['3d', 'top', 'side', 'front']) {
+      const d = dirOf(name, 'site');
+      far = Math.max(far, rig.fitView(site.points, d.theta, d.phi, 1, site.pivot).distance);
+    }
+    // The limit depends on the shape of the screen (a phone on its side needs less distance than
+    // one held upright). It never comes in past where the camera already is or is heading: a view
+    // set by hand must come back as it was when the phone is turned on its side and back.
+    rig.maxDistance = Math.max(60, far * 1.5, rig.state.distance, rig.goal().distance);
   }
   function getCamera() {
     // moved: false while the picture is still one of the named views, as framed (nobody has turned it by hand)
@@ -1400,6 +1627,12 @@ export function createViewer(container, opts = {}) {
           if (!cap || t < cap.distance - 1e-4 || (Math.abs(t - cap.distance) <= 1e-4 && e.capOrder > cap.e.capOrder)) cap = { distance: t, e, point: tmp.clone(), cut: true };
         }
       });
+    }
+    // the floor of the corner cutaway's notch is the tight layer, cut
+    if (notchFloorOn()) {
+      const tight = entryById.get('tight');
+      const fh = raycaster.intersectObject(notchFloor.mesh, false)[0];
+      if (tight && fh && (!cap || fh.distance < cap.distance)) cap = { distance: fh.distance, e: tight, point: fh.point.clone(), cut: true };
     }
     let best = surf;
     if (cap && (!best || cap.distance <= best.distance + 1e-3)) best = cap;
@@ -1725,8 +1958,12 @@ export function createViewer(container, opts = {}) {
       resync();
     },
     setSeeThrough(on) {
+      const before = S.seeThrough;
       S.seeThrough = !!on;
       applyLook();
+      // still on a named view nobody has turned by hand: come in on the buried works when the soil
+      // turns see-through, and go back to the view as it was framed when it is solid again
+      if (S.seeThrough !== before && !rig.userMoved && S.preset === 'works' && S.model && S.model.layout) goFrame(S.preset, S.dir, true);
       resync();
     },
     setSection(sec = {}) {
@@ -1786,7 +2023,9 @@ export function createViewer(container, opts = {}) {
     setZoomLevel(level, o = {}) {
       S.zoomLevel = level === 'site' ? 'site' : 'works';
       S.preset = S.zoomLevel;
-      goFrame(S.preset, null, o.animate !== false);
+      // a named view nobody has turned by hand stays a named view, from the side the new zoom level
+      // is looked at; a view turned by hand keeps its direction
+      goFrame(S.preset, rig.userMoved ? null : S.dir, o.animate !== false);
     },
     frame(preset, o = {}) {
       S.preset = ['works', 'site', 'box', 'ditch', 'bed', 'supply'].includes(preset) ? preset : 'works';
@@ -1835,6 +2074,7 @@ export function createViewer(container, opts = {}) {
       rig.setViewport(rig.width, rig.height, now);
       // still on a named view: fit it to the part of the screen that is free now (a panel opened or closed)
       const changed = ['top', 'right', 'bottom', 'left'].some((k) => Math.abs((was[k] || 0) - now[k]) > 0.5);
+      if (changed && S.model && S.model.layout) updateBounds(); // how far out the whole site needs depends on the free part
       if (changed && !rig.userMoved && S.model && S.model.layout) goFrame(S.preset, S.dir, true);
       invalidate();
     },

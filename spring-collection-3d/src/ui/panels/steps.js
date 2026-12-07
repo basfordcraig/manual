@@ -3,6 +3,7 @@
 // words come from spec.steps (the manual's wording, short form).
 
 import { h, icon, ICONS, setKids, statusChip } from '../dom.js';
+import { NAMES } from '../labels.js';
 
 export function createStepsPanel(app) {
   const spec = app.spec;
@@ -15,11 +16,11 @@ export function createStepsPanel(app) {
   }
   const judgmentLabel = (spec.statuses.judgment && spec.statuses.judgment.label) || 'Judgment';
 
-  const backBtn = h('button', { class: 'btn', type: 'button', onclick: () => app.prevStep() }, icon(ICONS.back, 18), 'Back');
-  const listBtn = h('button', { class: 'btn', type: 'button', 'aria-expanded': 'false', onclick: () => toggleList() }, icon(ICONS.list, 18), 'Step list');
-  const nextBtn = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => app.nextStep() }, 'Next', icon(ICONS.next, 18));
+  const backBtn = h('button', { class: 'btn', type: 'button', onclick: () => app.prevStep() }, icon(ICONS.back, 18), NAMES.back);
+  const listBtn = h('button', { class: 'btn', type: 'button', 'aria-expanded': 'false', onclick: () => toggleList() }, icon(ICONS.list, 18), NAMES.stepList);
+  const nextBtn = h('button', { class: 'btn btn-primary', type: 'button', onclick: () => app.nextStep() }, NAMES.next, icon(ICONS.next, 18));
   // the way out of the steps, always in reach: back to the finished system, as it was before
-  const doneBtn = h('button', { class: 'btn step-exit', type: 'button', 'aria-label': 'Leave the steps and show the finished system', onclick: () => leave() }, 'Finished system');
+  const doneBtn = h('button', { class: 'btn step-exit', type: 'button', 'aria-label': 'Leave the steps and show the finished system', onclick: () => leave() }, NAMES.finishedSystem);
   const nav = h('div', { class: 'step-nav' }, backBtn, listBtn, doneBtn, nextBtn);
   function leave() {
     listOpen = false;
@@ -94,7 +95,7 @@ export function createStepsPanel(app) {
     setKids(
       card,
       h('p', { class: 'kicker' }, 'Showing'),
-      h('h3', { class: 'step-name' }, 'Finished system'),
+      h('h3', { class: 'step-name' }, NAMES.finishedSystem),
       h('p', { class: 'step-text' }, 'Step through the build in the manual’s order: Stage 1 (Prepare) first, then Stages 2 to 7.'),
       h('button', { class: 'btn btn-primary btn-block', type: 'button', onclick: () => app.goStep(steps[0].id) }, `Start: ${steps[0].listLabel || steps[0].name}`),
     );
@@ -108,7 +109,7 @@ export function createStepsPanel(app) {
         'button',
         { class: 'step-item step-finished', type: 'button', 'aria-current': current ? null : 'step', onclick: () => leave() },
         h('span', { class: 'step-num' }, icon(ICONS.pass, 16)),
-        h('span', { class: 'step-item-name' }, 'Finished system', current ? h('span', { class: 'fine block' }, 'Leave the steps') : null),
+        h('span', { class: 'step-item-name' }, NAMES.finishedSystem, current ? h('span', { class: 'fine block' }, 'Leave the steps') : null),
       ),
     );
     for (const g of stages) {
@@ -151,7 +152,7 @@ export function createStepsPanel(app) {
     nav.hidden = !step;
     backBtn.disabled = i <= 0;
     const last = !!step && i + 1 >= steps.length;
-    nextBtn.firstChild.textContent = last ? 'Finished system' : 'Next';
+    nextBtn.firstChild.textContent = last ? NAMES.finishedSystem : NAMES.next;
     // on the last step Next already reads "Finished system": one button with those words, not two
     doneBtn.hidden = last;
     nav.classList.toggle('is-last', last);

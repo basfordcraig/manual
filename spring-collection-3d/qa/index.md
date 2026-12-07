@@ -1,10 +1,10 @@
 # QA screenshots
 
 Made by `npm run qa` (scripts/qa-screenshots.mjs) on 2026-12-07, from the built app in `dist/` (version 1.0.0).
-A hidden Chromium 158.0.8127.88 taps the real buttons, switches and sliders. Phone pictures are 412 x 915 CSS px at device scale factor 2 (824 x 1830 px files); each landscape and desktop picture says its own size.
+A hidden Chromium 158.0.8127.88 taps the real buttons, switches and sliders. Phone pictures are 412 x 915 CSS px at device scale factor 1 (412 x 915 px files); each landscape and desktop picture says its own size.
 Before each picture the script waits until no model is being built and no camera move is under way, draws one more frame, and checks that the 3D canvas holds a picture.
 
-**This run:** 192 pictures, 0 console or page errors, 0 other failures, 0 console warnings, 16 notes. Took 1380 s.
+**This run:** 223 pictures, 0 console or page errors, 0 other failures, 0 console warnings, 20 notes. Took 920 s.
 
 The pictures are what the app drew. Whether the drawing is right is for a person to judge: the notes at the end list what the script measured (labels on top of each other, labels under a bar, small tap targets), not what looks wrong.
 
@@ -12,13 +12,14 @@ The pictures are what the app drew. Whether the drawing is right is for a person
 
 | Picture | What it shows |
 | --- | --- |
-| [00-01-first-visit.png](00-01-first-visit.png) | A very first visit, nothing remembered: the collection works, cut open at the corner, close on the bed, with name tags on the main parts and a one-line hint. |
-| [00-02-first-visit-moved-away.png](00-02-first-visit-moved-away.png) | The same visit after the hint was put away, the model turned by hand and "Whole site" chosen (before Reset). |
-| [00-03-reset-goes-back-to-the-first-view.png](00-03-reset-goes-back-to-the-first-view.png) | After the Reset button: back to the first view (collection works, corner cutaway, name tags). The hint stays away. |
-| [00-04-first-view-with-a-panel-open.png](00-04-first-view-with-a-panel-open.png) | The first view with a panel open (Steps): the name tags that still fit above the panel. |
-| [00-05-first-visit-dark.png](00-05-first-visit-dark.png) | A first visit with the phone set to dark. |
-| [00-06-first-visit-landscape.png](00-06-first-visit-landscape.png) | A first visit with the phone on its side (915 x 412). |
-| [00-07-first-visit-desktop.png](00-07-first-visit-desktop.png) | A first visit on a desktop (1280 x 800). |
+| [00-01-first-visit-how-to-use-card.png](00-01-first-visit-how-to-use-card.png) | A very first visit, nothing remembered: the "How to use" card opens by itself, once, over the first view. "Moving around" is open; the other headings are folded. "Got it" (or the X, Back, Escape) closes it. |
+| [00-02-first-visit.png](00-02-first-visit.png) | The same first visit after "Got it": the collection works, cut open at the corner, close on the bed, with name tags on the main parts and a one-line hint that says where the help is. |
+| [00-03-first-visit-moved-away.png](00-03-first-visit-moved-away.png) | The same visit after the hint was put away, the model turned by hand and "Whole site" chosen (before Reset). |
+| [00-04-reset-goes-back-to-the-first-view.png](00-04-reset-goes-back-to-the-first-view.png) | After the Reset button: back to the first view (collection works, corner cutaway, name tags). The hint stays away. |
+| [00-05-first-view-with-a-panel-open.png](00-05-first-view-with-a-panel-open.png) | The first view with a panel open (Steps): the name tags that still fit above the panel. |
+| [00-06-first-visit-dark.png](00-06-first-visit-dark.png) | A first visit with the phone set to dark, after "Got it" on the "How to use" card. |
+| [00-07-first-visit-landscape.png](00-07-first-visit-landscape.png) | A first visit with the phone on its side (915 x 412), after "Got it" on the "How to use" card. |
+| [00-08-first-visit-desktop.png](00-08-first-visit-desktop.png) | A first visit on a desktop (1280 x 800), after "Got it" on the "How to use" card. |
 
 ## 01. View buttons at both zoom levels
 
@@ -265,10 +266,47 @@ Made by `node scripts/qa-offline.mjs`, not by this run. The results are in [offl
 | [11-01-offline-pwa-1-top-view.png](11-01-offline-pwa-1-top-view.png) | Installed app, offline: after the "Top" view button. |
 | [11-01-offline-pwa-2-lengthwise-cut.png](11-01-offline-pwa-2-lengthwise-cut.png) | Installed app, offline: after the "Lengthwise" section. |
 | [11-01-offline-pwa-3-build-step.png](11-01-offline-pwa-3-build-step.png) | Installed app, offline: after Start and three times Next in Steps. |
+| [11-01-offline-pwa-4-help-card.png](11-01-offline-pwa-4-help-card.png) | Installed app, offline: the "How to use" card opened with the "?", at "Using it with no signal". |
 | [11-02-offline-single-file-0-after-reload.png](11-02-offline-single-file-0-after-reload.png) | Single file opened from disk, offline: the app after the reload with the network cut. |
 | [11-02-offline-single-file-1-top-view.png](11-02-offline-single-file-1-top-view.png) | Single file opened from disk, offline: after the "Top" view button. |
 | [11-02-offline-single-file-2-lengthwise-cut.png](11-02-offline-single-file-2-lengthwise-cut.png) | Single file opened from disk, offline: after the "Lengthwise" section. |
 | [11-02-offline-single-file-3-build-step.png](11-02-offline-single-file-3-build-step.png) | Single file opened from disk, offline: after Start and three times Next in Steps. |
+| [11-02-offline-single-file-4-help-card.png](11-02-offline-single-file-4-help-card.png) | Single file opened from disk, offline: the "How to use" card opened with the "?", at "Using it with no signal". |
+
+## 12. The "?" Help button and the "How to use" card
+
+| Picture | What it shows |
+| --- | --- |
+| [12-01-help-button-main-screen.png](12-01-help-button-main-screen.png) | The main screen on a phone: the "?" Help button sits at the top left, joined to the app's name. This is a later visit, so no card opens by itself. |
+| [12-02-help-button-with-a-panel-open.png](12-02-help-button-with-a-panel-open.png) | The "?" stays on screen with a panel open. Here: build step 3, the lengthwise cut, the model turned by hand, the Layers panel scrolled down. The card is opened from here next. |
+| [12-03-help-card-open.png](12-03-help-card-open.png) | The "How to use" card, opened with the "?" over the place in the picture before. The first heading is open, the rest are folded. The page behind is dimmed and cannot be tapped. |
+| [12-04-help-card-closed-same-place.png](12-04-help-card-closed-same-place.png) | After the card was opened and closed five ways (X, "Got it", Back, Escape, a tap beside it): the same step, cut, camera, panel and scroll position as before. |
+| [12-05-help-section-moving.png](12-05-help-section-moving.png) | The card with "Moving around" open (8 lines, 79 words) and the other headings folded. |
+| [12-06-help-section-inside.png](12-06-help-section-inside.png) | The card with "Looking inside" open (7 lines, 75 words) and the other headings folded. |
+| [12-07-help-section-build.png](12-07-help-section-build.png) | The card with "Learning how it is built" open (4 lines, 58 words) and the other headings folded. |
+| [12-08-help-section-site.png](12-08-help-section-site.png) | The card with "Setting it up for your spring" open (6 lines, 77 words) and the other headings folded. |
+| [12-09-help-section-checks.png](12-09-help-section-checks.png) | The card with "Checks" open (4 lines, 57 words) and the other headings folded. |
+| [12-10-help-section-labels.png](12-10-help-section-labels.png) | The card with "What the labels on numbers mean" open (9 lines, 102 words) and the other headings folded. |
+| [12-11-help-section-offline.png](12-11-help-section-offline.png) | The card with "Using it with no signal" open (3 lines, 54 words) and the other headings folded. |
+| [12-12-help-card-all-open-end.png](12-12-help-card-all-open-end.png) | Every heading open at once, scrolled to the end of the card: the closing line (a learning aid, not an engineered design) and "Got it". |
+| [12-13-help-button-in-about.png](12-13-help-button-in-about.png) | The About panel as it opens: "How to use this app" is its first button. |
+| [12-14-help-opened-from-about.png](12-14-help-opened-from-about.png) | The card opened with the button in About. |
+| [12-15-help-card-text-large.png](12-15-help-card-text-large.png) | The card with the Text size setting at "Large" (set in About). |
+| [12-16-help-card-text-large-labels.png](12-16-help-card-text-large-labels.png) | Text size "Large": the list of status labels, the longest section. |
+| [12-17-help-card-text-larger.png](12-17-help-card-text-larger.png) | The card with the Text size setting at "Larger" (set in About). |
+| [12-18-help-card-text-larger-labels.png](12-18-help-card-text-larger-labels.png) | Text size "Larger": the list of status labels, the longest section. |
+| [12-19-help-button-dark.png](12-19-help-button-dark.png) | The main screen with the phone set to dark: the "?" at the top left. |
+| [12-20-help-card-dark.png](12-20-help-card-dark.png) | The card with the phone set to dark. |
+| [12-21-help-card-dark-labels.png](12-21-help-card-dark-labels.png) | Dark: the status labels, each as the same coloured tag the app puts on a number. |
+| [12-22-help-button-small-phone.png](12-22-help-button-small-phone.png) | A small phone (360 x 640): the app's name goes on two lines to leave room for the "?". |
+| [12-23-help-card-small-phone.png](12-23-help-card-small-phone.png) | The card on a small phone (360 x 640). |
+| [12-24-help-button-landscape.png](12-24-help-button-landscape.png) | Phone on its side (915 x 412): the app's name is left out of the top bar here, and the "?" is its first button. |
+| [12-25-help-card-landscape.png](12-25-help-card-landscape.png) | The card with the phone on its side, opened over the Checks panel. It scrolls; the X and "Got it" stay in view. |
+| [12-26-help-card-landscape-no-signal.png](12-26-help-card-landscape-no-signal.png) | Phone on its side: "Using it with no signal" open. |
+| [12-27-help-button-desktop.png](12-27-help-button-desktop.png) | Desktop (1280 x 800): the "?" right after the app's name, top left. |
+| [12-28-help-card-desktop.png](12-28-help-card-desktop.png) | Desktop: the card opened from the keyboard (Enter on the "?"). The focus is on "Got it". |
+| [12-29-help-button-no-3d-graphics.png](12-29-help-button-no-3d-graphics.png) | A device with no 3D graphics (the app opened with ?noWebGL=1), first visit: the plain message, and the "?" in its usual place. The card does not open by itself here, so the message is not covered. |
+| [12-30-help-card-no-3d-graphics.png](12-30-help-card-no-3d-graphics.png) | No 3D graphics: the "?" opens the same card. |
 
 ## Errors and failures
 
@@ -286,16 +324,20 @@ None.
 - Dimensions on with the lengthwise cut: 5 of 30 dimension labels on screen.
 - Dimensions on, lengthwise cut, Side view: 7 of 30 dimension labels on screen.
 - Dimensions on with a panel open: 6 of 30 dimension labels on screen.
-- Dimensions on at the whole-site zoom: 3 of 30 dimension labels on screen.
+- Dimensions on at the whole-site zoom: 2 of 30 dimension labels on screen.
 - Peel order (slider 1 to 8): Top of the soil cover > Second membrane > Backfill > Clay cap > Membrane > Gravel bed > Cutoff wall (dam), Collector pipe, Solid pipe through the wall > Undisturbed soil, Spring box, Diversion ditch and berm.
 - Landscape step picture is step 4-3.
 - Desktop, lengthwise cut, Dimensions on: 12 of 30 dimension labels on screen.
 - Desktop step picture is step 4-7.
 - Site sheet: the Print button asks the browser to print (window.print called once). The print dialog itself cannot be shown by a hidden browser.
 - Site sheet under print rules: the sheet's text is 7414 px tall; the printed page is 7414 px tall (page body overflow: visible). If the second number is much smaller, the printout is cut off after the first screenful.
-- Keyboard: 40 presses of Tab from a fresh page reach, in order: Collection works > Whole site > 3D view > Top view > Side view > Front, looking uphill > Reset the view > ShowingFinished system > Dimensions > Water > Runoff > Frost > See-through > Steps > Layers > Sections > My site > Checks > About > Collection works > Whole site > 3D view > …. Controls with no visible focus ring: 0 of 38.
+- Keyboard: 40 presses of Tab from a fresh page reach, in order: Help: how to use this app > Collection works > Whole site > 3D view > Top view > Side view > Front, looking uphill > Reset the view > ShowingFinished system > Dimensions > Water > Runoff > Frost > See-through > Steps > Layers > Sections > My site > Checks > About > Help: how to use this app > Collection works > …. Controls with no visible focus ring: 0 of 39.
 - Keyboard: the 3D canvas has tabindex=null, role=null, aria-label="Interactive 3D model". Arrow keys on it do NOT turn the model (the view buttons are the keyboard way to change the view).
 - Screen reader basics (read from the page, not heard): page language "en", 1 main heading, landmarks: header, section, nav; 3 live regions; controls with no name: none. The 3D picture itself has no text alternative beyond the panels.
+- Help: the card names 43 buttons, tabs and headings in bold; 40 of them were found, letter for letter, on the main screen or in the six panels. Not looked for: "Install on this phone", "Add to Home screen", "Install app" (the phone browser's own menu, and the install button a browser shows only when it offers to install).
+- Desktop: Tab leaves the card for the browser's own bars and comes back (it never reaches the page behind).
+- Help: where the "?" button sits. Phone upright (412 x 915), main screen: 44 x 44 px at x 156, y 4. Phone upright, a panel open: 44 x 44 px at x 156, y 4. Phone upright, text size Large: 44 x 44 px at x 156, y 4. Phone upright, text size Larger: 44 x 44 px at x 156, y 4. Phone upright, dark: 44 x 44 px at x 156, y 4. Small phone (360 x 640): 44 x 44 px at x 101, y 4. Phone on its side (915 x 412): 44 x 44 px at x 6, y 4. Phone on its side, a panel open: 44 x 44 px at x 6, y 4. Desktop (1280 x 800): 44 x 44 px at x 164, y 4. No 3D graphics (412 x 915): 44 x 44 px at x 156, y 4.
+- Help: Phone upright (text size normal): smallest words 12 px. Opened from About (text size normal): smallest words 12 px. Phone upright (text size Large): smallest words 13.8 px. Phone upright (text size Larger): smallest words 15 px. Dark (text size normal): smallest words 12 px. Small phone (360 x 640) (text size normal): smallest words 12 px. Phone on its side (text size normal): smallest words 12 px. Desktop (text size normal): smallest words 12 px. No 3D graphics (text size normal): smallest words 12 px.
 
 ## Tap targets under 44 px
 

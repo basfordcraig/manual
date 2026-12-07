@@ -11,6 +11,8 @@ import { DEFAULTS_ID, DEFAULTS_NAME, defaultsSite, sanitizeSite, overridesOf, st
 import { planFor } from './derived.js';
 import { todayIso } from './units.js';
 import { toast } from './dialogs.js';
+import { openHelp, closeHelp } from './help.js';
+import { startInstall } from './install.js';
 import { siteQuestions } from './manual-extract.js';
 import { createShell } from './shell.js';
 import { createStepsPanel } from './panels/steps.js';
@@ -563,6 +565,9 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     persist();
     app.emit('ui', { hint: true });
   };
+  /** The "How to use" card. It changes nothing under it: closing it leaves everything as it was. */
+  app.openHelp = (opts) => openHelp(app, opts);
+  app.closeHelp = () => closeHelp();
   app.setTextSize = (size) => {
     ui.textSize = ['large', 'larger'].includes(size) ? size : 'normal';
     document.documentElement.dataset.text = ui.textSize;
@@ -973,10 +978,20 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     app.firstModelMs = Math.round(performance.now() - t0);
     window.dispatchEvent(new CustomEvent('spring-app-ready'));
     prebuildNext();
+    // The "How to use" card opens by itself once: on a true first visit, over the first picture.
+    // Not where the app cannot remember that it has been shown (it would come back every time),
+    // and not where there is no picture to explain (the message there comes first). From then on
+    // it opens only when asked for, with the "?".
+    if (ui.helpIntro) {
+      ui.helpIntro = false;
+      const remembered = saveNow();
+      if (firstVisit && remembered && !viewer.unavailable) app.openHelp({ intro: true });
+    }
   };
   requestAnimationFrame(() => setTimeout(first, 0));
 
   if (!app.storageOk) storageWarning();
+  startInstall();
   startBackHandling();
   return app;
 }

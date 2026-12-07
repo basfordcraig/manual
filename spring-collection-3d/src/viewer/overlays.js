@@ -827,6 +827,8 @@ export function createOverlays(env) {
         items.push({
           id: `mk:${mk.id}`,
           kind: 'marker',
+          // on a cut face it shows only while that face can be seen from where the camera is
+          sight: !apart && env.inSight ? () => env.inSight(mk.point) : null,
           world: [mk.point[0], mk.point[1] + dy, mk.point[2]],
           priority: (hl.has(mk.partId) ? 70 : 50) + (mk.kind === 'eye' ? 3 : 0),
           partId: mk.partId,

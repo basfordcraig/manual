@@ -23,6 +23,11 @@ const TAP_TIME = 400; // ms
 const stamp = (e) => (e && Number.isFinite(e.timeStamp) && e.timeStamp > 0 ? e.timeStamp : performance.now());
 const DOUBLE_TIME = 330;
 const DOUBLE_MOVE = 34;
+// How far from the ground the point looked at may sit, as a share of the camera's distance. Close
+// in it is held near the ground (bounds.below / bounds.above, in feet); far out, where the whole
+// block of land is in the picture, the middle of the picture is the middle of the block, which is
+// well under the grass. A share of the distance keeps the land on the screen either way.
+const TARGET_BAND = 0.12;
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const wrapAngle = (a) => {
@@ -87,10 +92,13 @@ export class CameraRig {
     s.target.z = clamp(s.target.z, b.min[2], b.max[2]);
     // the point looked at stays near the ground under it: a pan can slide along the land,
     // not off into the sky above it or the nothing below it
-    const surf = this.hooks.surfaceAt ? this.hooks.surfaceAt(s.target.x, s.target.z) : NaN;
-    if (Number.isFinite(surf)) s.target.y = clamp(s.target.y, surf - (b.below ?? 12), surf + (b.above ?? 8));
-    s.target.y = clamp(s.target.y, b.min[1], b.max[1]);
     s.distance = clamp(s.distance, this.minDistance, this.maxDistance);
+    const surf = this.hooks.surfaceAt ? this.hooks.surfaceAt(s.target.x, s.target.z) : NaN;
+    if (Number.isFinite(surf)) {
+      const band = this._band(s.distance);
+      s.target.y = clamp(s.target.y, surf - band.below, surf + band.above);
+    }
+    s.target.y = clamp(s.target.y, b.min[1], b.max[1]);
     s.phi = clamp(s.phi, PHI_MIN, PHI_MAX);
     s.theta = wrapAngle(s.theta);
     const ground = this.hooks.groundAt;
@@ -107,6 +115,13 @@ export class CameraRig {
     for (let k = 0; k < 80 && s.phi > PHI_MIN + 1e-4 && under(); k++) s.phi = Math.max(PHI_MIN, s.phi - 0.025);
     for (let k = 0; k < 80 && s.distance < this.maxDistance && under(); k++) s.distance = Math.min(this.maxDistance, s.distance * 1.1 + 0.5);
     return s;
+  }
+
+  /** How far under and over the ground the point looked at may be, from this far away (feet). */
+  _band(distance) {
+    const b = this.bounds;
+    const far = distance * TARGET_BAND;
+    return { below: Math.max(b.below ?? 12, far), above: Math.max(b.above ?? 8, far) };
   }
 
   /** Put the camera where the state says. */
@@ -163,6 +178,114 @@ export class CameraRig {
       d = Math.max(d, Math.abs(px) / tanH + pz, Math.abs(py) / tanV + pz);
     }
     return clamp(d * margin, this.minDistance, this.maxDistance);
+  }
+
+  /**
+   * Where to look from (theta, phi) so that the points sit in the middle of the usable part of the
+   * view and fill it. fitPoints keeps a given centre in the middle of the picture, which leaves one
+   * side emptier than the other for anything seen at a slant; this centres what is seen.
+   * The distance is not held to maxDistance (the caller decides how far out is allowed).
+   * `pivot` (optional, [x, y, z]): the middle of what is shown. The point looked at is then the
+   * point of the picture's centre line nearest to it, so a turn by hand goes round the middle of
+   * the thing and a zoom closes in on it.
+   * @returns {{ target: number[], distance: number }}
+   */
+  fitView(points, theta, phi, margin = 1.1, pivot = null) {
+    const v = this._basis(theta, clamp(phi, PHI_MIN, PHI_MAX), { dir: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3() });
+    const u = this._usable();
+    const t = Math.tan((this.camera.fov * Math.PI) / 360);
+    const tanV = (t * u.h) / this.height / margin;
+    const tanH = (t * u.w) / this.height / margin;
+    // the points in the camera's own axes: across, up the screen, toward the eye
+    const P = [];
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    for (const p of points) {
+      const q = [p[0] * v.right.x + p[1] * v.right.y + p[2] * v.right.z, p[0] * v.up.x + p[1] * v.up.y + p[2] * v.up.z, p[0] * v.dir.x + p[1] * v.dir.y + p[2] * v.dir.z];
+      if (!q.every(Number.isFinite)) continue;
+      P.push(q);
+      for (let i = 0; i < 3; i++) {
+        if (q[i] < lo[i]) lo[i] = q[i];
+        if (q[i] > hi[i]) hi[i] = q[i];
+      }
+    }
+    if (!P.length) return { target: this.state.target.toArray(), distance: this.state.distance };
+    let ox = (lo[0] + hi[0]) / 2;
+    let oy = (lo[1] + hi[1]) / 2;
+    let d = 0; // of the eye along the view line, in the same axes
+    for (let it = 0; it < 40; it++) {
+      d = -Infinity;
+      for (const q of P) d = Math.max(d, Math.abs(q[0] - ox) / tanH + q[2], Math.abs(q[1] - oy) / tanV + q[2]);
+      d = Math.max(d, hi[2] + this.minDistance);
+      // how far off the middle the picture sits, as seen: slide across until left and right (top and bottom) match
+      const m = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, wx0: 1, wx1: 1, wy0: 1, wy1: 1 };
+      for (const q of P) {
+        const w = d - q[2];
+        const sx = (q[0] - ox) / w;
+        const sy = (q[1] - oy) / w;
+        if (sx < m.x0) (m.x0 = sx), (m.wx0 = w);
+        if (sx > m.x1) (m.x1 = sx), (m.wx1 = w);
+        if (sy < m.y0) (m.y0 = sy), (m.wy0 = w);
+        if (sy > m.y1) (m.y1 = sy), (m.wy1 = w);
+      }
+      const ex = (m.x0 + m.x1) / 2;
+      const ey = (m.y0 + m.y1) / 2;
+      if (Math.abs(ex) < tanH * 2e-4 && Math.abs(ey) < tanV * 2e-4) break;
+      ox += (ex * (m.wx0 + m.wx1)) / 2;
+      oy += (ey * (m.wy0 + m.wy1)) / 2;
+    }
+    // The point looked at can be anywhere on the line through the middle of the picture: the picture
+    // is the same. It is put where _guard will leave it alone: over the middle of the site, and
+    // either as near the given pivot as the line comes, or (no pivot) as near the ground as it
+    // comes there. It is also the point a turn by hand goes round.
+    const at = (k) => [v.right.x * ox + v.up.x * oy + v.dir.x * k, v.right.y * ox + v.up.y * oy + v.dir.y * k, v.right.z * ox + v.up.z * oy + v.dir.z * k];
+    const k0 = (lo[2] + hi[2]) / 2;
+    let k = k0;
+    const surf = this.hooks.surfaceAt;
+    if (surf) {
+      const b = this.bounds;
+      // the stretch of the line that is over the middle of the site
+      let a = lo[2] - 2;
+      let c = hi[2] + 2;
+      const p0 = at(0);
+      for (const i of [0, 2]) {
+        const dirI = i === 0 ? v.dir.x : v.dir.z;
+        if (Math.abs(dirI) < 1e-9) continue;
+        const k1 = (b.min[i] - p0[i]) / dirI;
+        const k2 = (b.max[i] - p0[i]) / dirI;
+        a = Math.max(a, Math.min(k1, k2));
+        c = Math.min(c, Math.max(k1, k2));
+      }
+      if (c >= a && pivot && pivot.every(Number.isFinite)) {
+        // nearest the pivot, as long as _guard would leave the point alone from that far away
+        const kp = pivot[0] * v.dir.x + pivot[1] * v.dir.y + pivot[2] * v.dir.z;
+        let best = Infinity;
+        const tryK = (kk) => {
+          const p = at(kk);
+          const f = p[1] - surf(p[0], p[2]);
+          if (!Number.isFinite(f)) return;
+          const band = this._band(Math.max(this.minDistance, d - kk));
+          const off = Math.max(0, -f - (band.below - 2), f - (band.above - 2)) * 1e6 + Math.abs(kk - kp);
+          if (off < best) (best = off), (k = kk);
+        };
+        tryK(clamp(kp, a, c));
+        for (let i = 0; i <= 96; i++) tryK(a + ((c - a) * i) / 96);
+      } else if (c >= a) {
+        const below = (b.below ?? 12) - 2;
+        const above = (b.above ?? 8) - 2;
+        let best = Infinity;
+        const tryK = (kk) => {
+          const p = at(kk);
+          const f = p[1] - surf(p[0], p[2]);
+          if (!Number.isFinite(f)) return;
+          const off = Math.max(0, -f - below, f - above) * 1e6 + Math.abs(f) + Math.abs(kk - k0) * 0.01;
+          if (off < best) (best = off), (k = kk);
+        };
+        tryK(clamp(k0, a, c));
+        for (let i = 0; i <= 64; i++) tryK(a + ((c - a) * i) / 64);
+      }
+    }
+    return { target: at(k), distance: Math.max(this.minDistance, d - k) };
   }
 
   // ------------------------------------------------------------ programmatic
@@ -268,8 +391,54 @@ export class CameraRig {
     const u = this._usable();
     const v = this._basis(s.theta, s.phi);
     const k = this._worldPerPx();
-    s.target.addScaledVector(v.right, (px - u.cx) * k * (1 - f)).addScaledVector(v.up, -(py - u.cy) * k * (1 - f));
+    // The eye moves along the line of sight through the pointer, so what is under the pointer stays
+    // under it. The point looked at closes in on the land under the pointer (t: how far along that
+    // line the land is, 1 = as far as the point looked at): zoomed right in, it is on the thing
+    // zoomed in on, not somewhere behind it under the ground.
+    const ax = (px - u.cx) * k;
+    const ay = -(py - u.cy) * k;
+    const t = this._landAlong(ax, ay, v, d0);
+    s.target
+      .addScaledVector(v.right, ax * t * (1 - f))
+      .addScaledVector(v.up, ay * t * (1 - f))
+      .addScaledVector(v.dir, d0 * (1 - t) * (1 - f));
     s.distance = d1;
+  }
+  /**
+   * Where the line of sight through a point of the screen meets the land. The point is given by
+   * its offsets (ax, ay, in feet) from the point looked at, across and up the screen.
+   * @returns {number} how far along the line from the eye, 1 = level with the point looked at
+   *   (also when the line meets no land: the sky, or beyond the edge of the site)
+   */
+  _landAlong(ax, ay, v, d0) {
+    const ground = this.hooks.groundAt;
+    if (!ground) return 1;
+    const T = this.state.target;
+    const ex = T.x + v.dir.x * d0;
+    const ey = T.y + v.dir.y * d0;
+    const ez = T.z + v.dir.z * d0;
+    const rx = v.right.x * ax + v.up.x * ay - v.dir.x * d0;
+    const ry = v.right.y * ax + v.up.y * ay - v.dir.y * d0;
+    const rz = v.right.z * ax + v.up.z * ay - v.dir.z * d0;
+    const under = (q) => ey + ry * q < ground(ex + rx * q, ez + rz * q);
+    const N = 80;
+    const far = 4;
+    let lo = 0;
+    for (let i = 1; i <= N; i++) {
+      // even steps as seen from the eye: fine near it, coarser far off
+      const q = (far * i) / (N + (N - i) * (far - 1));
+      if (under(q)) {
+        let hi = q;
+        for (let j = 0; j < 12; j++) {
+          const m = (lo + hi) / 2;
+          if (under(m)) hi = m;
+          else lo = m;
+        }
+        return clamp(hi, 0.02, far);
+      }
+      lo = q;
+    }
+    return 1;
   }
   _local(e) {
     const r = this.dom.getBoundingClientRect();

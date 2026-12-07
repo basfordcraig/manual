@@ -154,6 +154,18 @@ p {
   min-height: 44px;
   min-width: 0;
 }
+/* The title chip: the app's name and, joined to it, the "?" that opens the "How to use" card. */
+.titlebox {
+  flex: 0 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: stretch;
+  border-radius: 11px;
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
 .title {
   flex: 0 1 auto;
   min-width: 0;
@@ -161,13 +173,41 @@ p {
   font-weight: 750;
   letter-spacing: -0.01em;
   line-height: 44px;
-  padding: 0 10px;
-  border-radius: 11px;
-  background: var(--glass);
-  box-shadow: var(--shadow);
+  padding: 0 6px 0 10px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.helpbtn {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.helpbtn .icon {
+  stroke-width: 2.1;
+}
+.helpbtn:focus-visible,
+.stepchip:focus-visible,
+.stepchip-x:focus-visible {
+  outline-offset: -3px; /* inside the chip, which cuts off anything outside it */
+}
+/* On an upright phone the name, the "?" and the two zoom buttons share one row. */
+@media (max-width: 430px) {
+  .title {
+    font-size: 14px;
+    padding: 0 4px 0 9px;
+  }
+  .seg-zoom .seg-btn {
+    padding: 0 6px;
+  }
 }
 .seg {
   display: inline-flex;
@@ -1903,14 +1943,23 @@ p {
   :root {
     --side-w: 340px;
   }
+  /* no room for the name: the chip is the "?" alone */
   .title {
     display: none;
   }
+  .helpbtn {
+    border-left: 0;
+  }
 }
 @media (max-width: 380px) {
+  /* a narrow phone: the name takes two lines, so the "?" and the zoom buttons still fit beside it */
   .title {
-    font-size: 13px;
-    padding: 0 8px;
+    font-size: 12.5px;
+    line-height: 1.2;
+    padding: 0 4px 0 8px;
+    white-space: normal;
+    max-width: 7.6em;
+    align-self: center;
   }
   .seg-btn {
     padding: 0 7px;
@@ -2100,4 +2149,139 @@ p {
 }
 .layer-none[hidden] {
   display: none;
+}
+
+/* ------------------------------------------------- the "How to use" card */
+.about-help {
+  justify-content: flex-start;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.dlg-help {
+  width: min(94vw, 540px);
+  max-height: min(88vh, 780px);
+  max-height: min(88dvh, 780px);
+  overflow: hidden;
+}
+.dlg-help[open] {
+  display: flex;
+  flex-direction: column;
+}
+.dlg-help::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+.help-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 2px 16px;
+}
+.help-title {
+  font-size: 18px;
+  line-height: 1.25;
+}
+.help-close {
+  border-color: transparent;
+  background: transparent;
+}
+.help-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 16px 14px;
+}
+.help-intro {
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+.help-sec > summary {
+  flex-wrap: nowrap; /* a long heading at a large text size wraps beside its arrow, not under it */
+  padding: 4px 0;
+}
+.help-sec .group-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15.5px;
+  line-height: 1.25;
+}
+.help-lines {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+/* the name of a button, tab or heading of the app, as a small tag */
+.help-name {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--paper-2);
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.help-name .icon {
+  margin: -2px 3px 0 0;
+  vertical-align: middle;
+}
+.help-status {
+  list-style: none;
+  margin-left: -20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.help-status-text {
+  font-size: 13.5px;
+  color: var(--soft);
+}
+.help-closing {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.help-foot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px calc(var(--safe-b) + 12px);
+  border-top: 1px solid var(--line);
+}
+.help-ok {
+  min-width: 140px;
+  font-size: 15px;
+}
+@media (max-width: 520px) {
+  .help-ok {
+    width: 100%;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .dlg-help {
+    width: min(94vw, 680px);
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+  .help-foot {
+    padding: 6px 16px calc(var(--safe-b) + 6px);
+  }
+}
+:root[data-text='large'] .help-body > *,
+:root[data-text='large'] .help-title {
+  zoom: 1.15;
+}
+:root[data-text='larger'] .help-body > *,
+:root[data-text='larger'] .help-title {
+  zoom: 1.3;
 }

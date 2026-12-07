@@ -5,6 +5,7 @@
 import { h, icon, ICONS, setKids, toggle } from '../dom.js';
 import { checkLines, noteText, scopeText } from '../derived.js';
 import { fillText } from '../../model/index.js';
+import { NAMES } from '../labels.js';
 
 export function createChecksPanel(app) {
   const spec = app.spec;
@@ -22,7 +23,7 @@ export function createChecksPanel(app) {
     h('h3', { class: 'group-head' }, 'Heads-up'),
     h('p', { class: 'fine' }, 'Not rules. Things these numbers lead to that are worth knowing.'),
     notes,
-    h('h3', { class: 'group-head' }, 'Right and wrong'),
+    h('h3', { class: 'group-head' }, NAMES.rightAndWrong),
     h('p', { class: 'fine' }, 'Two classic mistakes, shown on purpose. Switch one on to see it, and to see its check fail.'),
     ditchSw,
     pipeSw,

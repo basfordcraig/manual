@@ -9,6 +9,7 @@
 //
 //   node scripts/qa-offline.mjs            (builds first if dist/ or the single file is missing)
 //   node scripts/qa-offline.mjs --build    (always build first)
+//   node scripts/qa-offline.mjs --scale=1  (pictures as 412 x 915 px files; the default is device scale factor 2)
 //
 // Writes qa/offline-report.md (plain words, real numbers, pass or fail per line)
 // and a few pictures qa/11-*.png. Exit code 1 if any line fails.
@@ -20,6 +21,8 @@ import { ROOT, DIST, QA_DIR, SINGLE_FILE, PHONE, DEFAULT_PORT, loadPlaywright, l
 
 const argv = process.argv.slice(2);
 const PORT = Number((argv.find((a) => a.startsWith('--port=')) || '').slice(7)) || DEFAULT_PORT;
+// --scale=1 makes the pictures 412 x 915 px files (the same switch as scripts/qa-screenshots.mjs); the default is 2
+const SCALE = Number((argv.find((a) => a.startsWith('--scale=')) || '').slice(8)) || 2;
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1'; // so requests made by the service worker are recorded too
 
 const built = ensureBuild({ force: argv.includes('--build') });
@@ -85,8 +88,8 @@ info('Build tested', `${built ? 'built by this run' : `the dist/ already there, 
 // ------------------------------------------------------------------- browser
 const { chromium } = await loadPlaywright();
 const { browser, args: launchArgs } = await launchChromium(chromium);
-const machine = `hidden Chromium ${browser.version()} on this build machine${launchArgs.length ? ' (software WebGL)' : ''}, ${PHONE.width} x ${PHONE.height} at device scale factor 2`;
-const PHONE_CTX = { viewport: PHONE, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const machine = `hidden Chromium ${browser.version()} on this build machine${launchArgs.length ? ' (software WebGL)' : ''}, ${PHONE.width} x ${PHONE.height} at device scale factor ${SCALE}`;
+const PHONE_CTX = { viewport: PHONE, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true };
 
 /** Remember when the first model was drawn, measured in the page from the start of navigation. */
 const READY_PROBE = () => {
@@ -125,6 +128,52 @@ const tapOne = async (page, sel) => {
   if (n !== 1) throw new Error(`Expected one control for ${sel}, found ${n}`);
   await loc.tap();
 };
+
+/** A first visit opens the "How to use" card by itself. Check that, and put it away with "Got it" (it is a modal card: nothing behind it can be tapped). */
+async function firstVisitCard(page, tag) {
+  const open = await page.evaluate(() => {
+    const d = document.querySelector('dialog.dlg-help[open]');
+    return d ? { intro: d.dataset.intro, title: d.querySelector('.help-title').textContent.trim() } : null;
+  });
+  if (open) {
+    await tapOne(page, '.dlg-help .help-ok');
+    await sleep(250);
+  }
+  const still = await page.evaluate(() => !!document.querySelector('dialog.dlg-help[open]'));
+  line(!!open && open.intro === 'yes' && !still, `${tag}: on the first visit the "How to use" card opens by itself, and "Got it" closes it`, open ? `card "${open.title}" was open over the first view; after "Got it" it is ${still ? 'STILL open' : 'closed'}` : 'the card was not open');
+}
+
+/** The help card, opened with the "?" while the network is cut. */
+async function helpOffline(page, tag, shotName) {
+  try {
+    await tapOne(page, '.helpbtn');
+    await page.waitForSelector('dialog.dlg-help[open]', { timeout: 4000 });
+    await sleep(150);
+    await tapOne(page, '.dlg-help details[data-section="offline"] > summary');
+    await sleep(150);
+    const card = await page.evaluate(() => {
+      const d = document.querySelector('dialog.dlg-help[open]');
+      const sec = d.querySelector('details[data-section="offline"]');
+      sec.scrollIntoView({ block: 'start' });
+      return {
+        title: d.querySelector('.help-title').textContent.trim(),
+        headings: [...d.querySelectorAll('details.help-sec > summary')].map((x) => x.textContent.trim()),
+        lines: [...d.querySelectorAll('details.help-sec li')].length,
+        noSignal: [...sec.querySelectorAll('li')].map((li) => li.textContent.trim().replace(/\s+/g, ' ')),
+      };
+    });
+    await sleep(150);
+    await page.screenshot({ path: path.join(QA_DIR, shotName) });
+    await tapOne(page, '.dlg-help .help-ok');
+    await sleep(250);
+    const closed = await page.evaluate(() => !document.querySelector('dialog.dlg-help[open]'));
+    const want = spec.help.sections.map((x) => x.title);
+    const ok = card.title === spec.help.title && JSON.stringify(card.headings) === JSON.stringify(want) && card.lines >= 30 && card.noSignal.length > 0 && closed;
+    line(ok, `${tag}: the "?" opens the "How to use" card with the network off, and "Got it" closes it`, `card "${card.title}", ${card.headings.length} headings, ${card.lines} lines of text; under "${want[want.length - 1]}" it says: ${card.noSignal.join(' / ')}; ${closed ? 'closed again' : 'did NOT close'}`);
+  } catch (e) {
+    line(false, `${tag}: the "?" opens the "How to use" card with the network off, and "Got it" closes it`, String((e && e.message) || e).split('\n')[0]);
+  }
+}
 
 /** The three features, driven with the real controls. Each must leave a drawn model. */
 async function driveThree(page, tag, shotPrefix) {
@@ -317,6 +366,7 @@ try {
   await page.goto(`${origin}/`);
   await waitReady(page);
   await settle(page);
+  await firstVisitCard(page, 'Installable app');
   const defaults = await readThings(page);
 
   // service worker in control
@@ -451,6 +501,7 @@ try {
   if (offlineOk) {
     phase = 'pwa offline, three features';
     await driveThree(page, 'Offline', '11-01-offline-pwa');
+    await helpOffline(page, 'Offline', '11-01-offline-pwa-4-help-card.png');
   }
 
   // -- (c) where did the requests go
@@ -524,6 +575,7 @@ try {
   }));
   line(flags.single && flags.protocol === 'file:', 'Opened by its file:// address in a browser profile that is offline from the start, with no server running: the model is drawn', `canvas drawn (${s.colours} colours in the sample); the page refers to ${flags.scripts.length} other files; service workers registered: ${flags.workers}`);
   line(flags.storageOk === true, 'The single file can save on the device (browser storage works for a file:// page in Chromium)', flags.storageOk ? 'storage usable' : 'storage NOT usable: settings would be lost when the file is closed');
+  await firstVisitCard(page, 'Single file');
   const defaults = await readThings(page);
   await setThings(page);
   const before = await readThings(page);
@@ -535,6 +587,7 @@ try {
   compareThings('Single file, reload', before, after, defaults);
   await page.screenshot({ path: path.join(QA_DIR, '11-02-offline-single-file-0-after-reload.png') });
   await driveThree(page, 'Single file', '11-02-offline-single-file');
+  await helpOffline(page, 'Single file', '11-02-offline-single-file-4-help-card.png');
   await page.reload();
   await waitReady(page);
   await settle(page);

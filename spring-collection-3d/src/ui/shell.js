@@ -4,28 +4,9 @@
 
 import { h, icon, ICONS, setKids } from './dom.js';
 import { layerOpened, layerClosed } from './back.js';
+import { TABS, VIEWS, ZOOMS, SWITCHES, NAMES } from './labels.js';
 
-const TABS = [
-  ['steps', 'Steps'],
-  ['layers', 'Layers'],
-  ['sections', 'Sections'],
-  ['site', 'My site'],
-  ['checks', 'Checks'],
-  ['about', 'About'],
-];
-const VIEWS = [
-  ['3d', '3D'],
-  ['top', 'Top'],
-  ['side', 'Side'],
-  ['front', 'Front'],
-  ['reset', 'Reset'],
-];
-const SWITCHES = [
-  ['dimensions', 'Dimensions'],
-  ['water', 'Water'],
-  ['runoff', 'Runoff'],
-  ['frost', 'Frost'],
-];
+
 const DEMO_TEXT = {
   ditchWrong: 'Wrong on purpose: a ditch aimed at the spring',
   pipeBlocked: 'Wrong on purpose: a blocked pipe that dams the spring',
@@ -47,10 +28,7 @@ export function createShell(app, root) {
   const zoomSeg = h(
     'div',
     { class: 'seg seg-zoom', role: 'group', 'aria-label': 'Zoom level' },
-    ...[
-      ['works', 'Collection works'],
-      ['site', 'Whole site'],
-    ].map(([id, label]) => (zoomBtns[id] = h('button', { class: 'seg-btn', type: 'button', 'aria-pressed': 'false', onclick: () => app.setZoom(id) }, label))),
+    ...ZOOMS.map(([id, label]) => (zoomBtns[id] = h('button', { class: 'seg-btn', type: 'button', 'aria-pressed': 'false', onclick: () => app.setZoom(id) }, label))),
   );
   const viewBtns = {};
   const viewSeg = h(
@@ -58,6 +36,10 @@ export function createShell(app, root) {
     { class: 'seg seg-views', role: 'group', 'aria-label': 'View' },
     ...VIEWS.map(([id, label]) => (viewBtns[id] = h('button', { class: 'seg-btn', type: 'button', 'aria-label': id === 'front' ? 'Front, looking uphill' : id === 'reset' ? 'Reset the view' : `${label} view`, onclick: () => app.setView(id) }, label))),
   );
+  // The "?" that opens the "How to use" card. It sits in the title chip, so it is on screen
+  // whatever else is open; where the title is hidden (a phone on its side) the chip is the "?" alone.
+  const help = app.spec.help || {};
+  const helpBtn = h('button', { class: 'helpbtn', type: 'button', 'aria-label': help.buttonLabel || 'Help: how to use this app', title: help.title || null, 'aria-haspopup': 'dialog', onclick: () => app.openHelp() }, icon(ICONS.help, 24));
   const stepChip = h('button', { class: 'stepchip', type: 'button', onclick: () => shell.open('steps') });
   // leaves the build steps (or a mistake shown on purpose) and shows the finished system again
   const stepChipX = h('button', { class: 'stepchip-x', type: 'button', hidden: true, 'aria-label': 'Show the finished system', title: 'Show the finished system', onclick: () => app.showFinished() }, icon(ICONS.close, 18));
@@ -70,11 +52,11 @@ export function createShell(app, root) {
   );
   switchBtns.noDitch = h('button', { class: 'pill pill-noditch', type: 'button', 'aria-pressed': 'false', hidden: true, title: 'Show where the runoff goes with no ditch', onclick: () => app.setRunoffDitch(app.ui.runoffDitch === false) }, 'No ditch');
   switchBtns.runoff.after(switchBtns.noDitch);
-  switchBtns.seeThrough = h('button', { class: 'pill pill-see', type: 'button', 'aria-pressed': 'false', onclick: () => app.setSeeThrough(!app.ui.seeThrough) }, h('span', { class: 'pill-dot', 'aria-hidden': 'true' }), 'See-through');
+  switchBtns.seeThrough = h('button', { class: 'pill pill-see', type: 'button', 'aria-pressed': 'false', onclick: () => app.setSeeThrough(!app.ui.seeThrough) }, h('span', { class: 'pill-dot', 'aria-hidden': 'true' }), NAMES.seeThrough);
   switches.appendChild(switchBtns.seeThrough);
   setKids(
     topbar,
-    h('div', { class: 'tb-row tb-title' }, h('h1', { class: 'title' }, (app.spec.meta && app.spec.meta.title) || 'Spring Collection 3D'), zoomSeg),
+    h('div', { class: 'tb-row tb-title' }, h('div', { class: 'titlebox' }, h('h1', { class: 'title' }, (app.spec.meta && app.spec.meta.title) || 'Spring Collection 3D'), helpBtn), zoomSeg),
     h('div', { class: 'tb-row tb-views' }, viewSeg, stepChipBox),
     h('div', { class: 'tb-row tb-switches' }, switches),
   );
@@ -85,14 +67,14 @@ export function createShell(app, root) {
   const hint = h(
     'div',
     { class: 'hint', hidden: true, role: 'note' },
-    h('span', { class: 'hint-text' }, 'Tap a part for its card. Steps shows how it is built.'),
+    h('span', { class: 'hint-text' }, help.hint || 'Tap a part for its card.'),
     h('button', { class: 'btn btn-icon hint-x', type: 'button', 'aria-label': 'Close this hint', onclick: () => app.dismissHint() }, icon(ICONS.close, 18)),
   );
   const building = h('div', { class: 'building', 'aria-hidden': 'true' }, 'Building…');
   const stepBar = h('div', { class: 'stepbar', hidden: true });
   const stepBarName = h('button', { class: 'stepbar-name', type: 'button', onclick: () => shell.open('steps') });
   const stepBarBack = h('button', { class: 'btn btn-icon', type: 'button', 'aria-label': 'Back one step', onclick: () => app.prevStep() }, icon(ICONS.back));
-  const stepBarNext = h('button', { class: 'btn btn-primary stepbar-next', type: 'button', onclick: () => app.nextStep() }, 'Next', icon(ICONS.next, 18));
+  const stepBarNext = h('button', { class: 'btn btn-primary stepbar-next', type: 'button', onclick: () => app.nextStep() }, NAMES.next, icon(ICONS.next, 18));
   setKids(stepBar, stepBarBack, stepBarName, stepBarNext);
 
   // --------------------------------------------------------------- the sheet
@@ -255,7 +237,13 @@ export function createShell(app, root) {
       if (!sheet.hidden) {
         const r = sheet.getBoundingClientRect();
         if (r.left > 40) right = Math.round(W - r.left);
-        else bottom = Math.round(H - r.top);
+        else {
+          // The sheet eases to a new height over a moment (see .sheet in the styles). Measured
+          // now it may still be at the height of the panel shown before: the picture would be
+          // fitted to that, and nothing fits it again. So use the height it is going to.
+          const going = wide.matches || sheet.classList.contains('dragging') ? NaN : parseFloat(sheet.style.height);
+          bottom = Math.round(H - (Number.isFinite(going) && going > 0 ? r.bottom - going : r.top));
+        }
       } else {
         // Also on a wide screen, where the tab bar sits in the bottom right corner: without this
         // the name tags slide under it.
@@ -283,6 +271,10 @@ export function createShell(app, root) {
     const frac = fracFor(shell.current);
     sheet.style.height = `${Math.round(Math.min(maxHeight(), Math.max(150, window.innerHeight * frac)))}px`;
   }
+  // and once the sheet has stopped moving, what it covers is measured again as it stands
+  sheet.addEventListener('transitionend', (e) => {
+    if (e.target === sheet && e.propertyName === 'height' && !drag) shell.syncInsets();
+  });
   let drag = null;
   sheetHead.addEventListener('pointerdown', (e) => {
     if (wide.matches || e.target.closest('button')) return;
@@ -353,7 +345,7 @@ export function createShell(app, root) {
       stepBarName.textContent = '';
       stepBarName.append(h('span', { class: 'stepbar-kicker' }, stageLine(app, step)), h('span', { class: 'stepbar-title' }, step.name));
       stepBarBack.disabled = i <= 0;
-      stepBarNext.firstChild.textContent = i + 1 < app.steps.length ? 'Next' : 'Finish';
+      stepBarNext.firstChild.textContent = i + 1 < app.steps.length ? NAMES.next : 'Finish';
     }
   }
   function updateStepChip() {
@@ -362,7 +354,7 @@ export function createShell(app, root) {
     stepChip.textContent = '';
     if (demo) stepChip.append(h('span', { class: 'stepchip-k' }, 'Showing'), h('span', { class: 'stepchip-t' }, 'A mistake'));
     else if (step) stepChip.append(h('span', { class: 'stepchip-k' }, `Stage ${step.stage}`), h('span', { class: 'stepchip-t' }, step.name));
-    else stepChip.append(h('span', { class: 'stepchip-k' }, 'Showing'), h('span', { class: 'stepchip-t' }, 'Finished system'));
+    else stepChip.append(h('span', { class: 'stepchip-k' }, 'Showing'), h('span', { class: 'stepchip-t' }, NAMES.finishedSystem));
     stepChipX.hidden = !(step || demo);
     stepChipBox.classList.toggle('has-x', !!(step || demo));
   }

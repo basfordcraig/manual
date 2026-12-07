@@ -21,6 +21,7 @@ export function defaultState() {
       section: { mode: 'corner', crossZ: null, levelY: null },
       nameTags: true,
       hint: true, // the one-line "tap a part" hint, until it is dismissed
+      helpIntro: true, // the "How to use" card opens by itself once, on a first visit (see app.js)
       zoom: 'works',
       visible: {},
       peel: 0,
@@ -67,6 +68,10 @@ export function loadState() {
           if (!isObj(data.ui.section) || typeof data.ui.section.mode !== 'string') state.ui.section.mode = 'none';
           if (typeof data.ui.nameTags !== 'boolean') state.ui.nameTags = false;
           if (typeof data.ui.hint !== 'boolean') state.ui.hint = false;
+        }
+        // Whatever was saved, this is not a first visit: the "How to use" card does not open by itself.
+        state.ui.helpIntro = false;
+        if (isObj(data.ui)) {
           const fr = {};
           if (isObj(data.ui.sheetFracs)) for (const [k, v] of Object.entries(data.ui.sheetFracs)) if (typeof v === 'number' && v >= 0.2 && v <= 0.9) fr[k] = v;
           state.ui.sheetFracs = fr;

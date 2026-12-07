@@ -14,7 +14,7 @@ Every number in `spec/model-spec.json` beside the manual sentence it came from, 
 | Status | What it means |
 | --- | --- |
 | Published | A number or rule from a source named in the manual. |
-| Judgment | The manual marks it Judgment. It is the manual author's reasoning, not a published number. |
+| Judgment | The manual marks it Judgment: the manual author's reasoning, not a published number. |
 | No published number | The manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual, and it can be changed. |
 | Placeholder, measure on site | A site value that has not been measured. |
 | Craig's description | From Craig's own description of the site. Not measured yet. |

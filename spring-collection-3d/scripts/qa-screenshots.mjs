@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, DIST, QA_DIR, PHONE, DEFAULT_PORT, loadPlaywright, launchChromium, ensureBuild, serveDir, watchPage, newSink, waitReady, settle, sleep } from './qa-lib.mjs';
+import { NAMES } from '../src/ui/labels.js'; // the words on the app's buttons (the help card is checked against them)
 
 // ------------------------------------------------------------------ arguments
 const argv = process.argv.slice(2);
@@ -39,6 +40,8 @@ const GROUPS = [
   ['about', '08', 'About card and dark theme'],
   ['wide', '09', 'Landscape phone and desktop'],
   ['extras', '10', 'Site sheet and Print, compare, typed values, keyboard, no-3D fallback'],
+  // 11 is the offline test's own pictures (scripts/qa-offline.mjs)
+  ['help', '12', 'The "?" Help button and the "How to use" card'],
 ];
 const wanted = (id) => !ONLY || ONLY.includes(id);
 
@@ -73,10 +76,11 @@ const server = await serveDir(DIST, PORT);
 console.log(`Serving dist/ at ${server.origin}  (Chromium ${browser.version()}${launchArgs.length ? ', software WebGL' : ''})`);
 fs.mkdirSync(QA_DIR, { recursive: true });
 
-// What a very first visit shows is its own picture (the "first" group): the collection works cut open at
-// the corner, with name tags and a hint. Every other picture starts from the plain finished system, as a
-// visitor has it who switched the cut and the name tags off and put the hint away: this saved state is
-// put in place before the app loads, and the app treats it like any state saved on an earlier visit.
+// What a very first visit shows is its own picture (the "first" group): the "How to use" card, opened by
+// itself this once, over the collection works cut open at the corner, with name tags and a hint. Every
+// other picture starts from the plain finished system, as a visitor has it who switched the cut and the
+// name tags off and put the hint away: this saved state is put in place before the app loads, and the app
+// treats it like any state saved on an earlier visit (so the "How to use" card does not open by itself).
 const PLAIN_START = { v: 1, ui: { section: { mode: 'none' }, nameTags: false, hint: false } };
 
 /** A fresh browser profile with one page on the app. first: true = nothing remembered at all (a first visit). */
@@ -203,6 +207,18 @@ async function shot(ui, name, desc, { pause = 180 } = {}) {
 }
 
 // --------------------------------------------------------------- UI helpers
+/** Is the "How to use" card open? */
+const helpOpen = (ui) => ui.page.evaluate(() => !!document.querySelector('dialog.dlg-help[open]'));
+/** A first visit opens the "How to use" card by itself: check that, and put it away with its "Got it" button. */
+async function gotIt(ui, what) {
+  if (!(await helpOpen(ui))) {
+    problem(`${what}: the "How to use" card did not open by itself.`);
+    return;
+  }
+  await ui.tap('.dlg-help .help-ok');
+  await sleep(200);
+  if (await helpOpen(ui)) problem(`${what}: the "How to use" card is still open after "Got it".`);
+}
 const tabSel = (id) => `.tab[data-tab="${id}"]`;
 async function openTab(ui, id) {
   const cur = await ui.page.evaluate(() => window.__app.shell.current);
@@ -373,7 +389,13 @@ const groupFns = {
   // 00 ------------------------------------------------------- first visit
   async first() {
     let ui = await openApp({ first: true });
-    let f = await shot(ui, 'first-visit', 'A very first visit, nothing remembered: the collection works, cut open at the corner, close on the bed, with name tags on the main parts and a one-line hint.');
+    // a true first visit: the "How to use" card opens by itself, this once, over the first view
+    if (!(await helpOpen(ui))) problem('First visit: the "How to use" card did not open by itself.');
+    else if ((await ui.page.evaluate(() => document.querySelector('dialog.dlg-help').dataset.intro)) !== 'yes') problem('First visit: the "How to use" card is open, but not as the first-visit card.');
+    let f = await shot(ui, 'first-visit-how-to-use-card', 'A very first visit, nothing remembered: the "How to use" card opens by itself, once, over the first view. "Moving around" is open; the other headings are folded. "Got it" (or the X, Back, Escape) closes it.');
+    if (f.section !== 'corner') problem(`First visit, under the "How to use" card: the section is "${f.section}", not the corner cutaway.`);
+    await gotIt(ui, 'First visit');
+    f = await shot(ui, 'first-visit', 'The same first visit after "Got it": the collection works, cut open at the corner, close on the bed, with name tags on the main parts and a one-line hint that says where the help is.');
     const want = ['Soil cover', 'Clay cap', 'Membrane', 'Gravel bed', 'Collector pipe', 'Cutoff wall (dam)', 'Tight layer'];
     const tagsNow = () => ui.page.evaluate(() => [...document.querySelectorAll('.scv-label')].filter((el) => el.style.display !== 'none' && el.style.visibility !== 'hidden').map((el) => el.textContent.trim().replace(/\s+/g, ' ')));
     const tags = await tagsNow();
@@ -381,6 +403,10 @@ const groupFns = {
     if (f.section !== 'corner') problem(`First visit: the section is "${f.section}", not the corner cutaway.`);
     if (missing.length) problem(`First visit: no name tag on screen for ${missing.join(', ')}.`);
     if (!(await ui.page.locator('.hint').isVisible())) problem('First visit: the one-line hint is not shown.');
+    else {
+      const hintText = (await ui.page.locator('.hint').textContent()).trim().replace(/\s+/g, ' ');
+      if (!hintText.includes(spec.help.hint)) problem(`First visit: the hint reads "${hintText}", not "${spec.help.hint}".`);
+    }
     // the hint goes away with its X, for good
     await ui.tap('.hint .hint-x');
     await sleep(200);
@@ -393,19 +419,28 @@ const groupFns = {
     await ui.tap(viewBtn(ui, 'Reset'));
     f = await shot(ui, 'reset-goes-back-to-the-first-view', 'After the Reset button: back to the first view (collection works, corner cutaway, name tags). The hint stays away.');
     if (f.section !== 'corner' || f.zoom !== 'works') problem(`Reset: section=${f.section}, zoom=${f.zoom}; expected the corner cutaway at the "Collection works" zoom.`);
+    if (await helpOpen(ui)) problem('Reset opened the "How to use" card again.');
     // a tap on a name tag opens that part's card
     await openTab(ui, 'steps');
     await shot(ui, 'first-view-with-a-panel-open', 'The first view with a panel open (Steps): the name tags that still fit above the panel.');
+    // the second visit: the app is opened again in the same browser, and the card stays away
+    await ui.page.reload();
+    await waitReady(ui.page);
+    await settle(ui.page);
+    if (await helpOpen(ui)) problem('Second visit: the "How to use" card opened by itself again.');
     await ui.close();
-    // the first visit in the dark theme, on a phone on its side, and on a desktop
+    // the first visit in the dark theme, on a phone on its side, and on a desktop (each after "Got it")
     ui = await openApp({ first: true, dark: true });
-    await shot(ui, 'first-visit-dark', 'A first visit with the phone set to dark.');
+    await gotIt(ui, 'First visit, dark');
+    await shot(ui, 'first-visit-dark', 'A first visit with the phone set to dark, after "Got it" on the "How to use" card.');
     await ui.close();
     ui = await openApp({ first: true, viewport: { width: PHONE.height, height: PHONE.width } });
-    await shot(ui, 'first-visit-landscape', 'A first visit with the phone on its side (915 x 412).');
+    await gotIt(ui, 'First visit, phone on its side');
+    await shot(ui, 'first-visit-landscape', 'A first visit with the phone on its side (915 x 412), after "Got it" on the "How to use" card.');
     await ui.close();
     ui = await openApp({ first: true, viewport: { width: 1280, height: 800 }, touch: false, scale: 1 });
-    await shot(ui, 'first-visit-desktop', 'A first visit on a desktop (1280 x 800).');
+    await gotIt(ui, 'First visit, desktop');
+    await shot(ui, 'first-visit-desktop', 'A first visit on a desktop (1280 x 800), after "Got it" on the "How to use" card.');
     await ui.close();
   },
 
@@ -1200,6 +1235,426 @@ const groupFns = {
     console.log(`  ${file2}`);
     await ui.close();
   },
+
+  // 12 -------------------------------------------------- the Help button and card
+  async help() {
+    const help = spec.help;
+    const WANT_LABEL = 'Help: how to use this app';
+    const places = []; // where the "?" sits in each layout (for the notes)
+    const fonts = []; // the smallest words in the card at each text size (for the notes)
+
+    /** The "?" button: on the screen, named, at least 44 px, and nothing lying over it. */
+    const checkButton = async (ui, what) => {
+      const b = await ui.page.evaluate(() => {
+        const el = document.querySelector('.helpbtn');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const row = el.closest('.tb-row');
+        return {
+          x: Math.round(r.left),
+          y: Math.round(r.top),
+          w: Math.round(r.width * 10) / 10,
+          h: Math.round(r.height * 10) / 10,
+          label: el.getAttribute('aria-label'),
+          shown: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0,
+          onTop: !!at && (at === el || el.contains(at)),
+          inView: r.left >= -0.5 && r.top >= -0.5 && r.right <= window.innerWidth + 0.5 && r.bottom <= window.innerHeight + 0.5,
+          // the top bar's first row must not be wider than the screen because of it
+          rowCut: row ? row.scrollWidth > row.clientWidth + 1 : false,
+          titleCut: (() => {
+            const t = document.querySelector('.topbar .title');
+            return !!t && getComputedStyle(t).display !== 'none' && t.scrollWidth > t.clientWidth + 1;
+          })(),
+        };
+      });
+      if (!b) {
+        problem(`${what}: there is no "?" Help button.`);
+        return;
+      }
+      if (!b.shown || !b.inView) problem(`${what}: the "?" Help button is not on the screen.`);
+      if (!b.onTop) problem(`${what}: something lies over the "?" Help button.`);
+      if (b.label !== WANT_LABEL) problem(`${what}: the Help button is named "${b.label}", not "${WANT_LABEL}".`);
+      if (Math.min(b.w, b.h) < 43.5) problem(`${what}: the "?" Help button is ${b.w} x ${b.h} px, under 44.`);
+      if (b.rowCut) problem(`${what}: the top bar's first row is wider than the screen.`);
+      if (b.titleCut) problem(`${what}: the app's name is cut off in the top bar.`);
+      places.push(`${what}: ${b.w} x ${b.h} px at x ${b.x}, y ${b.y}`);
+    };
+
+    /** The open card, measured: on the screen, readable, its buttons big enough. */
+    const checkCard = async (ui, what, { size = 'normal' } = {}) => {
+      const c = await ui.page.evaluate(() => {
+        const dlg = document.querySelector('dialog.dlg-help[open]');
+        if (!dlg) return null;
+        const r = dlg.getBoundingClientRect();
+        const body = dlg.querySelector('.help-body');
+        const zoomOf = (el) => {
+          let z = 1;
+          for (let e = el; e && e !== document.documentElement; e = e.parentElement) z *= parseFloat(getComputedStyle(e).zoom) || 1;
+          return z;
+        };
+        // the smallest words in the card, folded sections included
+        let minFont = 99;
+        let minText = '';
+        const walker = document.createTreeWalker(dlg, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const text = n.nodeValue.trim();
+          if (!text) continue;
+          const size = parseFloat(getComputedStyle(n.parentElement).fontSize) * zoomOf(n.parentElement);
+          if (size < minFont) {
+            minFont = size;
+            minText = text.slice(0, 40);
+          }
+        }
+        const small = [];
+        for (const el of dlg.querySelectorAll('button, summary')) {
+          const b = el.getBoundingClientRect();
+          if (b.width && Math.min(b.width, b.height) < 43.5) small.push(`${(el.getAttribute('aria-label') || el.textContent).trim().slice(0, 30)} ${Math.round(b.width)} x ${Math.round(b.height)}`);
+        }
+        const title = dlg.querySelector('.help-title');
+        const ok = dlg.querySelector('.help-ok');
+        const okR = ok.getBoundingClientRect();
+        const closeR = dlg.querySelector('.help-close').getBoundingClientRect();
+        const inside = (b) => b.left >= r.left - 0.5 && b.right <= r.right + 0.5 && b.top >= r.top - 0.5 && b.bottom <= r.bottom + 0.5;
+        return {
+          modal: dlg.matches(':modal'),
+          inView: r.left >= -0.5 && r.top >= -0.5 && r.right <= window.innerWidth + 0.5 && r.bottom <= window.innerHeight + 0.5,
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+          minFont: Math.round(minFont * 10) / 10,
+          minText,
+          small,
+          title: title.textContent.trim(),
+          titleCut: title.scrollWidth > title.clientWidth + 1,
+          buttonsIn: inside(okR) && inside(closeR),
+          okText: ok.textContent.trim(),
+          focus: document.activeElement === ok ? 'ok' : dlg.contains(document.activeElement) ? 'card' : 'outside',
+          sideways: body.scrollWidth > body.clientWidth + 1,
+          canScroll: getComputedStyle(body).overflowY === 'auto' || getComputedStyle(body).overflowY === 'scroll',
+          sections: [...dlg.querySelectorAll('details.help-sec')].map((d) => ({ id: d.dataset.section, title: d.querySelector('summary').textContent.trim(), open: d.open })),
+          closing: dlg.querySelector('.help-closing').textContent.trim().replace(/\s+/g, ' '),
+        };
+      });
+      if (!c) {
+        problem(`${what}: the "How to use" card is not open.`);
+        return null;
+      }
+      if (!c.modal) problem(`${what}: the card is not a modal dialog (the page behind it can still be tapped).`);
+      if (!c.inView) problem(`${what}: the card (${c.w} x ${c.h} px) does not fit on the screen.`);
+      if (!c.buttonsIn) problem(`${what}: the card's X or "Got it" button is outside the card.`);
+      if (c.minFont < 12) problem(`${what}: the card has words at ${c.minFont} px ("${c.minText}"), under 12 px.`);
+      if (c.small.length) problem(`${what}: tap targets under 44 px in the card: ${c.small.join('; ')}.`);
+      if (c.title !== help.title) problem(`${what}: the card's heading is "${c.title}", not "${help.title}".`);
+      if (c.titleCut) problem(`${what}: the card's heading is cut off.`);
+      if (c.okText !== help.gotIt) problem(`${what}: the card's main button reads "${c.okText}", not "${help.gotIt}".`);
+      if (c.sideways) problem(`${what}: the card's text is wider than the card (it scrolls sideways).`);
+      if (!c.canScroll) problem(`${what}: the card's text cannot be scrolled.`);
+      const wantTitles = help.sections.map((s) => s.title).join(' / ');
+      if (c.sections.map((s) => s.title).join(' / ') !== wantTitles) problem(`${what}: the card's headings are "${c.sections.map((s) => s.title).join(' / ')}", not "${wantTitles}".`);
+      if (!c.closing.startsWith(spec.about.learningAid)) problem(`${what}: the card does not end with the learning-aid line.`);
+      fonts.push(`${what} (text size ${size}): smallest words ${c.minFont} px`);
+      return c;
+    };
+
+    const openCard = async (ui, selector = '.helpbtn') => {
+      await ui.tap(selector);
+      await ui.page.waitForSelector('dialog.dlg-help[open]', { timeout: 4000 });
+      await sleep(150);
+    };
+    /** Fold every section of the open card but one, and bring that one to the top of the card. */
+    const onlySection = async (ui, id) => {
+      const ids = await ui.page.evaluate(() => [...document.querySelectorAll('.dlg-help details.help-sec')].map((d) => [d.dataset.section, d.open]));
+      for (const [sid, open] of ids) {
+        if (open !== (sid === id)) {
+          await ui.tap(`.dlg-help details[data-section="${sid}"] > summary`); // a real tap on the heading
+          await sleep(90);
+        }
+      }
+      return ui.page.evaluate((id) => {
+        const body = document.querySelector('.dlg-help .help-body');
+        const d = document.querySelector(`.dlg-help details[data-section="${id}"]`);
+        body.scrollTop = 0;
+        body.scrollTop = Math.max(0, d.getBoundingClientRect().top - body.getBoundingClientRect().top - 6);
+        const fits = d.getBoundingClientRect().bottom <= body.getBoundingClientRect().bottom + 1;
+        const lines = [...d.querySelectorAll('li')].map((li) => li.textContent.trim().replace(/\s+/g, ' '));
+        return { open: d.open, fits, lines, words: lines.join(' ').split(/\s+/).length };
+      }, id);
+    };
+    /** Where the reader is: what closing the card must give back, exactly. */
+    const snap = (ui) =>
+      ui.page.evaluate(() => {
+        const app = window.__app;
+        const v = window.__viewer;
+        const s = (v && v.state) || {};
+        const sheet = document.querySelector('.sheet');
+        const body = document.querySelector('.sheet-body');
+        return {
+          panel: app.shell.current || null,
+          step: app.stepId || null,
+          section: JSON.stringify(s.section || null),
+          zoom: s.zoomLevel || null,
+          view: s.dir || null,
+          turnedByHand: !!s.userMoved,
+          camera: v && v.getCamera ? JSON.stringify(v.getCamera()) : null,
+          switches: JSON.stringify(s.overlays || null),
+          panelHeight: sheet && !sheet.hidden ? Math.round(sheet.getBoundingClientRect().height) : 0,
+          panelScroll: body ? Math.round(body.scrollTop) : 0,
+          textSize: document.documentElement.dataset.text || 'normal',
+        };
+      });
+    const same = (before, after, what) => {
+      const diff = Object.keys(before).filter((k) => before[k] !== after[k]);
+      if (diff.length) problem(`${what}: closing the card did not give back the same place. Changed: ${diff.map((k) => `${k} (${String(before[k]).slice(0, 60)} -> ${String(after[k]).slice(0, 60)})`).join('; ')}.`);
+    };
+    /** A picture of a page with no 3D canvas (shot() would call the missing canvas a failure). */
+    const plainShot = async (ui, name, desc) => {
+      const file = `${currentGroup[1]}-${String(++ordinal).padStart(2, '0')}-${slug(name)}.png`;
+      where = file;
+      await sleep(300);
+      await ui.page.screenshot({ path: path.join(QA_DIR, file) });
+      shots.push({ file, group: currentGroup[0], desc, facts: {} });
+      console.log(`  ${file}`);
+    };
+
+    // ---- phone upright: the button, then the card opened from somewhere particular
+    let ui = await openApp();
+    if (await helpOpen(ui)) problem('A later visit (something was saved before the help existed): the "How to use" card opened by itself.');
+    await checkButton(ui, 'Phone upright (412 x 915), main screen');
+    await shot(ui, 'help-button-main-screen', 'The main screen on a phone: the "?" Help button sits at the top left, joined to the app\'s name. This is a later visit, so no card opens by itself.');
+    // somewhere particular: a build step, a cut, the model turned by hand, a panel open and scrolled
+    await openTab(ui, 'steps');
+    await ui.tap('.panel-steps .btn-block');
+    for (let i = 0; i < 2; i++) await ui.tap('.sheet-fixed .step-nav .btn-primary');
+    await settle(ui.page);
+    await openTab(ui, 'sections');
+    await ui.tap(modeBtn(ui, 'Lengthwise'));
+    await settle(ui.page);
+    await ui.page.mouse.move(180, 250);
+    await ui.page.mouse.down();
+    for (let i = 1; i <= 8; i++) await ui.page.mouse.move(180 + 11 * i, 250 - 4 * i);
+    await ui.page.mouse.up();
+    await openTab(ui, 'layers');
+    await ui.page.evaluate(() => (document.querySelector('.sheet-body').scrollTop = 260));
+    await settle(ui.page);
+    await checkButton(ui, 'Phone upright, a panel open');
+    const before = await snap(ui);
+    if (!before.step || before.panel !== 'layers' || !/length/.test(before.section) || !before.turnedByHand || before.panelScroll < 100) problem(`Help: the place to come back to was not set up as meant (${JSON.stringify(before).slice(0, 200)}).`);
+    await shot(ui, 'help-button-with-a-panel-open', 'The "?" stays on screen with a panel open. Here: build step 3, the lengthwise cut, the model turned by hand, the Layers panel scrolled down. The card is opened from here next.');
+    await openCard(ui);
+    let c = await checkCard(ui, 'Phone upright');
+    if (c && c.focus !== 'ok') problem(`Phone: when the card opens the keyboard focus is ${c.focus === 'card' ? 'in the card but not on "Got it"' : 'outside the card'}.`);
+    if (c && c.sections.filter((s) => s.open).map((s) => s.id).join() !== help.sections[0].id) problem(`Phone: the card opens with "${c.sections.filter((s) => s.open).map((s) => s.title).join(', ')}" open, not only "${help.sections[0].title}".`);
+    await shot(ui, 'help-card-open', 'The "How to use" card, opened with the "?" over the place in the picture before. The first heading is open, the rest are folded. The page behind is dimmed and cannot be tapped.');
+    // every way of closing it gives back exactly the same place
+    const ways = [
+      ['its X', () => ui.tap('.dlg-help .help-close')],
+      ['"Got it"', () => ui.tap('.dlg-help .help-ok')],
+      ["the phone's Back button", () => ui.page.evaluate(() => window.history.back())],
+      ['the Escape key', () => ui.page.keyboard.press('Escape')],
+      ['a tap beside the card', () => ui.page.touchscreen.tap(206, 14)],
+    ];
+    for (const [name, close] of ways) {
+      if (!(await helpOpen(ui))) await openCard(ui);
+      await close();
+      await sleep(350);
+      if (await helpOpen(ui)) {
+        problem(`The card did not close with ${name}.`);
+        await ui.page.evaluate(() => window.__app.closeHelp());
+        continue;
+      }
+      await settle(ui.page);
+      same(before, await snap(ui), `Closed with ${name}`);
+    }
+    await shot(ui, 'help-card-closed-same-place', 'After the card was opened and closed five ways (X, "Got it", Back, Escape, a tap beside it): the same step, cut, camera, panel and scroll position as before.');
+
+    // each heading opened once
+    await openCard(ui);
+    const texts = {};
+    for (const sec of help.sections) {
+      const s = await onlySection(ui, sec.id);
+      texts[sec.id] = s.lines;
+      if (!s.open) problem(`Help: a tap on the heading "${sec.title}" did not open it.`);
+      // the sentences are the data file's: every fixed line of the section is on the card, word for word
+      for (const line of sec.lines) {
+        if (typeof line !== 'string') continue;
+        const wantLine = line.replace(/\{checks\}/g, String(spec.checks.length)).replace(/"/g, '');
+        if (!s.lines.includes(wantLine)) problem(`Help, "${sec.title}": the card does not show the line "${wantLine}".`);
+      }
+      if (s.words > (sec.id === 'labels' ? 110 : 80)) problem(`Help, "${sec.title}": ${s.words} words, more than about twenty seconds of reading.`);
+      await shot(ui, `help-section-${sec.id}`, `The card with "${sec.title}" open (${s.lines.length} lines, ${s.words} words) and the other headings folded.`);
+      if (!s.fits) {
+        await ui.page.evaluate((id) => document.querySelector(`.dlg-help details[data-section="${id}"]`).scrollIntoView({ block: 'end' }), sec.id);
+        await shot(ui, `help-section-${sec.id}-scrolled`, `"${sec.title}" is taller than the card: the same section scrolled to its end.`);
+      }
+    }
+    // every heading open at once: the card scrolls to its last line
+    const all = await ui.page.evaluate(() => {
+      for (const d of document.querySelectorAll('.dlg-help details.help-sec')) d.open = true;
+      const body = document.querySelector('.dlg-help .help-body');
+      body.scrollTop = body.scrollHeight;
+      const last = document.querySelector('.dlg-help .help-closing').getBoundingClientRect();
+      const b = body.getBoundingClientRect();
+      return { longer: body.scrollHeight > body.clientHeight + 1, lastSeen: last.bottom <= b.bottom + 1 && last.top >= b.top - 1, names: [...new Set([...document.querySelectorAll('.dlg-help .help-name')].map((e) => e.textContent.trim()))] };
+    });
+    if (!all.longer || !all.lastSeen) problem(`Help: with every heading open the card ${all.longer ? 'does not scroll to its last line' : 'is not longer than its window (nothing to scroll)'}.`);
+    await shot(ui, 'help-card-all-open-end', 'Every heading open at once, scrolled to the end of the card: the closing line (a learning aid, not an engineered design) and "Got it".');
+    await ui.tap('.dlg-help .help-ok');
+    await sleep(250);
+    // every name the card shows as a button name is the text of a real button, tab or heading
+    const seen = new Set();
+    const collect = async () => {
+      const list = await ui.page.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll('button, summary, label, h2, h3, .group-title, .mode-label')) {
+          if (el.closest('[hidden]') || getComputedStyle(el).display === 'none') continue;
+          const t = (el.textContent || '').trim().replace(/\s+/g, ' ');
+          if (t) out.push(t);
+        }
+        return out;
+      });
+      for (const t of list) seen.add(t);
+    };
+    await collect();
+    for (const id of ['steps', 'layers', 'sections', 'site', 'checks', 'about']) {
+      await openTab(ui, id);
+      await sleep(150);
+      await collect();
+    }
+    // names of things outside the app (the phone browser's own menu), and the install button the browser may not offer
+    const outside = new Set([...(help.otherNames || []), NAMES.install]);
+    const unknown = all.names.filter((n) => !seen.has(n) && !outside.has(n));
+    if (unknown.length) problem(`Help names buttons that are not on any screen of the app: ${unknown.map((n) => `"${n}"`).join(', ')}.`);
+    if (all.names.length < 30) problem(`Help: only ${all.names.length} button names were found in the card.`);
+    note(`Help: the card names ${all.names.length} buttons, tabs and headings in bold; ${all.names.filter((n) => seen.has(n)).length} of them were found, letter for letter, on the main screen or in the six panels. Not looked for: ${all.names.filter((n) => outside.has(n) && !seen.has(n)).map((n) => `"${n}"`).join(', ') || 'none'} (the phone browser's own menu, and the install button a browser shows only when it offers to install).`);
+    await ui.close();
+
+    // ---- from About, and the three text sizes
+    ui = await openApp();
+    await openTab(ui, 'about');
+    const ab = await ui.page.evaluate(() => {
+      const el = document.querySelector('.about-help');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const body = document.querySelector('.sheet-body').getBoundingClientRect();
+      const first = el.closest('.panel').querySelector('button, a[href], summary, input');
+      return { text: el.textContent.trim(), h: Math.round(r.height), seen: r.top >= body.top - 1 && r.bottom <= body.bottom + 1, first: first === el };
+    });
+    if (!ab) problem('About: there is no "How to use this app" button.');
+    else {
+      if (ab.text !== help.title) problem(`About: the help button reads "${ab.text}", not "${help.title}".`);
+      if (!ab.first || !ab.seen) problem('About: the "How to use this app" button is not the first thing in the panel as it opens.');
+      if (ab.h < 43.5) problem(`About: the "How to use this app" button is ${ab.h} px high, under 44.`);
+    }
+    await shot(ui, 'help-button-in-about', 'The About panel as it opens: "How to use this app" is its first button.');
+    const beforeAbout = await snap(ui);
+    await openCard(ui, '.about-help');
+    await checkCard(ui, 'Opened from About');
+    await shot(ui, 'help-opened-from-about', 'The card opened with the button in About.');
+    await ui.page.evaluate(() => window.history.back());
+    await sleep(350);
+    if (await helpOpen(ui)) problem('Opened from About: the card did not close with the Back button.');
+    same(beforeAbout, await snap(ui), 'Opened from About, closed with Back');
+    for (const [size, label] of [['large', 'Large'], ['larger', 'Larger']]) {
+      await ui.tap(ui.page.locator('[aria-label="Text size"] .seg-btn', { hasText: new RegExp(`^${label}$`) }));
+      await sleep(200);
+      await checkButton(ui, `Phone upright, text size ${label}`);
+      await openCard(ui);
+      await checkCard(ui, 'Phone upright', { size: label });
+      await shot(ui, `help-card-text-${size}`, `The card with the Text size setting at "${label}" (set in About).`);
+      await onlySection(ui, 'labels');
+      await shot(ui, `help-card-text-${size}-labels`, `Text size "${label}": the list of status labels, the longest section.`);
+      await ui.tap('.dlg-help .help-close');
+      await sleep(250);
+    }
+    await ui.close();
+
+    // ---- dark
+    ui = await openApp({ dark: true });
+    await checkButton(ui, 'Phone upright, dark');
+    await shot(ui, 'help-button-dark', 'The main screen with the phone set to dark: the "?" at the top left.');
+    await openCard(ui);
+    await checkCard(ui, 'Dark');
+    await shot(ui, 'help-card-dark', 'The card with the phone set to dark.');
+    await onlySection(ui, 'labels');
+    await shot(ui, 'help-card-dark-labels', 'Dark: the status labels, each as the same coloured tag the app puts on a number.');
+    await ui.tap('.dlg-help .help-ok');
+    await ui.close();
+
+    // ---- a small phone
+    ui = await openApp({ viewport: { width: 360, height: 640 } });
+    await checkButton(ui, 'Small phone (360 x 640)');
+    await shot(ui, 'help-button-small-phone', 'A small phone (360 x 640): the app\'s name goes on two lines to leave room for the "?".');
+    await openCard(ui);
+    await checkCard(ui, 'Small phone (360 x 640)');
+    await shot(ui, 'help-card-small-phone', 'The card on a small phone (360 x 640).');
+    await ui.tap('.dlg-help .help-ok');
+    await ui.close();
+
+    // ---- phone on its side
+    ui = await openApp({ viewport: { width: PHONE.height, height: PHONE.width } });
+    await checkButton(ui, 'Phone on its side (915 x 412)');
+    await shot(ui, 'help-button-landscape', 'Phone on its side (915 x 412): the app\'s name is left out of the top bar here, and the "?" is its first button.');
+    await openTab(ui, 'checks');
+    await settle(ui.page); // the model moves over to the space beside the panel
+    await checkButton(ui, 'Phone on its side, a panel open');
+    const beforeSide = await snap(ui);
+    await openCard(ui);
+    await checkCard(ui, 'Phone on its side');
+    await shot(ui, 'help-card-landscape', 'The card with the phone on its side, opened over the Checks panel. It scrolls; the X and "Got it" stay in view.');
+    await onlySection(ui, 'offline');
+    await shot(ui, 'help-card-landscape-no-signal', 'Phone on its side: "Using it with no signal" open.');
+    await ui.tap('.dlg-help .help-ok');
+    await settle(ui.page);
+    same(beforeSide, await snap(ui), 'Phone on its side, closed with "Got it"');
+    await ui.close();
+
+    // ---- desktop, keyboard only
+    ui = await openApp({ viewport: { width: 1280, height: 800 }, touch: false, scale: 1 });
+    await checkButton(ui, 'Desktop (1280 x 800)');
+    await shot(ui, 'help-button-desktop', 'Desktop (1280 x 800): the "?" right after the app\'s name, top left.');
+    await ui.page.locator('.helpbtn').focus();
+    await ui.page.keyboard.press('Enter');
+    await ui.page.waitForSelector('dialog.dlg-help[open]', { timeout: 4000 });
+    await sleep(150);
+    c = await checkCard(ui, 'Desktop');
+    if (c && c.focus !== 'ok') problem('Desktop: the card opened from the keyboard does not put the focus on "Got it".');
+    await shot(ui, 'help-card-desktop', 'Desktop: the card opened from the keyboard (Enter on the "?"). The focus is on "Got it".');
+    // Tab stays inside the card
+    let escaped = false;
+    for (let i = 0; i < 14; i++) {
+      await ui.page.keyboard.press('Tab');
+      if (!(await ui.page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('dialog.dlg-help')))) escaped = true;
+    }
+    if (escaped) note('Desktop: Tab leaves the card for the browser\'s own bars and comes back (it never reaches the page behind).');
+    await ui.page.keyboard.press('Escape');
+    await sleep(300);
+    if (await helpOpen(ui)) problem('Desktop: Escape did not close the card.');
+    else if (!(await ui.page.evaluate(() => document.activeElement === document.querySelector('.helpbtn')))) problem('Desktop: after Escape the focus is not back on the "?" button.');
+    await ui.close();
+
+    // ---- a device with no 3D graphics (a first visit there: the card waits to be asked for)
+    const context = await browser.newContext({ viewport: PHONE, deviceScaleFactor: SCALE, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    watchPage(page, sink, { tag: () => where });
+    await page.goto(`${server.origin}/?noWebGL=1`);
+    await waitReady(page);
+    ui = { page, context, touch: true, tap: async (t) => (typeof t === 'string' ? page.locator(t) : t).tap(), close: () => context.close() };
+    await settle(page, { needPicture: false });
+    if (await helpOpen(ui)) problem('No 3D graphics: the card opened by itself over the message that says there is no 3D picture.');
+    await checkButton(ui, 'No 3D graphics (412 x 915)');
+    await plainShot(ui, 'help-button-no-3d-graphics', 'A device with no 3D graphics (the app opened with ?noWebGL=1), first visit: the plain message, and the "?" in its usual place. The card does not open by itself here, so the message is not covered.');
+    await openCard(ui);
+    await checkCard(ui, 'No 3D graphics');
+    await plainShot(ui, 'help-card-no-3d-graphics', 'No 3D graphics: the "?" opens the same card.');
+    await ui.tap('.dlg-help .help-close');
+    await sleep(250);
+    if (await helpOpen(ui)) problem('No 3D graphics: the card did not close with its X.');
+    await ui.close();
+
+    note(`Help: where the "?" button sits. ${places.join('. ')}.`);
+    note(`Help: ${fonts.join('. ')}.`);
+  },
 };
 
 // ------------------------------------------------------------------ tap targets
@@ -1298,16 +1753,17 @@ if (!ONLY) {
   L.push(`**This run:** ${shots.length} pictures, ${sink.errors.length} console or page errors, ${problems.length} other failures, ${warnings.length} console warnings, ${notes.length} notes. Took ${Math.round((Date.now() - t0) / 1000)} s.`);
   L.push('');
   L.push('The pictures are what the app drew. Whether the drawing is right is for a person to judge: the notes at the end list what the script measured (labels on top of each other, labels under a bar, small tap targets), not what looks wrong.');
-  for (const g of GROUPS) {
+  const groupTable = (g) => {
     const mine = shots.filter((s) => s.group === g[0]);
-    if (!mine.length) continue;
+    if (!mine.length) return;
     L.push('');
     L.push(`## ${g[1]}. ${g[2]}`);
     L.push('');
     L.push('| Picture | What it shows |');
     L.push('| --- | --- |');
     for (const s of mine) L.push(`| [${s.file}](${s.file}) | ${s.desc.replace(/\|/g, '/')} |`);
-  }
+  };
+  for (const g of GROUPS) if (g[1] < '11') groupTable(g);
   // the offline test (scripts/qa-offline.mjs) keeps its own pictures and report in this folder
   const offlinePics = fs.readdirSync(QA_DIR).filter((f) => /^11-\d\d-offline-.*\.png$/.test(f)).sort();
   L.push('');
@@ -1319,13 +1775,14 @@ if (!ONLY) {
     L.push('');
     L.push('| Picture | What it shows |');
     L.push('| --- | --- |');
-    const what = { '0-after-reload': 'the app after the reload with the network cut', '1-top-view': 'after the "Top" view button', '2-lengthwise-cut': 'after the "Lengthwise" section', '3-build-step': 'after Start and three times Next in Steps' };
+    const what = { '0-after-reload': 'the app after the reload with the network cut', '1-top-view': 'after the "Top" view button', '2-lengthwise-cut': 'after the "Lengthwise" section', '3-build-step': 'after Start and three times Next in Steps', '4-help-card': 'the "How to use" card opened with the "?", at "Using it with no signal"' };
     for (const f of offlinePics) {
       const m = /^11-\d\d-offline-(pwa|single-file)-(.*)\.png$/.exec(f);
       const kind = m ? (m[1] === 'pwa' ? 'Installed app, offline' : 'Single file opened from disk, offline') : 'Offline';
       L.push(`| [${f}](${f}) | ${kind}: ${(m && what[m[2]]) || 'see the report'}. |`);
     }
   }
+  for (const g of GROUPS) if (g[1] > '11') groupTable(g);
   L.push('');
   L.push('## Errors and failures');
   L.push('');

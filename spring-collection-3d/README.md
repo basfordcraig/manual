@@ -103,11 +103,17 @@ The two ways do not share saved sites. To move a site from one to the other, use
 
 ## 3. Find your way around
 
-- **The first time you open it** you see the collection works at the source, cut open at one
-  corner, close up, with the main parts named: soil cover, clay cap, membrane, gravel bed,
-  collector pipe, cutoff wall, tight layer. A line at the bottom says what to do next; its X puts
-  it away for good. After that the app opens the way you left it. **Reset** (top bar) always
-  brings this first view back.
+- **Help is one tap away.** The **?** button sits at the top left, right after the app's name,
+  and stays on screen with any panel open. It opens a short "How to use this app" card: moving
+  around, looking inside, the build steps, setting it up for your spring, the checks, what the
+  labels on numbers mean, and using it with no signal. Close it with **Got it**, the X, or the
+  phone's Back button, and you are back exactly where you were. About has the same button at its
+  top. The card works with no signal.
+- **The first time you open it** the How to use card opens by itself, once. Behind it you see the
+  collection works at the source, cut open at one corner, close up, with the main parts named:
+  soil cover, clay cap, membrane, gravel bed, collector pipe, cutoff wall, tight layer. A line at
+  the bottom says "Tap a part for its card. Tap ? for help."; its X puts it away for good. After
+  that the app opens the way you left it. **Reset** (top bar) always brings this first view back.
 - **The model fills the screen.** One finger turns it, two fingers move and zoom. Tap a part to
   read what it is, what it does, its sizes, and where each size comes from. Tap twice to centre
   on a part. A tap on bare ground or sky opens nothing, and closes a card that is open.
@@ -150,7 +156,7 @@ three are added by the app from what you do in My site.
 | --- | --- |
 | Published | A number or rule from a source named in the manual. |
 | Judgment | The manual marks it Judgment: the manual author's reasoning, not a published number. |
-| No published number | The manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual. |
+| No published number | The manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual, and it can be changed. |
 | Placeholder, measure on site | A site value that has not been measured. |
 | Craig's description | From Craig's own description of the site. Not measured yet. |
 | Drawn for illustration | A size used only so the part can be seen in the model. Not a build size. |
@@ -348,6 +354,9 @@ npm run qa
 `npm run qa` opens the built app in a hidden Chrome at phone size and saves screenshots under
 `qa/`, so a person can look at every panel and step without a phone in hand. It needs Playwright
 on the machine.
+The pictures in `qa/` were made with `npm run qa -- --scale=1` and `npm run qa:offline -- --scale=1`,
+so each phone picture is exactly 412 by 915. Without `--scale=1` they come out twice that size
+and take about twice the room.
 
 ```
 npm run qa:offline

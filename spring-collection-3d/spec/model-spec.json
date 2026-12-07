@@ -15,7 +15,7 @@
 
   "statuses": {
     "published": { "label": "Published", "description": "A number or rule from a source named in the manual." },
-    "judgment": { "label": "Judgment", "description": "The manual marks it Judgment. It is the manual author's reasoning, not a published number." },
+    "judgment": { "label": "Judgment", "description": "The manual marks it Judgment: the manual author's reasoning, not a published number." },
     "noNumber": { "label": "No published number", "description": "The manual gives a rule but no size. The model uses a default so the part can be drawn. The default is not from the manual, and it can be changed." },
     "placeholder": { "label": "Placeholder, measure on site", "description": "A site value that has not been measured." },
     "craig": { "label": "Craig's description", "description": "From Craig's own description of the site. Not measured yet." },
@@ -2655,6 +2655,150 @@
         "Town of Colton code enforcement officer (contact not looked up)"
       ],
       "source": "nysdohDistrict"
+    }
+  },
+  "help": {
+    "title": "How to use this app",
+    "buttonLabel": "Help: how to use this app",
+    "hint": "Tap a part for its card. Tap ? for help.",
+    "intro": "A short guide. Tap a heading to open it. To come back, tap ? at the top of the screen.",
+    "gotIt": "Got it",
+    "note": "Words for the app's own \"How to use\" card. They describe the app only: they add no fact about springs. A name in double quotes is a button, tab or heading of the app, written as on screen (\"otherNames\" are names from the phone's browser). {checks} is filled with the number of checks in this file. A line with \"when\" is shown only in that case; a line with \"from\" is filled by the app: \"install\" and \"offlineReady\" with the sentence of \"install\" that fits, \"statuses\" with the statuses named in \"keys\" (the ones this file puts on a site value, a build size or a part) and then the ones in \"addedStatuses\", each with the first sentence of its description.",
+    "sections": [
+      {
+        "id": "moving",
+        "title": "Moving around",
+        "lines": [
+          "Drag with one finger to turn the model.",
+          "Pinch to zoom.",
+          "Drag with two fingers to slide it.",
+          "Double tap a part to centre on it.",
+          "Mouse: drag to turn, scroll to zoom, right-drag to slide.",
+          "\"3D\", \"Top\", \"Side\" and \"Front\" are set views.",
+          "\"Reset\" goes back to the first view: close in, with the corner cut away. In a build step it goes back to that step's view.",
+          "\"Collection works\" is the close view. \"Whole site\" shows everything."
+        ]
+      },
+      {
+        "id": "inside",
+        "title": "Looking inside",
+        "lines": [
+          "Open \"Sections\" to cut the model open: \"Lengthwise\", \"Crosswise\", \"Level\" or \"Corner cutaway\". \"None\" closes the cut.",
+          "Two sliders move the crosswise and level cuts. Drag them sideways.",
+          "\"Face the cut\" turns the model to face it.",
+          "\"See-through\" shows buried parts through the soil.",
+          "Open \"Layers\" to switch any part on or off.",
+          "\"Peel\" removes layers from the grass down. \"Pull apart\" lifts them apart.",
+          "\"Scale helpers\" add a person, a shovel or a grid."
+        ]
+      },
+      {
+        "id": "build",
+        "title": "Learning how it is built",
+        "lines": [
+          "Open \"Steps\" to follow the build one step at a time.",
+          "\"Next\" and \"Back\" move one step. \"Step list\" jumps to any step. \"Finished system\" leaves the steps.",
+          "Tap a part of the model to open its card.",
+          "\"Dimensions\" shows sizes. \"Water\" shows the spring water's path. \"Runoff\" shows where rain runs. \"Frost\" shows how deep frost goes."
+        ]
+      },
+      {
+        "id": "site",
+        "title": "Setting it up for your spring",
+        "lines": [
+          "Open \"My site\". Tap \"New site\" and name it: one site for each spring.",
+          "Open a group under \"Site values\". Drag a slider sideways, or tap the number to type it.",
+          "Tick \"Measured\" to lock a value you have measured.",
+          {
+            "when": "savingWorks",
+            "text": "Sites are saved on this device only."
+          },
+          {
+            "when": "savingBlocked",
+            "text": "This browser is not letting the app save on this device. Sites are kept only until the app is closed."
+          },
+          "\"Save file\" makes a backup. \"Load file\" brings it back as a new site.",
+          "\"Copy as text\" copies a site. \"Site sheet\" is for printing. \"Compare\" shows all your sites."
+        ]
+      },
+      {
+        "id": "checks",
+        "title": "Checks",
+        "lines": [
+          "Open \"Checks\" to see the {checks} rules the model tests. Each says Pass or Fail.",
+          "They update as you change \"My site\". A number on the \"Checks\" tab counts the fails.",
+          "Tap a check to read more and see its parts highlighted.",
+          "\"Right and wrong\" shows two mistakes on purpose, so you can see a check fail."
+        ]
+      },
+      {
+        "id": "labels",
+        "title": "What the labels on numbers mean",
+        "lines": [
+          "Every number has a label. \"About\" says more.",
+          {
+            "from": "statuses",
+            "keys": [
+              "published",
+              "judgment",
+              "noNumber",
+              "placeholder",
+              "craig"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "offline",
+        "title": "Using it with no signal",
+        "lines": [
+          {
+            "when": "installOffered",
+            "text": "Open \"About\" and tap \"Install on this phone\"."
+          },
+          {
+            "when": "installNotOffered",
+            "text": "\"About\" shows an \"Install on this phone\" button when the browser offers one."
+          },
+          {
+            "from": "install"
+          },
+          {
+            "from": "offlineReady"
+          }
+        ]
+      }
+    ],
+    "closing": "\"About\" says more.",
+    "otherNames": [
+      "Add to Home screen",
+      "Install app"
+    ],
+    "addedStatuses": [
+      {
+        "key": "measured",
+        "label": "Measured on site",
+        "description": "A site value you have measured and ticked in My site."
+      },
+      {
+        "key": "changed",
+        "label": "Your setting",
+        "description": "A size the manual gives a number for, moved away from that number in My site."
+      },
+      {
+        "key": "drawn",
+        "label": "Worked out",
+        "description": "A size the model works out from the other values. It is only as sure as the least sure value that went into it, and says which that is."
+      }
+    ],
+    "install": {
+      "single": "This is the single-file copy. It works with no connection as it is: keep the file on the phone and open it from there.",
+      "installed": "Installed. It works with no connection.",
+      "canInstall": "Adds the app to the home screen. After the first visit it works with no connection.",
+      "fromFile": "Opened from a file. To install it as an app, open it from its web address.",
+      "browserMenu": "If no install button shows: open the browser menu and choose \"Add to Home screen\" or \"Install app\". After the first visit the app works with no connection.",
+      "ready": "Ready to use with no connection: every file is saved on this device.",
+      "saving": "Saving the files on this device for use with no connection…"
     }
   }
 }

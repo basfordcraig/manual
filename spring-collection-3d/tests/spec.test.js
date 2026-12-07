@@ -140,7 +140,7 @@ function walk(node, fn, trail = 'spec') {
 describe('spec file', () => {
   it('parses as JSON and has every section', () => {
     expect(() => JSON.parse(specText)).not.toThrow();
-    for (const key of ['meta', 'statuses', 'site', 'dims', 'drawn', 'sources', 'materialsLook', 'parts', 'steps', 'checks', 'advisories', 'glossary', 'about']) {
+    for (const key of ['meta', 'statuses', 'site', 'dims', 'drawn', 'sources', 'materialsLook', 'parts', 'steps', 'checks', 'advisories', 'glossary', 'about', 'help']) {
       expect(spec, `missing section ${key}`).toHaveProperty(key);
     }
   });

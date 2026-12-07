@@ -3,14 +3,9 @@
 
 import { h, setKids, guardRange } from '../dom.js';
 import { formatFeetInches } from '../../model/index.js';
+import { SECTION_MODES, NAMES } from '../labels.js';
 
-const MODES = [
-  ['none', 'None', 'The whole model'],
-  ['length', 'Lengthwise', 'Down the centre line, uphill to downhill'],
-  ['cross', 'Crosswise', 'Across the bed'],
-  ['level', 'Level', 'A plan view at a chosen height'],
-  ['corner', 'Corner cutaway', 'One quarter removed'],
-];
+const MODES = SECTION_MODES;
 
 export function createSectionsPanel(app) {
   const spec = app.spec;
@@ -22,7 +17,7 @@ export function createSectionsPanel(app) {
   );
 
   // After the model has been turned by hand: back to looking at the cut face squarely.
-  const faceBtn = h('button', { class: 'btn btn-block btn-face', type: 'button', onclick: () => app.faceCut() }, 'Face the cut');
+  const faceBtn = h('button', { class: 'btn btn-block btn-face', type: 'button', onclick: () => app.faceCut() }, NAMES.faceCut);
   const crossOut = h('output', { class: 'slider-out' });
   const cross = h('input', { type: 'range', class: 'range', step: 0.25, 'aria-label': 'Crosswise cut position' });
   // A slider answers only to a sideways drag (a thumb scrolling the panel changes nothing), and

@@ -10,6 +10,8 @@ import { planFor, derivedRows, keyNumbers, planAsLines, scopeText } from './deri
 import { defaultState, loadState, saveState, STORE_KEY } from './store.js';
 import { trailing, debounce, guardRange } from './dom.js';
 import { readSiteQuestions } from '../../vite.config.js';
+import { uiNames, quotedNames, TABS, VIEWS, ZOOMS, SWITCHES, SECTION_MODES, NAMES } from './labels.js';
+import { helpContent, statusRows, firstSentence, fillHelp } from './help.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const spec = JSON.parse(fs.readFileSync(path.join(root, 'spec/model-spec.json'), 'utf8'));
@@ -301,6 +303,7 @@ describe('what the app remembers', () => {
     expect(r.state.ui.zoom).toBe('works');
     expect(r.state.ui.nameTags).toBe(true);
     expect(r.state.ui.hint).toBe(true);
+    expect(r.state.ui.helpIntro).toBe(true); // the "How to use" card opens by itself, this once
   });
   it('a state saved by an earlier visit wins over the first-visit look', () => {
     // saved before the cut, the name tags and the hint existed
@@ -313,6 +316,7 @@ describe('what the app remembers', () => {
     expect(r.state.ui.section.mode).toBe('none');
     expect(r.state.ui.nameTags).toBe(false);
     expect(r.state.ui.hint).toBe(false);
+    expect(r.state.ui.helpIntro).toBe(false); // saved before the help card existed: it does not open by itself
     expect(r.state.ui.overlays.dimensions).toBe(true);
     // and a state saved now comes back as it was saved
     const now = defaultState();
@@ -327,6 +331,30 @@ describe('what the app remembers', () => {
     expect(back.state.ui.nameTags).toBe(true);
     expect(back.state.ui.hint).toBe(false);
     expect(back.state.ui.sheetFracs).toEqual({ site: 0.7 }); // one height per panel; rubbish dropped
+  });
+  it('opens the "How to use" card by itself on a first visit only: never again once anything is saved', () => {
+    // whatever the saved state says about it (here: still "not shown yet"), a later visit is not a first visit
+    for (const saved of [{ helpIntro: true }, { helpIntro: false }, {}, { helpIntro: 'yes' }]) {
+      const st = defaultState();
+      Object.assign(st.ui, saved);
+      if (!('helpIntro' in saved)) delete st.ui.helpIntro;
+      globalThis.window = { localStorage: fakeStorage({ [STORE_KEY]: JSON.stringify(st) }) };
+      const r = loadState();
+      expect(r.stored).toBe(true);
+      expect(r.state.ui.helpIntro, JSON.stringify(saved)).toBe(false);
+    }
+    // a saved state with no "ui" at all (the oldest kind), and one from the QA scripts
+    for (const old of [{ v: 1 }, { v: 1, ui: { section: { mode: 'none' }, nameTags: false, hint: false } }]) {
+      globalThis.window = { localStorage: fakeStorage({ [STORE_KEY]: JSON.stringify(old) }) };
+      expect(loadState().state.ui.helpIntro, JSON.stringify(old)).toBe(false);
+    }
+    // nothing readable saved (rubbish, or another version): that is a first visit again
+    for (const raw of ['not json', JSON.stringify({ v: 99, ui: { helpIntro: false } })]) {
+      globalThis.window = { localStorage: fakeStorage({ [STORE_KEY]: raw }) };
+      const r = loadState();
+      expect(r.stored).toBe(false);
+      expect(r.state.ui.helpIntro).toBe(true);
+    }
   });
   it('knows when the device will not keep anything, so the app never says "saved"', () => {
     globalThis.window = { localStorage: fakeStorage({}, { failRead: true, failWrite: true }) };
@@ -509,5 +537,141 @@ describe('work held back while a slider moves', () => {
     f.cancel();
     vi.advanceTimersByTime(100);
     expect(seen).toEqual([2, 3]);
+  });
+});
+
+describe('the "How to use" card', () => {
+  const help = spec.help;
+  const install = help.install;
+  const CASES = ['single', 'installed', 'canInstall', 'fromFile', 'browserMenu'];
+  const ctxFor = (installCase, savingWorks = true, ready = install.ready) => ({ savingWorks, installCase, installText: install[installCase], offlineReadyText: installCase === 'single' || installCase === 'fromFile' ? '' : ready });
+  const textOf = (sections, id) => sections.find((s) => s.id === id).items.map((i) => i.text);
+
+  it('the label list is the one the bars and panels are drawn from, with no name twice under two spellings', () => {
+    const names = uiNames();
+    expect(names.length).toBe(TABS.length + VIEWS.length + ZOOMS.length + SWITCHES.length + SECTION_MODES.length + Object.keys(NAMES).length);
+    for (const n of names) {
+      expect(typeof n).toBe('string');
+      expect(n.trim()).toBe(n);
+      expect(n.length).toBeGreaterThan(0);
+    }
+    expect(TABS.map((t) => t[1])).toEqual(['Steps', 'Layers', 'Sections', 'My site', 'Checks', 'About']);
+    expect(VIEWS.map((t) => t[1])).toEqual(['3D', 'Top', 'Side', 'Front', 'Reset']);
+    expect(quotedNames('Open "Steps", then "Step list".')).toEqual(['Steps', 'Step list']);
+    // the modules that draw the controls take their words from the list (no second copy typed in)
+    const src = (f) => fs.readFileSync(path.join(root, 'src/ui', f), 'utf8');
+    for (const [file, uses] of [
+      ['shell.js', ['TABS', 'VIEWS', 'ZOOMS', 'SWITCHES', 'NAMES.seeThrough', 'NAMES.next', 'NAMES.finishedSystem']],
+      ['panels/sections.js', ['SECTION_MODES', 'NAMES.faceCut']],
+      ['panels/layers.js', ['NAMES.peel', 'NAMES.pullApart', 'NAMES.scaleHelpers']],
+      ['panels/steps.js', ['NAMES.back', 'NAMES.next', 'NAMES.stepList', 'NAMES.finishedSystem']],
+      ['panels/mysite.js', ['NAMES.newSite', 'NAMES.siteValues', 'NAMES.measured', 'NAMES.copyAsText', 'NAMES.saveFile', 'NAMES.loadFile', 'NAMES.siteSheet', 'NAMES.compare']],
+      ['panels/checks.js', ['NAMES.rightAndWrong']],
+      ['panels/about.js', ['NAMES.install']],
+    ]) {
+      const text = src(file);
+      for (const u of uses) expect(text.includes(u), `${file} uses ${u}`).toBe(true);
+    }
+    // every single name of the list is used by a module that draws it
+    const all = ['shell.js', 'panels/sections.js', 'panels/layers.js', 'panels/steps.js', 'panels/mysite.js', 'panels/checks.js', 'panels/about.js'].map(src).join('\n');
+    for (const key of Object.keys(NAMES)) expect(all.includes(`NAMES.${key}`), `NAMES.${key} is drawn somewhere`).toBe(true);
+  });
+
+  it('every name the card puts in double quotes is on a button, tab or heading of the app', () => {
+    const known = new Set([...uiNames(), ...help.otherNames]);
+    for (const c of CASES) {
+      for (const saving of [true, false]) {
+        for (const sec of helpContent(spec, ctxFor(c, saving))) for (const it of sec.items) for (const name of quotedNames(it.text)) expect(known.has(name), `${sec.id} (${c}): "${name}"`).toBe(true);
+      }
+    }
+    for (const t of [help.intro, help.hint, help.closing]) for (const name of quotedNames(t)) expect(known.has(name), name).toBe(true);
+  });
+
+  it('fills every section in every case, with whole sentences and no gaps left to fill', () => {
+    for (const c of CASES) {
+      for (const saving of [true, false]) {
+        const sections = helpContent(spec, ctxFor(c, saving));
+        expect(sections.map((s) => s.id)).toEqual(help.sections.map((s) => s.id));
+        for (const sec of sections) {
+          expect(sec.items.length, `${sec.id} (${c})`).toBeGreaterThan(0);
+          for (const it of sec.items) {
+            expect(it.text, `${sec.id} (${c})`).toMatch(/^["A-Z].*[.…]$/);
+            expect(it.text).not.toMatch(/[{}]|undefined|null|NaN/);
+            if (it.status) expect(it.status.label.length).toBeGreaterThan(0);
+          }
+        }
+      }
+    }
+    expect(fillHelp('the {checks} rules', spec)).toBe(`the ${spec.checks.length} rules`);
+    expect(textOf(helpContent(spec, ctxFor('browserMenu')), 'checks')[0]).toContain(` ${spec.checks.length} rules`);
+  });
+
+  it('stays short: each section is about twenty seconds of reading at most', () => {
+    // about 240 words a minute; the list of status labels is a table to look things up in, and is a little longer
+    for (const c of CASES) {
+      for (const sec of helpContent(spec, ctxFor(c))) {
+        const words = sec.items.map((i) => `${i.status ? `${i.status.label} ` : ''}${i.text}`).join(' ').split(/\s+/).length;
+        expect(words, `${sec.id} (${c}): ${words} words`).toBeLessThanOrEqual(sec.id === 'labels' ? 110 : 80);
+      }
+    }
+  });
+
+  it('says where the sites are kept the same way the app does: saved on this device, or not saved at all', () => {
+    const saved = textOf(helpContent(spec, ctxFor('browserMenu', true)), 'site').join(' ');
+    const blocked = textOf(helpContent(spec, ctxFor('browserMenu', false)), 'site').join(' ');
+    expect(saved).toContain('Sites are saved on this device only.');
+    expect(saved).not.toContain('not letting the app save');
+    expect(blocked).toContain('This browser is not letting the app save on this device.');
+    expect(blocked).not.toContain('Sites are saved on this device only.');
+    for (const t of [saved, blocked]) expect(t).toContain('"Save file" makes a backup.');
+  });
+
+  it('says about installing exactly what About says, for each way the app can be opened', () => {
+    for (const c of CASES) {
+      const lines = textOf(helpContent(spec, ctxFor(c)), 'offline');
+      expect(lines, c).toContain(install[c]); // the same sentence About shows under "Use it with no connection"
+      const names = lines.flatMap((l) => quotedNames(l));
+      if (c === 'canInstall') expect(lines[0]).toBe(`Open "About" and tap "${NAMES.install}".`);
+      else if (c === 'browserMenu') expect(names).toContain(NAMES.install);
+      else expect(names).not.toContain(NAMES.install); // no button to point at in these cases
+    }
+    // the single-file copy: nothing about installing, nothing about itself as "also"
+    expect(textOf(helpContent(spec, ctxFor('single')), 'offline')).toEqual([install.single]);
+    expect(textOf(helpContent(spec, ctxFor('installed')), 'offline')[0]).toBe(install.installed);
+    // whether the files are saved yet is said only where that applies, in About's own words
+    expect(textOf(helpContent(spec, ctxFor('browserMenu', true, install.saving)), 'offline')).toContain(install.saving);
+    expect(textOf(helpContent(spec, ctxFor('fromFile')), 'offline')).not.toContain(install.ready);
+    // a copy the app gives no way to get is not offered: only the single-file copy names itself
+    for (const c of CASES.filter((x) => x !== 'single')) expect(textOf(helpContent(spec, ctxFor(c)), 'offline').join(' '), c).not.toMatch(/single-file/);
+  });
+
+  it('lists each status label once, with the first sentence of its description from the data file', () => {
+    expect(firstSentence('One. Two. Three.')).toBe('One.');
+    expect(firstSentence('No full stop')).toBe('No full stop');
+    expect(firstSentence('')).toBe('');
+    const rows = helpContent(spec, ctxFor('browserMenu')).find((s) => s.id === 'labels').items.filter((i) => i.status);
+    const labels = rows.map((r) => r.status.label);
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(labels).toEqual(['Published', 'Judgment', 'No published number', 'Placeholder, measure on site', "Craig's description", MEASURED_LABEL, 'Your setting', 'Worked out']);
+    for (const r of rows) {
+      const src = Object.values(spec.statuses).find((s) => s.label === r.status.label) || help.addedStatuses.find((s) => s.label === r.status.label);
+      expect(src.description.startsWith(r.text), r.status.label).toBe(true);
+      expect(r.text).toMatch(/\.$/);
+      // the line says what the label means, not only that the label exists
+      expect(r.text.split(/\s+/).length, r.status.label).toBeGreaterThanOrEqual(6);
+    }
+    expect(rows.find((r) => r.status.label === 'Judgment').text).toMatch(/reasoning, not a published number\.$/);
+    // About lists every status of the data file and the same three added ones, whole
+    const about = statusRows(spec);
+    expect(about.map((r) => r.label)).toEqual([...Object.values(spec.statuses).map((s) => s.label), MEASURED_LABEL, 'Your setting', 'Worked out']);
+    // the two added labels are the ones the app puts on a value (sites.js)
+    const def = siteDef(measurableIds(spec)[0]);
+    const site = copySite(defaultsSite(), 'Test');
+    site.measured[def.id] = '2026-05-01';
+    expect(statusOfValue(spec, def, site).short).toBe(help.addedStatuses[0].label);
+    const moved = spec.site.find((d) => d.manualValue !== undefined && sliderOf(d));
+    const site2 = copySite(defaultsSite(), 'Test 2');
+    site2.values[moved.id] = moved.manualValue === sliderOf(moved).min ? sliderOf(moved).max : sliderOf(moved).min;
+    expect(statusOfValue(spec, moved, site2).short).toBe(help.addedStatuses[1].label);
   });
 });

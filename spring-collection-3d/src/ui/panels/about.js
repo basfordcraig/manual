@@ -2,50 +2,27 @@
 // carries the manual's opening warnings and contacts from the data file, and
 // holds the install button, the theme switch and the version.
 
-import { h, setKids } from '../dom.js';
+import { h, icon, ICONS } from '../dom.js';
+import { NAMES } from '../labels.js';
+import { statusRows } from '../help.js';
+import { startInstall, canInstall, installText, promptInstall, offlineReadyText, onInstallChange } from '../install.js';
 
 export function createAboutPanel(app) {
   const spec = app.spec;
   const about = spec.about || {};
   const meta = spec.meta || {};
-  const statuses = spec.statuses || {};
+  const help = spec.help || {};
 
   // ---------------------------------------------------------------- install
-  let installEvent = null;
-  const installBtn = h('button', { class: 'btn btn-primary btn-block', type: 'button', hidden: true }, 'Install on this phone');
+  // What this copy of the app is, and the words for it, are worked out in one place (install.js):
+  // the "How to use" card says the same.
+  startInstall();
+  const installBtn = h('button', { class: 'btn btn-primary btn-block', type: 'button', hidden: true, onclick: () => promptInstall() }, NAMES.install);
   const installNote = h('p', { class: 'fine' });
-  const standalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-  function installText() {
-    if (window.__SINGLE_FILE__) return 'This is the single-file copy. It works with no connection as it is: keep the file on the phone and open it from there.';
-    if (standalone()) return 'Installed. It works with no connection.';
-    if (installEvent) return 'Adds the app to the home screen. After the first visit it works with no connection.';
-    if (!/^https?:$/.test(location.protocol)) return 'Opened from a file. To install it as an app, open it from its web address.';
-    return 'If no install button shows: open the browser menu and choose "Add to Home screen" or "Install app". After the first visit the app works with no connection.';
-  }
   const syncInstall = () => {
-    installBtn.hidden = !installEvent;
-    installNote.textContent = installText();
+    installBtn.hidden = !canInstall();
+    installNote.textContent = installText(spec);
   };
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    installEvent = e;
-    syncInstall();
-  });
-  window.addEventListener('appinstalled', () => {
-    installEvent = null;
-    syncInstall();
-  });
-  installBtn.addEventListener('click', async () => {
-    if (!installEvent) return;
-    try {
-      installEvent.prompt();
-      await installEvent.userChoice;
-    } catch (e) {
-      /* the browser decides */
-    }
-    installEvent = null;
-    syncInstall();
-  });
 
   // ------------------------------------------------------------------ theme
   const themeBtns = {};
@@ -91,6 +68,7 @@ export function createAboutPanel(app) {
   const el = h(
     'div',
     { class: 'panel panel-about' },
+    h('button', { class: 'btn btn-block about-help', type: 'button', 'aria-haspopup': 'dialog', onclick: () => app.openHelp() }, icon(ICONS.help, 20), help.title || 'How to use this app'),
     h('div', { class: 'callout callout-strong' }, h('p', { class: 'callout-title' }, about.learningAid || 'This is a learning aid, not an engineered design.'), h('p', null, 'Placeholders are not measurements. Every number shown says which status it has.')),
     about.manualLine ? h('p', null, about.manualLine) : null,
     h('h3', { class: 'group-head' }, 'Read this first'),
@@ -102,13 +80,8 @@ export function createAboutPanel(app) {
     h(
       'dl',
       { class: 'status-key' },
-      Object.entries(statuses).map(([key, s]) => [h('dt', null, h('span', { class: `chip st-${key}` }, s.label)), h('dd', null, s.description)]),
-      h('dt', null, h('span', { class: 'chip st-measured' }, 'Measured on site')),
-      h('dd', null, 'A site value you have measured and ticked in My site.'),
-      h('dt', null, h('span', { class: 'chip st-changed' }, 'Your setting')),
-      h('dd', null, 'A size the manual gives a number for, moved away from that number in My site.'),
-      h('dt', null, h('span', { class: 'chip st-drawn' }, 'Worked out')),
-      h('dd', null, 'A size the model works out from the other values. It is only as sure as the least sure value that went into it, and says which that is.'),
+      // the data file's statuses, then the three the app adds (the "How to use" card lists the same)
+      statusRows(spec).map((s) => [h('dt', null, h('span', { class: `chip st-${s.key}` }, s.label)), h('dd', null, s.description)]),
     ),
     spec.glossary && spec.glossary.length ? [h('h3', { class: 'group-head' }, 'Words used'), h('dl', { class: 'glossary' }, spec.glossary.map((g) => [h('dt', null, g.term), h('dd', null, g.text)]))] : null,
     h('h3', { class: 'group-head' }, 'Use it with no connection'),
@@ -137,8 +110,6 @@ export function createAboutPanel(app) {
     ),
   );
 
-  let swReady = false;
-  let swAsked = false;
   function sync() {
     syncInstall();
     syncTheme();
@@ -146,21 +117,9 @@ export function createAboutPanel(app) {
     storageNote.textContent = app.storageOk ? '' : 'This browser is not letting the app save on this device. Settings and sites are kept only until it is closed. Use "Save file" in My site to keep a site.';
     storageNote.hidden = !!app.storageOk;
     storedLine.textContent = `This app makes no network requests while it runs. ${app.storageOk ? 'Your sites are stored only on this device.' : 'Your sites are not sent anywhere.'}`;
-    let text = '';
-    if (!window.__SINGLE_FILE__ && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      text = swReady || navigator.serviceWorker.controller ? 'Ready to use with no connection: every file is saved on this device.' : 'Saving the files on this device for use with no connection\u2026';
-      if (!swAsked) {
-        swAsked = true;
-        navigator.serviceWorker.ready
-          .then(() => {
-            swReady = true;
-            sync();
-          })
-          .catch(() => {});
-      }
-    }
-    offline.textContent = text;
+    offline.textContent = offlineReadyText(spec);
   }
+  onInstallChange(sync);
   app.on('storage', sync);
   return { el, title: about.title || 'About this model', onShow: sync };
 }

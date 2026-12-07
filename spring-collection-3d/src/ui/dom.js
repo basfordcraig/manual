@@ -89,6 +89,7 @@ export const ICONS = {
   plus: 'M6 12h12|M12 6v12',
   more: 'M6 9l6 6 6-6',
   print: 'M7 8V4h10v4|M6 17H4v-7h16v7h-2|M7 14h10v6H7z',
+  help: 'M12 3a9 9 0 100 18 9 9 0 000-18z|M9.4 9.4a2.7 2.7 0 115 1.4c-.5.9-2.4 1.4-2.4 3|M12 17h.01',
 };
 
 let idCounter = 0;

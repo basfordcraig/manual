@@ -17,7 +17,8 @@ real phone.
 | 22:13 | | The early build was published to Netlify as the project `spring-collection-3d`. At first Netlify asked for the team log-in. |
 | 23:36 | | Craig said the page can be public. The log-in was taken off the live page. Checked at phone size: it opens, shows no Netlify badge, asks no other site for anything, and reloads with the network cut. |
 | about 02:15 | | Lead check of the review round: read the verifier's report, looked at the fresh pictures, saved the work. |
-| 02:16 onwards | ROUND4_TIME | **Round 4: Help and polish.** A "?" Help button and a "How to use" card inside the app (Craig asked for it), three fixes to how the picture is framed, a review, fixes, and a full re-run of the tests, the screenshots and the offline check. |
+| 02:16 to 05:45 | 3 h 30 min | **Round 4: Help and polish.** A "?" Help button and a "How to use" card inside the app (Craig asked for it), three fixes to how the picture is framed, a review, fixes, and a full re-run of the tests, the screenshots and the offline check. 8 findings, all fixed. 348 tests passed; 233 pictures at phone size; offline check 34 of 34. |
+| 05:45 onwards | 30 min | Lead check, README brought in line, final build saved to GitHub and published to the live address, then checked there. |
 
 ## Approvals
 

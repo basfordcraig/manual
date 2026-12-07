@@ -3,6 +3,7 @@
 
 import { h, setKids, toggle, guardRange } from '../dom.js';
 import { formatFeetInches } from '../../model/index.js';
+import { NAMES } from '../labels.js';
 
 export function createLayersPanel(app) {
   const spec = app.spec;
@@ -79,12 +80,12 @@ export function createLayersPanel(app) {
   const el = h(
     'div',
     { class: 'panel panel-layers' },
-    h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Peel'), peelOut), peel, h('p', { class: 'fine' }, 'Removes layers one at a time, from the grass down to the tight layer.')),
-    h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, 'Pull apart'), explodeOut), explode),
+    h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, NAMES.peel), peelOut), peel, h('p', { class: 'fine' }, 'Removes layers one at a time, from the grass down to the tight layer.')),
+    h('div', { class: 'slider-block' }, h('div', { class: 'slider-head' }, h('label', { class: 'slider-label' }, NAMES.pullApart), explodeOut), explode),
     seeThrough,
     nameTags,
     noDitch,
-    h('h3', { class: 'group-head' }, 'Scale helpers'),
+    h('h3', { class: 'group-head' }, NAMES.scaleHelpers),
     h('div', { class: 'helper-row' }, helpers.person, helpers.shovel, helpers.grid),
     h('div', { class: 'row-between' }, h('h3', { class: 'group-head' }, 'Parts'), h('button', { class: 'btn btn-small', type: 'button', onclick: () => app.showAll() }, 'Show all')),
     list,
