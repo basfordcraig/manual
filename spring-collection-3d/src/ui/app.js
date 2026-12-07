@@ -331,16 +331,35 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
           ? { soilCover: ['length', 0.45], clayCap: ['length', 0.15], membrane: ['length', 0.75], gravelBed: ['length', 0.6], tightLayer: ['length', 0.3] }
           : { soilCover: ['cross', 0.3], clayCap: ['cross', 0.8], membrane: ['cross', 0.1], gravelBed: ['cross', 1.25], tightLayer: ['cross', 1.7] };
     for (const [partId, [where, at]] of Object.entries(plan)) put(partId, where, at);
-    if (mode !== 'cross') {
-      if (L.state.collector && L.collector && typeof L.collector.invertAt === 'function') {
-        const z = zc + reach * 0.2;
-        if (z > L.zCap && z < L.zW) tag('collectorPipe', [IN, L.collector.invertAt(z) + pipeD / 2, z]);
+    const pipeOn = L.state.collector && L.collector && typeof L.collector.invertAt === 'function';
+    if (mode !== 'cross' && pipeOn) {
+      const z = zc + reach * 0.2;
+      if (z > L.zCap && z < L.zW) tag('collectorPipe', [IN, L.collector.invertAt(z) + pipeD / 2, z]);
+    } else if (pipeOn && zc > L.zCap && zc < L.zW) tag('collectorPipe', [-IN, L.collector.invertAt(zc) + pipeD / 2, zc - IN]);
+    // The wall: where a wing crosses the crosswise face if it reaches that far (it is in the
+    // picture there), else where the lengthwise face cuts the point of the V.
+    if (L.state.wall && L.wall) {
+      const W = L.wall;
+      const yMid = (z) => {
+        const lo = typeof W.bottomAt === 'function' ? W.bottomAt(z) : L.ground.Tplane(z);
+        return mid(Number.isFinite(lo) ? lo : L.ground.Tplane(z), W.top);
+      };
+      let done = false;
+      if (mode !== 'length' && typeof W.wingAngle === 'number' && typeof W.thickness === 'number' && zc < L.zW) {
+        const sa = Math.sin(W.wingAngle);
+        const ca = Math.cos(W.wingAngle);
+        const along = (L.zW - zc + (W.thickness / 2) * sa) / ca; // along the wing, to the middle of its thickness at the cut
+        const x = -(along * sa + (W.thickness / 2) * ca);
+        if (along < W.wingLength - 0.1 && (typeof W.inWall !== 'function' || W.inWall(x, zc - IN))) {
+          tag('cutoffWall', [x, yMid(zc), zc - IN]);
+          done = true;
+        }
       }
-      if (L.state.wall && L.wall && L.zW > zc) {
+      if (!done && mode !== 'cross' && L.zW > zc) {
         const zMid = mid(L.zW, typeof L.zWd === 'number' ? L.zWd : L.zW);
-        tag('cutoffWall', [IN, mid(L.ground.Tplane(L.zW), L.gT), zMid]);
+        tag('cutoffWall', [IN, yMid(zMid), zMid]);
       }
-    } else if (L.state.collector && L.collector && zc > L.zCap && zc < L.zW) tag('collectorPipe', [-IN, L.collector.invertAt(zc) + pipeD / 2, zc - IN]);
+    }
     return out;
   }
   /**
@@ -436,7 +455,7 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
   const planLive = trailing(computePlan, () => Math.min(700, Math.max(120, planMs * 3)));
   const modelDebounced = debounce(
     () => showModel({ keepCamera: true }),
-    () => Math.min(700, Math.max(170, buildMs * 0.6)),
+    () => Math.min(900, Math.max(170, buildMs)), // a rest about as long as a build takes here
   );
 
   function siteChanged({ live = false, list = false, valueId = null } = {}) {
@@ -565,7 +584,9 @@ export function startApp({ spec, createViewer, root, noWebGL, version }) {
     v.setView('3d', { animate: false });
     const far = v.getCamera();
     if (far && Array.isArray(far.target) && Number.isFinite(far.distance)) {
-      const home = { ...far, distance: far.distance * HOME_CLOSER, zoomLevel: 'works', preset: 'bed', dir: '3d', moved: false };
+      // moved: true, so the viewer keeps this close look when a panel opens or closes (a named
+      // view it would fit to the free part of the screen again, at its own, wider distance)
+      const home = { ...far, distance: far.distance * HOME_CLOSER, zoomLevel: 'works', preset: 'bed', dir: '3d', moved: true };
       // start the move from where the picture was, not from the far framing just worked out
       if (animate && before && Array.isArray(before.target)) v.setCamera({ ...before, zoomLevel: 'works', preset: 'bed', dir: '3d' }, { animate: false });
       v.setCamera(home, { animate });

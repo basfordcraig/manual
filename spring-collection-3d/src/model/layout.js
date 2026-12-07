@@ -16,6 +16,7 @@ import {
   distToRect,
   pointInPolygon,
   polygonFromHalfPlanes,
+  convexHull,
   samplePolygon,
   signedDistPolygon,
 } from './geom2d.js';
@@ -291,7 +292,40 @@ export function buildLayout(spec, siteIn, stateIn, opts) {
   };
   const gravelPoly = clipV(Gfull, zW); // gravel-top outline
   const tuck = Math.max(0, D.membraneTuck);
-  const m1Planes = [...bankPlanes(cutD, gT, tuck), ...vPlanes(zWd)];
+  // The membrane lies over all of the gravel top and all of the wall top, the
+  // wing ends that are set into the banks included, and runs on `tuck` further
+  // into undisturbed soil. Its outline: the smallest convex outline round the
+  // gravel top and the wall top, pushed out by the tuck on every edge but the
+  // downhill face of the wall, where the membrane ends.
+  const m1Planes = (() => {
+    const fallback = [...bankPlanes(cutD, gT, tuck), ...vPlanes(zWd)];
+    if (gravelPoly.length < 3) return fallback;
+    const hull = convexHull([...gravelPoly, ...wallPoly]);
+    if (hull.length < 3) return fallback;
+    let cx = 0;
+    let cz = 0;
+    for (const q of hull) {
+      cx += q[0] / hull.length;
+      cz += q[1] / hull.length;
+    }
+    const onDownhillFace = (q) => Math.abs(q[1] + Math.abs(q[0]) * cot - zWd) < 1e-6;
+    const planes = [];
+    for (let i = 0; i < hull.length; i++) {
+      const p0 = hull[i];
+      const p1 = hull[(i + 1) % hull.length];
+      const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      if (len < 1e-9) continue;
+      let a = (p1[1] - p0[1]) / len;
+      let b = -(p1[0] - p0[0]) / len;
+      if (a * (cx - p0[0]) + b * (cz - p0[1]) > 0) {
+        a = -a;
+        b = -b;
+      }
+      const face = onDownhillFace(p0) && onDownhillFace(p1) && Math.abs(p0[0]) + Math.abs(p1[0]) > 1e-6 && p0[0] * p1[0] >= 0;
+      planes.push({ a, b, c: a * p0[0] + b * p0[1] + (face ? 0 : tuck) });
+    }
+    return planes;
+  })();
   const m1Poly = polygonFromHalfPlanes(m1Planes);
   const inM1 = (x, z) => {
     for (let i = 0; i < m1Planes.length; i++) {
@@ -1314,6 +1348,22 @@ export function buildLayout(spec, siteIn, stateIn, opts) {
       }
     }
     layout.mound.heightAboveOldGround = hmax;
+  }
+  // The soil cover over the gravel at its thinnest: the one cover number. Check 8,
+  // the dimension line and the cards all read it from here.
+  {
+    let cover = Infinity;
+    let at = [0, zW / 2];
+    const samples = samplePolygon(gravelPoly, 0.4);
+    for (let z = 0; z <= zW; z += 0.4) samples.push([0, z]);
+    for (const p of samples) {
+      const c = FmFinal(p[0], p[1]) - gT;
+      if (c < cover) {
+        cover = c;
+        at = [p[0], p[1]];
+      }
+    }
+    layout.mound.thinnestCover = { cover, at };
   }
 
   // runoff traces are computed on demand and cached (used by flows and by check 14)

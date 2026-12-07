@@ -3,13 +3,12 @@
 // file's templates filled with the values the kernel measured.
 
 import { h, icon, ICONS, setKids, toggle } from '../dom.js';
-import { checkLines, noteText } from '../derived.js';
+import { checkLines, noteText, scopeText } from '../derived.js';
 import { fillText } from '../../model/index.js';
 
 export function createChecksPanel(app) {
   const spec = app.spec;
   const defs = new Map((spec.checks || []).map((c) => [c.id, c]));
-  const noteIds = new Set((spec.advisories || []).map((a) => a.id));
   const summary = h('div', { class: 'check-summary', role: 'status' });
   const list = h('ol', { class: 'check-list' });
   const notes = h('div', { class: 'notes' });
@@ -87,13 +86,9 @@ export function createChecksPanel(app) {
    * note by its id (the note "tightUnderBox"); the reader is pointed to the note itself.
    */
   function scopeLine(def, plan) {
-    if (!def.scope) return null;
-    const refs = [];
-    const text = String(def.scope).replace(/\s*,?\s*(see )?the note "([A-Za-z]\w*)"/g, (all, see, id) => {
-      if (!noteIds.has(id)) return all;
-      refs.push(id);
-      return `${see ? ', see' : ''} the heads-up that goes with this check`;
-    });
+    const sc = scopeText(spec, def);
+    if (!sc) return null;
+    const { text, refs } = sc;
     const live = refs.filter((id) => plan.notes.some((n) => n.id === id && n.active && n.text));
     const tail = !refs.length
       ? null
@@ -111,8 +106,8 @@ export function createChecksPanel(app) {
             },
             'Go to the heads-up',
           )
-        : h('span', { class: 'fine' }, ' It does not come up with these numbers.');
-    return h('p', { class: 'fine' }, text.replace(/^,\s*/, ''), live.length ? ' ' : null, tail);
+        : ' None applies with these numbers.';
+    return h('p', { class: 'fine' }, text, live.length ? ' ' : null, tail);
   }
   /** The manual's words behind a check, each with the place it comes from, then where else to look. */
   function manualLines(def) {

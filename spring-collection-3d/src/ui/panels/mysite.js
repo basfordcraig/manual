@@ -142,6 +142,14 @@ export function createSitePanel(app) {
       control = t;
     } else {
       input = h('input', { type: 'range', class: 'range', min: s.min, max: s.max, step: 'any', 'aria-label': def.label });
+      // The arrow keys move one step of the data file (the browser's own step is a hundredth of
+      // the range, which the snap to a step would swallow).
+      input.addEventListener('keydown', (e) => {
+        const dir = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+        if (!dir || input.disabled) return;
+        e.preventDefault();
+        set(nudge(app.valueOf(def), s, dir), false);
+      });
       // A thumb scrolling the list must not move a value: see guardRange.
       guardRange(input, {
         onStart: () => {
@@ -446,7 +454,7 @@ export function createSitePanel(app) {
     h(
       'details',
       { class: 'group' },
-      h('summary', null, h('span', { class: 'group-title' }, 'More on sharing and backing up'), h('span', { class: 'fine' }, 'No server: phone to laptop by file or text')),
+      h('summary', null, h('span', { class: 'group-title' }, 'Share and back up'), h('span', { class: 'fine' }, 'No server: phone to laptop by file or text')),
       storedNote,
       h('p', { class: 'fine' }, '"Save file" puts this site in a small file. "Load file" on another device, or here later, adds it as a new site; nothing is replaced. "Copy as text" does the same through a message or a note. Values outside the range this model draws are moved to the nearest end, and you are told which.'),
       h('div', { class: 'btn-row' }, h('button', { class: 'btn', type: 'button', onclick: pasteSite }, 'Paste a site')),

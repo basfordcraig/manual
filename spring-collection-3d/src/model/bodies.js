@@ -42,7 +42,16 @@ export function buildSolidBodies(L) {
   // discs inside a run): collector + pipe to the box + inlet; supply outlet +
   // supply line; overflow.
   const waterRods = [];
-  const waterR = (r) => r * 0.93;
+  // The water fills the inside of the pipe: the same number of sides as the pipe
+  // and a hair inside its inner face, so that a cut shows water right up to the
+  // pipe wall (no ring of the ground around it between the two).
+  const waterR = (r) => r - 0.001;
+  // The hollow inside of a pipe, as its own body. It is never drawn; on a cut
+  // face it is what keeps the ground the pipe lies in out of the pipe (the
+  // viewer paints its cut plain). Water in the pipe paints over it.
+  const bore = (id, partId, material, points, r, sides, stateFlag, rank) => {
+    add(`${id}Bore`, partId, material, tube(points, r - 0.0005, 0, sides), CAP.pipe, stateFlag, rank, { bore: true, detail: 'bore' });
+  };
   const runIn = []; // from the collector to the inside of the box
   const runSupply = [];
   const blocked = state.demo === 'pipeBlocked' || state.pipeOpen === false;
@@ -65,6 +74,7 @@ export function buildSolidBodies(L) {
     const p1 = c.points[1];
     const rO = c.radius + pw;
     add('collector', 'collectorPipe', 'pipeSlotted', tube([p0, p1], rO, c.radius, 16), CAP.pipe, 'collector', RANK.bedPipes);
+    bore('collector', 'collectorPipe', 'pipeSlotted', [p0, p1], c.radius, 16, 'collector', RANK.bedPipes);
     const t = norm3([p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]]);
     // capped uphill end
     const capLen = W.pipeCapDrawn;
@@ -102,6 +112,7 @@ export function buildSolidBodies(L) {
   if (state.solidPipe) {
     const s = L.solidPipe;
     add('solidPipe', 'solidPipe', 'pipeWater', tube(s.points, s.radius + pw, s.radius, 16), CAP.pipe, 'solidPipe', RANK.bedPipes);
+    bore('solidPipe', 'solidPipe', 'pipeWater', s.points, s.radius, 16, 'solidPipe', RANK.bedPipes);
     if (!blocked) runIn.push(...s.points);
   }
 
@@ -197,6 +208,7 @@ export function buildSolidBodies(L) {
     const stub = tube([p0, p1], rO, ip.radius, 16);
     const collar = tube([[p0[0] - t[0] * col, p0[1] - t[1] * col, p0[2] - t[2] * col], [p0[0] + t[0] * 0.002, p0[1] + t[1] * 0.002, p0[2] + t[2] * 0.002]], rO + col / 2, rO + 0.003, 16);
     add('inlet', 'inlet', 'pipeWater', mergeMeshes([stub, collar]), CAP.pipe, 'inlet', RANK.site);
+    bore('inlet', 'inlet', 'pipeWater', [p0, p1], ip.radius, 16, 'inlet', RANK.site);
     if (state.solidPipe && !blocked) runIn.push(p0, p1);
   }
 
@@ -204,6 +216,7 @@ export function buildSolidBodies(L) {
   if (state.overflow && boxUp) {
     const ov = L.overflow;
     add('overflow', 'overflow', 'pipeWater', tube(ov.points, ov.radius + pw, ov.radius, 14), CAP.pipe, 'overflow', RANK.site);
+    bore('overflow', 'overflow', 'pipeWater', ov.points, ov.radius, 14, 'overflow', RANK.site);
     const a = ov.points[1];
     const e = ov.points[2];
     const t = norm3([e[0] - a[0], e[1] - a[1], e[2] - a[2]]);
@@ -232,13 +245,14 @@ export function buildSolidBodies(L) {
       }
     }
     add('rockApron', 'overflow', 'rock', mergeMeshes(stones), CAP.fill, 'overflow', RANK.site, { detail: 'apron' });
-    if (state.inlet && state.solidPipe && !blocked) waterRods.push(tube(ov.points, waterR(ov.radius), 0, 10));
+    if (state.inlet && state.solidPipe && !blocked) waterRods.push(tube(ov.points, waterR(ov.radius), 0, 14));
   }
 
   // supply outlet: screened, to the house
   if (state.supply && boxUp) {
     const so = L.supplyOutlet;
     add('supplyOutlet', 'supplyOutlet', 'pipeWater', tube(so.points, so.radius + pw, so.radius, 10), CAP.pipe, 'supply', RANK.site);
+    bore('supplyOutlet', 'supplyOutlet', 'pipeWater', so.points, so.radius, 10, 'supply', RANK.site);
     const p = so.points[0];
     const sT = W.screenDrawn;
     add('supplyScreen', 'supplyOutlet', 'steel', tube([[p[0], p[1], p[2] + 0.002], [p[0], p[1], p[2] - sT]], so.radius + pw + 0.012, 0, 10), CAP.pipe, 'supply', RANK.site, { detail: 'screen' });
@@ -248,6 +262,7 @@ export function buildSolidBodies(L) {
     const sl = L.supplyLine;
     // the layout's own points: the frost cover is worked out for exactly this line
     add('supplyLine', 'supplyLine', 'pipeWater', tube(sl.points, sl.radius + pw, sl.radius, 10), CAP.pipe, 'supplyLine', RANK.site);
+    bore('supplyLine', 'supplyLine', 'pipeWater', sl.points, sl.radius, 10, 'supplyLine', RANK.site);
     if (state.supply && boxUp && waterToSupply) runSupply.push(...sl.points);
   }
 
@@ -255,6 +270,7 @@ export function buildSolidBodies(L) {
   if (state.drain && boxUp) {
     const dr = L.drain;
     add('drain', 'drain', 'pipeWater', tube(dr.points, dr.radius + pw, dr.radius, 12), CAP.pipe, 'drain', RANK.site);
+    bore('drain', 'drain', 'pipeWater', dr.points, dr.radius, 12, 'drain', RANK.site);
     const vd = W.drainValveDrawn;
     const va = dr.valveAt;
     const rB = dr.radius + pw + vd * 0.22;
@@ -269,8 +285,8 @@ export function buildSolidBodies(L) {
     add('drainScreen', 'drain', 'steel', tube([[e[0] - t[0] * 0.002, e[1] - t[1] * 0.002, e[2] - t[2] * 0.002], [e[0] + t[0] * sT, e[1] + t[1] * sT, e[2] + t[2] * sT]], dr.radius + pw + 0.004, 0, 12), CAP.pipe, 'drain', RANK.site, { detail: 'screen' });
   }
 
-  if (runIn.length >= 2) waterRods.push(tube(runIn, waterR(L.solidPipe.radius), 0, 10));
-  if (runSupply.length >= 2) waterRods.push(tube(runSupply, waterR(L.supplyOutlet.radius), 0, 8));
+  if (runIn.length >= 2) waterRods.push(tube(runIn, waterR(L.solidPipe.radius), 0, 16));
+  if (runSupply.length >= 2) waterRods.push(tube(runSupply, waterR(L.supplyOutlet.radius), 0, 10));
   if (waterRods.length) {
     add('waterInPipes', 'groundwater', 'water', mergeMeshes(waterRods), CAP.water, 'solidPipe', RANK.bedPipes, { detail: 'pipeWater' });
   }

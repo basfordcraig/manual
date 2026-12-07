@@ -26,10 +26,12 @@ const THEMES = {
 
 // Materials that count as soil for "see-through soil": they turn into a plain, faint ghost
 // (no surface pattern) of this opacity. The ditch stays a little stronger so it can still be found.
-const SEE_THROUGH = { native: 0.06, fill: 0.06, topsoil: 0.06, berm: 0.22, grass: 0.09 };
-// Thin covers turn partly see-through with the soil, so the layer under each one shows.
-// Pipes, gravel, wall, box and water stay solid.
-const SEE_PARTLY = { membrane: 0.55, clay: 0.45 };
+// The tight layer is ground too (the box and the key trench go down into it): a stronger ghost, so
+// the floor the works stand on can still be made out.
+const SEE_THROUGH = { tight: 0.2, native: 0.06, fill: 0.06, topsoil: 0.06, berm: 0.22, grass: 0.09 };
+// Thin covers turn partly see-through with the soil, so the layer under each one shows: by body,
+// the top one the most. Pipes, gravel, wall, box and water stay solid.
+const SEE_PARTLY = { membrane1: 0.42, clayCap: 0.28, membrane2: 0.2 };
 // the layers of layout.stackAt, by body id: [lower, upper]
 const STACK_KEYS = {
   tight: ['base', 'tTop'],
@@ -338,7 +340,7 @@ export function createViewer(container, opts = {}) {
       xray: null,
       offset: 0,
       soil: SEE_THROUGH[body.material],
-      partly: SEE_PARTLY[body.material],
+      partly: SEE_PARTLY[body.id],
       ghostMat: null,
       cutLines: null,
       pickMesh: null,
@@ -1449,7 +1451,8 @@ export function createViewer(container, opts = {}) {
       renderer.shadowMap.needsUpdate = true;
       shadowDirty = false;
     }
-    overlays.showLines(labels.update(project, rig.width, rig.height, rig.insets));
+    const vd = rig._basis(rig.state.theta, rig.state.phi).dir;
+    overlays.showLines(labels.update(project, rig.width, rig.height, rig.insets, [vd.x, vd.y, vd.z]));
     renderer.render(scene, camera);
     stats.frames++;
     stats.calls = renderer.info.render.calls;

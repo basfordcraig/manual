@@ -256,7 +256,7 @@ p {
 .stepchip-box.has-x .stepchip-k {
   display: inline;
   margin-right: 4px;
-  white-space: normal;
+  white-space: nowrap;
 }
 .stepchip-box.has-x .stepchip-t {
   display: inline;
@@ -2071,4 +2071,16 @@ p {
 :root[data-text='larger'] .toast > *,
 :root[data-text='larger'] .hint-text {
   zoom: 1.3;
+}
+/* a long label on a three-way switch wraps at the larger text sizes instead of being cut */
+.seg-block .seg-btn {
+  white-space: normal;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+@media print {
+  /* the Text size setting is for the screen: paper keeps its own size */
+  :root[data-text] .page-body > * {
+    zoom: 1;
+  }
 }

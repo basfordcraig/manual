@@ -271,7 +271,7 @@ export function guardRange(input, { onLive, onCommit, onStart, onTap }) {
   input.addEventListener('pointerup', end);
   input.addEventListener('pointercancel', end);
   input.addEventListener('keydown', () => {
-    if (before === null) before = Number(input.value);
+    before = Number(input.value); // each key press is a change of its own
     keyed = true;
   });
   input.addEventListener('input', () => {

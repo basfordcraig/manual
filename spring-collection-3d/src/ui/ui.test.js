@@ -1,12 +1,14 @@
 // Tests of the app's own logic (no browser needed): typed values, named sites,
 // loading a site from a file or pasted text, and the worked-out sizes.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseFtIn, parseNumber, readEntry, snapToStep, nudge, fmtValue, fmtRange, sliderOf, splitFtIn } from './units.js';
+import { parseFtIn, parseNumber, parseWithUnit, readEntry, snapToStep, nudge, fmtValue, fmtRange, sliderOf, splitFtIn } from './units.js';
 import { defaultsSite, measurableIds, measuredCount, designDefs, overridesOf, valueOf, statusOfValue, uniqueName, nextSiteName, copySite, sanitizeSite, exportSite, parseImport, siteAsText, isChanged, DEFAULTS_NAME, MEASURED_LABEL } from './sites.js';
-import { planFor, derivedRows, keyNumbers, planAsLines } from './derived.js';
+import { planFor, derivedRows, keyNumbers, planAsLines, scopeText } from './derived.js';
+import { defaultState, loadState, saveState, STORE_KEY } from './store.js';
+import { trailing, debounce, guardRange } from './dom.js';
 import { readSiteQuestions } from '../../vite.config.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -220,5 +222,274 @@ describe('site questions', () => {
     expect(heading).toBe('Site questions that would change the plan');
     expect(questions.length).toBe(10);
     for (const q of questions) expect(manual).toContain(q);
+  });
+});
+
+describe('typed values, as people write them', () => {
+  it('takes the unit marks people put after a number', () => {
+    expect(parseFtIn("4'", '6"')).toBeCloseTo(4.5, 9);
+    expect(parseFtIn('4 ft', '6 in')).toBeCloseTo(4.5, 9);
+    expect(parseFtIn('4 feet', '6 inches')).toBeCloseTo(4.5, 9);
+    expect(parseFtIn('4ft.', '6in.')).toBeCloseTo(4.5, 9);
+    expect(parseWithUnit('22.5%', 'pct')).toBeCloseTo(22.5, 9);
+    expect(parseWithUnit('22,5 %', 'pct')).toBeCloseTo(22.5, 9);
+    expect(parseWithUnit('45 deg', 'deg')).toBe(45);
+  });
+  it('takes a hyphen between the inches and the fraction', () => {
+    expect(parseNumber('7-1/2')).toBeCloseTo(7.5, 9);
+    expect(parseNumber('7 - 1/2')).toBeCloseTo(7.5, 9);
+    expect(parseFtIn('4', '7-1/2"')).toBeCloseTo(4 + 7.5 / 12, 9);
+    expect(parseNumber('-3')).toBe(-3); // a minus sign is still a minus sign
+    expect(parseFtIn('-3', '0')).toBeNull();
+  });
+  it('still refuses what is not a number, and says which box', () => {
+    expect(readEntry(firstFt, { feet: 'four', inches: '2' })).toMatchObject({ ok: false, field: 'feet' });
+    expect(readEntry(firstFt, { feet: '4', inches: 'two' })).toMatchObject({ ok: false, field: 'inches' });
+    expect(readEntry(firstPct, { number: '' })).toMatchObject({ ok: false, field: 'number' });
+    expect(readEntry(firstPct, { number: '%' })).toMatchObject({ ok: false, field: 'number' });
+    const s = sliderOf(firstPct);
+    expect(readEntry(firstPct, { number: `${s.min}%` })).toMatchObject({ ok: true, value: s.min });
+    expect(readEntry(firstFt, { feet: String(Math.ceil(sliderOf(firstFt).max) + 3), inches: '' })).toMatchObject({ ok: false, outOfRange: true, field: 'feet' });
+  });
+});
+
+describe('what the app remembers', () => {
+  const fakeStorage = (initial = {}, { failWrite = false, failRead = false } = {}) => {
+    const data = { ...initial };
+    return {
+      data,
+      getItem: (k) => {
+        if (failRead) throw new Error('blocked');
+        return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null;
+      },
+      setItem: (k, v) => {
+        if (failWrite) throw new Error('full');
+        data[k] = String(v);
+      },
+      removeItem: (k) => {
+        delete data[k];
+      },
+    };
+  };
+  afterEach(() => {
+    delete globalThis.window;
+  });
+  it('opens a first visit on the corner cutaway of the collection works, with name tags and the hint', () => {
+    globalThis.window = { localStorage: fakeStorage() };
+    const r = loadState();
+    expect(r.stored).toBe(false);
+    expect(r.available).toBe(true);
+    expect(r.state.ui.section.mode).toBe('corner');
+    expect(r.state.ui.zoom).toBe('works');
+    expect(r.state.ui.nameTags).toBe(true);
+    expect(r.state.ui.hint).toBe(true);
+  });
+  it('a state saved by an earlier visit wins over the first-visit look', () => {
+    // saved before the cut, the name tags and the hint existed
+    const old = { v: 1, theme: 'dark', activeSite: 'defaults', sites: [], ui: { zoom: 'site', overlays: { dimensions: true }, sheetFrac: 0.7 } };
+    globalThis.window = { localStorage: fakeStorage({ [STORE_KEY]: JSON.stringify(old) }) };
+    const r = loadState();
+    expect(r.stored).toBe(true);
+    expect(r.state.theme).toBe('dark');
+    expect(r.state.ui.zoom).toBe('site');
+    expect(r.state.ui.section.mode).toBe('none');
+    expect(r.state.ui.nameTags).toBe(false);
+    expect(r.state.ui.hint).toBe(false);
+    expect(r.state.ui.overlays.dimensions).toBe(true);
+    // and a state saved now comes back as it was saved
+    const now = defaultState();
+    now.ui.section.mode = 'length';
+    now.ui.hint = false;
+    now.ui.sheetFracs = { site: 0.7, checks: 5, about: 'tall' };
+    const store = fakeStorage();
+    globalThis.window = { localStorage: store };
+    expect(saveState(now)).toBe(true);
+    const back = loadState();
+    expect(back.state.ui.section.mode).toBe('length');
+    expect(back.state.ui.nameTags).toBe(true);
+    expect(back.state.ui.hint).toBe(false);
+    expect(back.state.ui.sheetFracs).toEqual({ site: 0.7 }); // one height per panel; rubbish dropped
+  });
+  it('knows when the device will not keep anything, so the app never says "saved"', () => {
+    globalThis.window = { localStorage: fakeStorage({}, { failRead: true, failWrite: true }) };
+    expect(loadState().available).toBe(false);
+    expect(saveState(defaultState())).toBe(false);
+    // reading works, writing does not (a full phone)
+    globalThis.window = { localStorage: fakeStorage({}, { failWrite: true }) };
+    expect(loadState().available).toBe(false);
+    expect(saveState(defaultState())).toBe(false);
+  });
+});
+
+describe('loading a site: values that were moved', () => {
+  it('names each moved value and takes its Measured tick away', () => {
+    const can = measurableIds(spec).map(siteDef).filter((d) => d && sliderOf(d));
+    const [a, b] = can;
+    const raw = { name: 'Lower spring', values: { [a.id]: sliderOf(a).max + 50, [b.id]: sliderOf(b).min + sliderOf(b).step }, measured: { [a.id]: '2026-05-01', [b.id]: '2026-05-01' } };
+    const { site, notes } = sanitizeSite(spec, raw, []);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toContain(a.shortLabel || a.label);
+    expect(site.values[a.id]).toBe(sliderOf(a).max);
+    expect(site.measured[a.id]).toBeUndefined(); // moved: no longer a measurement
+    expect(site.measured[b.id]).toBe('2026-05-01'); // kept as typed: still one
+  });
+});
+
+describe('the checks in plain words', () => {
+  it('never shows a code name where the data file points to a heads-up note', () => {
+    const withScope = spec.checks.filter((c) => c.scope);
+    expect(withScope.length).toBeGreaterThan(0);
+    const ids = spec.advisories.map((a) => a.id);
+    for (const c of withScope) {
+      const s = scopeText(spec, c);
+      for (const id of ids) expect(s.text).not.toContain(id);
+      expect(s.text).not.toMatch(/"[a-z]+[A-Z]\w*"/);
+      // every note it points to is a real one, and belongs to this check
+      for (const id of s.refs) expect(spec.advisories.find((n) => n.id === id).check).toBe(c.id);
+    }
+    expect(scopeText(spec, { scope: 'See the note "notAThing".' }).text).toContain('notAThing'); // unknown: left as written
+    expect(scopeText(spec, {})).toBeNull();
+  });
+  it('every quote of a check has its own place in the manual', () => {
+    for (const c of spec.checks) {
+      if (c.manual && c.manual.quote) expect(typeof c.manual.ref).toBe('string');
+      for (const a of (c.manual && c.manual.also) || []) if (a.quote) expect(typeof a.ref).toBe('string');
+    }
+  });
+});
+
+describe('sliders in a list that scrolls', () => {
+  // a stand-in for <input type="range">: it hears events and holds a value
+  class FakeRange extends EventTarget {
+    constructor(v) {
+      super();
+      this.value = String(v);
+    }
+    fire(type, props = {}) {
+      this.dispatchEvent(Object.assign(new Event(type), props));
+    }
+  }
+  const setup = (v = 5) => {
+    const input = new FakeRange(v);
+    const log = [];
+    guardRange(input, { onStart: () => log.push('start'), onLive: (x) => log.push(`live ${x}`), onCommit: (x, o) => log.push(`commit ${x} from ${o.from}${o.cancelled ? ' cancelled' : ''} ${o.via}`), onTap: () => log.push('tap') });
+    return { input, log };
+  };
+  const touch = (x, y) => ({ pointerId: 7, pointerType: 'touch', clientX: x, clientY: y });
+  it('a thumb scrolling over a slider changes nothing', () => {
+    const { input, log } = setup(5);
+    input.fire('pointerdown', touch(200, 300));
+    input.value = '8'; // the browser moves the slider under the finger at once
+    input.fire('input');
+    expect(input.value).toBe('5');
+    input.fire('pointermove', touch(202, 280));
+    input.value = '8.1';
+    input.fire('input');
+    input.fire('pointercancel', touch(202, 240)); // the browser takes the gesture as a scroll
+    input.fire('change');
+    expect(input.value).toBe('5');
+    expect(log).toEqual([]);
+  });
+  it('a tap on the track changes nothing, and says so', () => {
+    const { input, log } = setup(5);
+    input.fire('pointerdown', touch(200, 300));
+    input.value = '8';
+    input.fire('input');
+    input.fire('pointerup', touch(201, 301));
+    input.fire('change');
+    expect(input.value).toBe('5');
+    expect(log).toEqual(['tap']);
+  });
+  it('a sideways drag is taken, live while it moves and once when the finger lifts', () => {
+    const { input, log } = setup(5);
+    input.fire('pointerdown', touch(200, 300));
+    input.value = '5.1';
+    input.fire('input');
+    expect(input.value).toBe('5');
+    input.fire('pointermove', touch(212, 302));
+    input.value = '6';
+    input.fire('input');
+    input.fire('pointermove', touch(240, 303));
+    input.value = '7';
+    input.fire('input');
+    input.fire('pointerup', touch(240, 303));
+    input.fire('change');
+    expect(log).toEqual(['start', 'live 6', 'live 7', 'commit 7 from 5 touch']);
+    expect(input.value).toBe('7');
+  });
+  it('a drag the browser takes over goes back to where it began', () => {
+    const { input, log } = setup(5);
+    input.fire('pointerdown', touch(200, 300));
+    input.fire('pointermove', touch(215, 300));
+    input.value = '6';
+    input.fire('input');
+    input.fire('pointercancel', touch(215, 300));
+    expect(input.value).toBe('5');
+    expect(log).toEqual(['start', 'live 6', 'commit 5 from 5 cancelled touch']);
+  });
+  it('a mouse and the keyboard work as on any slider', () => {
+    const { input, log } = setup(5);
+    input.fire('pointerdown', { pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 });
+    input.value = '6';
+    input.fire('input');
+    input.value = '6.5';
+    input.fire('input');
+    input.fire('pointerup', { pointerId: 1, pointerType: 'mouse' });
+    input.fire('change');
+    input.fire('keydown', { key: 'End' });
+    input.value = '9';
+    input.fire('input');
+    input.fire('change');
+    expect(log).toEqual(['start', 'live 6', 'live 6.5', 'commit 6.5 from 5 mouse', 'start', 'live 9', 'commit 9 from 6.5 key']);
+  });
+});
+
+describe('work held back while a slider moves', () => {
+  afterEach(() => vi.useRealTimers());
+  it('trailing: never on the first call, once per burst, with the newest value, at a pace that can change', () => {
+    vi.useFakeTimers();
+    const seen = [];
+    let pace = 100;
+    const f = trailing((x) => seen.push(x), () => pace);
+    f(1);
+    expect(seen).toEqual([]); // the first touch of a slider costs nothing
+    f(2);
+    f(3);
+    vi.advanceTimersByTime(99);
+    expect(seen).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(seen).toEqual([3]);
+    pace = 300;
+    f(4);
+    vi.advanceTimersByTime(200);
+    f(5); // a long drag still gets its updates: the timer is not pushed back
+    vi.advanceTimersByTime(100);
+    expect(seen).toEqual([3, 5]);
+    f(6);
+    f.flush(); // letting go
+    expect(seen).toEqual([3, 5, 6]);
+    f(7);
+    f.cancel();
+    vi.advanceTimersByTime(1000);
+    expect(seen).toEqual([3, 5, 6]);
+  });
+  it('debounce: waits for a rest, and can be told to run now or not at all', () => {
+    vi.useFakeTimers();
+    const seen = [];
+    const f = debounce((x) => seen.push(x), () => 50);
+    f(1);
+    vi.advanceTimersByTime(40);
+    f(2);
+    vi.advanceTimersByTime(40);
+    expect(seen).toEqual([]);
+    vi.advanceTimersByTime(10);
+    expect(seen).toEqual([2]);
+    f(3);
+    f.flush();
+    expect(seen).toEqual([2, 3]);
+    f(4);
+    f.cancel();
+    vi.advanceTimersByTime(100);
+    expect(seen).toEqual([2, 3]);
   });
 });

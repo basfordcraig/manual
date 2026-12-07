@@ -6,6 +6,21 @@ import { readSpec, statusOf, entryOf } from './spec-access.js';
 import { dimText, fillText, formatFeetInches } from './format.js';
 import { bisect, clamp, signedDistPolygon } from './geom2d.js';
 
+// Which statuses make a worked-out number least certain, most uncertain first.
+const WEAKNESS = ['placeholder', 'craig', 'noNumber', 'judgment', 'drawn', 'published'];
+
+/** The status of a worked-out size: that of its least certain input (spec ids). */
+export function leastCertain(spec, ids) {
+  let worst = null;
+  for (const id of ids) {
+    const st = statusOf(spec, id);
+    const rank = WEAKNESS.indexOf(st);
+    if (rank < 0) continue;
+    if (worst === null || rank < worst) worst = rank;
+  }
+  return worst === null ? 'drawn' : WEAKNESS[worst];
+}
+
 export function buildDims(L) {
   const { spec, state, S, D } = L;
   const A = readSpec(spec);
@@ -66,7 +81,10 @@ export function buildDims(L) {
   const tM = L.membraneThickness;
 
   // the cut
-  add('waterEntryDepth', 'cut', 'minWaterEntryDepth', [0, L.O00, 0], [0, L.T0, 0], [-(wE / 2 + 0.8), 0, 0], L.O00 - L.T0, ['cut']);
+  // The depth shown is the site value (a placeholder until it is measured); the
+  // manual's minimum is the number in brackets. So the line carries the site
+  // value's status, not the published status of the minimum.
+  add('waterEntryDepth', 'cut', 'depthToTightAtEye', [0, L.O00, 0], [0, L.T0, 0], [-(wE / 2 + 0.8), 0, 0], L.O00 - L.T0, ['cut']);
   add('cutWidthEye', 'cut', 'cutWidthEye', [-wE / 2, L.T0, 0], [wE / 2, L.T0, 0], [0, 0.4, -0.5], wE, ['cut']);
   add('cutWidthDownhill', 'cut', 'cutWidthDownhill', [-wD / 2, Tp(L.zOut), L.zOut], [wD / 2, Tp(L.zOut), L.zOut], [0, 0.4, 0.5], wD, ['cut']);
   // distances along the hill are level distances: drawn as level lines, with a witness line down to the floor
@@ -124,9 +142,21 @@ export function buildDims(L) {
     const z2 = Math.max(0.2, zm - 0.8);
     const Fz = L.ground.FmFinal(0, z2);
     add('secondMembraneDepth', 'secondMembrane', 'secondMembraneDepth', [0, Fz - D.secondMembraneDepth, z2], [0, Fz, z2], [-0.6, 0, 0], D.secondMembraneDepth, ['membrane2', 'fillTop']);
-    const zv = Math.min(zW - 0.2, zm + 2);
-    const Fv = L.ground.FmFinal(0, zv);
-    add('coverDepth', 'soilCover', 'coverDepth', [0, gT, zv], [0, Fv, zv], [0.9, 0, 0], Fv - gT, ['fillTop']);
+    // Soil cover: ONE number, the cover at its thinnest spot over the gravel, the
+    // same one check 8 compares with the manual's minimum. It is worked out from
+    // the cover asked for and from the shape of the ground, so it carries the
+    // status of its least certain input, not "Published": only the minimum in
+    // brackets is the manual's number.
+    const tc = L.mound.thinnestCover;
+    const basis = ['coverDepth', 'moundSideSlope', 'depthToTightAtEye', 'tightSlope', 'cutLength', 'eyeToWall', 'hillSlope', 'slopeBelowBench', 'benchLength', 'benchWidth', 'swaleDepth', 'swaleWidth'];
+    const words = (entryOf(spec, 'coverDepth') || {}).dimText;
+    const text = words ? fillText(words, { cover: formatFeetInches(tc.cover), min: formatFeetInches(rules.coverMin) }) : dimText(tc.cover, { bound: 'min' }, rules.coverMin);
+    add('coverDepth', 'soilCover', 'coverDepth', [tc.at[0], gT, tc.at[1]], [tc.at[0], gT + tc.cover, tc.at[1]], [0.9, 0, 0], tc.cover, ['fillTop'], text, {
+      derived: true,
+      basis,
+      status: leastCertain(spec, basis),
+      ruleStatus: statusOf(spec, 'coverMin'),
+    });
   }
   // side slope of the mounded cover: down its right side, square to its edge, from the edge of the top to the ground
   {

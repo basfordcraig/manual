@@ -44,7 +44,8 @@ export function injectStyle(doc = document) {
   doc.head.appendChild(el);
 }
 
-const MIN_SPAN_PX = 22; // a dimension line shorter than this on screen is seen end-on
+const MIN_SPAN_PX = 14; // a dimension line shorter than this on screen is a dot
+const END_ON = 0.94; // cosine of 20 degrees: a line this close to the direction of view is seen end-on
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /**
@@ -122,9 +123,10 @@ export class LabelLayer {
    * @param {(world:number[], out:{x:number,y:number,z:number}) => boolean} project  world -> px; false = behind the camera
    * @param {number} width,height of the view in CSS px
    * @param {object} insets part of the view covered by panels
+   * @param {number[]} viewDir unit vector from the point looked at to the camera (to tell which lines are seen end-on)
    * @returns {Map<string, boolean>} which labels are shown
    */
-  update(project, width, height, insets = {}) {
+  update(project, width, height, insets = {}, viewDir = null) {
     // measure anything new (one read pass)
     const fresh = [];
     for (const it of this.items) {
@@ -161,10 +163,13 @@ export class LabelLayer {
       // a size whose line points at the reader (a depth seen from above, a width seen from the side)
       // is a dot on the screen: it says nothing there, so it is left out of this view
       if (ok && it.span) {
+        const A = it.span[0];
+        const B = it.span[1];
+        const d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
+        const len = Math.hypot(d[0], d[1], d[2]) || 1;
+        if (viewDir && Math.abs((d[0] * viewDir[0] + d[1] * viewDir[1] + d[2] * viewDir[2]) / len) > END_ON) ok = false;
         const a = { x: 0, y: 0, z: 0 };
-        const okA = project(it.span[0], a);
-        const okB = project(it.span[1], p);
-        if (okA && okB && Math.hypot(a.x - p.x, a.y - p.y) < MIN_SPAN_PX) ok = false;
+        if (ok && project(A, a) && project(B, p) && Math.hypot(a.x - p.x, a.y - p.y) < MIN_SPAN_PX) ok = false;
       }
       if (!ok) {
         this._hide(it.id, n);
@@ -174,7 +179,7 @@ export class LabelLayer {
     }
     cands.sort((a, b) => b.pr - a.pr);
     // a small screen holds only so many labels before it stops being a picture
-    const room = Math.max(6, Math.min(24, Math.floor(((right - left) * (bottom - top)) / 34000)));
+    const room = Math.max(7, Math.min(26, Math.floor(((right - left) * (bottom - top)) / 26000)));
     let count = 0;
     const placed = [];
     // nothing may sit on the point of a part that is being pointed out

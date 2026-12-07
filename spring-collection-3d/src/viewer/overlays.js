@@ -802,7 +802,8 @@ export function createOverlays(env) {
         world: [d.mid.x, d.mid.y + d.offset, d.mid.z],
         // the sizes of a part that is being pointed out are placed before its name tag: the tag has a
         // leader line and can move aside, a size has to sit on its own dimension line
-        priority: (hl.has(d.d.partId) ? 110 : 40) + (d.d.partId === 'keepClear' ? -6 : 0),
+        // sizes are asked for by name (the Dimensions switch): they go before the markers
+        priority: (hl.has(d.d.partId) ? 110 : 62) + (d.d.partId === 'keepClear' ? -6 : 0),
         span: [[d.A.x, d.A.y + d.offset, d.A.z], [d.B.x, d.B.y + d.offset, d.B.z]],
         partId: d.d.partId,
         caption: d.caption,
@@ -872,7 +873,7 @@ export function createOverlays(env) {
     if ((buriedWater || buriedFrost) && model.anchors.soilCover) {
       const a = model.anchors.soilCover.point;
       const what = buriedWater && buriedFrost ? 'The water and the frost line are' : buriedFrost ? 'The frost line is' : 'The water is';
-      items.push({ id: 'hint:buried', kind: 'marker', world: [a[0], env.surfaceTop(a[0], a[2]), a[2]], priority: 120, partId: null, text: `${what} under the ground: turn on See-through or a cut` });
+      items.push({ id: 'hint:buried', kind: 'marker', world: [a[0], env.surfaceTop(a[0], a[2]), a[2]], priority: 120, partId: null, caption: `${what} under the ground`, text: 'Turn on See-through, or a cut in Sections' });
     }
     return items;
   }

@@ -156,3 +156,20 @@ export function planAsLines(spec, siteRecord, plan) {
 }
 
 export { designDefs };
+
+/**
+ * The scope sentence of a check in words only. The data file points to a heads-up note by its
+ * id (the note "tightUnderBox"); a reader is pointed to the note itself, never shown the id.
+ * -> { text, refs: ids of the notes it points to } or null when the check has no scope.
+ */
+export function scopeText(spec, def) {
+  if (!def || !def.scope) return null;
+  const known = new Set((spec.advisories || []).map((a) => a.id));
+  const refs = [];
+  const text = String(def.scope).replace(/the note "([A-Za-z]\w*)"/g, (all, id) => {
+    if (!known.has(id)) return all;
+    refs.push(id);
+    return 'a separate heads-up, under the checks';
+  });
+  return { text, refs };
+}
